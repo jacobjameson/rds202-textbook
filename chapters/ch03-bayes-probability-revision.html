@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 3: Bayes' Theorem and Probability Revision | Decision Science for Public Health</title>
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        /* Additional styles for this chapter */
+        .svg-tree {
+            font-family: var(--font-sans);
+        }
+
+        .tree-node-text {
+            font-size: 12px;
+            font-weight: 600;
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+
+        .tree-edge-label {
+            font-size: 11px;
+            fill: var(--color-neutral-600);
+            font-weight: 500;
+        }
+
+        .tree-node-decision {
+            fill: var(--color-decision-node);
+            stroke: var(--color-primary-dark);
+            stroke-width: 2px;
+        }
+
+        .tree-node-chance {
+            fill: var(--color-chance-node);
+            stroke: var(--color-primary-dark);
+            stroke-width: 2px;
+        }
+
+        .tree-node-outcome {
+            fill: var(--color-outcome-node);
+            stroke: var(--color-primary-dark);
+            stroke-width: 2px;
+        }
+
+        .tree-edge {
+            stroke: var(--color-neutral-600);
+            stroke-width: 1.5px;
+            fill: none;
+        }
+
+        .formula {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-lg);
+            flex-wrap: wrap;
+            font-family: var(--font-mono);
+            line-height: 1.8;
+        }
+
+        .formula-component {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .formula-label {
+            font-size: var(--text-sm);
+            color: var(--color-neutral-600);
+            font-style: italic;
+        }
+
+        .formula-value {
+            padding: var(--space-sm) var(--space-md);
+            background-color: var(--color-primary-lighter);
+            border: 1px solid var(--color-primary);
+            border-radius: var(--radius-sm);
+            color: var(--color-primary-dark);
+            font-weight: var(--weight-600);
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .results-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-lg);
+            margin-top: var(--space-lg);
+        }
+
+        .result-item {
+            background-color: var(--color-primary-lighter);
+            border-left: 4px solid var(--color-primary);
+            padding: var(--space-md);
+            border-radius: var(--radius-sm);
+        }
+
+        .result-label {
+            font-size: var(--text-sm);
+            color: var(--color-neutral-600);
+            margin-bottom: var(--space-sm);
+            font-weight: var(--weight-600);
+        }
+
+        .result-value {
+            font-size: var(--text-xl);
+            color: var(--color-primary-dark);
+            font-weight: var(--weight-700);
+            font-family: var(--font-mono);
+        }
+
+        .side-by-side {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2xl);
+            margin: var(--space-2xl) 0;
+        }
+
+        @media (max-width: 768px) {
+            .side-by-side {
+                grid-template-columns: 1fr;
+            }
+
+            .results-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tree-svg-wrapper {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            border: 1px solid var(--color-neutral-200);
+            border-radius: var(--radius-md);
+            background-color: white;
+            overflow: auto;
+        }
+
+        .key-terms-table {
+            width: 100%;
+            margin: var(--space-lg) 0;
+        }
+
+        .key-terms-table th {
+            background-color: var(--color-primary);
+            color: white;
+            padding: var(--space-md);
+            text-align: left;
+            font-weight: var(--weight-700);
+        }
+
+        .key-terms-table td {
+            border: 1px solid var(--color-neutral-200);
+            padding: var(--space-md);
+        }
+
+        .key-terms-table tr:hover {
+            background-color: var(--color-primary-lighter);
+        }
+    </style>
+</head>
+<body>
+    <div class="site-wrapper">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <a href="../index.html" class="navbar-brand">Decision Science for Public Health</a>
+            <a href="../index.html" class="navbar-home">Home</a>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="container">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar__part-label">Part I: Fundamentals</div>
+                <a href="ch01-introduction.html" class="sidebar__link">Chapter 1: Introduction to Decision Science</a>
+                <a href="ch02-structuring.html" class="sidebar__link">Chapter 2: Structuring Problems and Decision Trees</a>
+                <a href="ch03-bayes-probability-revision.html" class="sidebar__link sidebar__link--active">Chapter 3: Bayes' Theorem and Probability Revision</a>
+                <a href="ch04-evaluating-tests.html" class="sidebar__link">Chapter 4: Evaluating Tests</a>
+
+                <div class="sidebar__part-label">Part II: Advanced Methods</div>
+                <a href="ch05-sensitivity-analysis.html" class="sidebar__link">Chapter 5: Sensitivity Analysis</a>
+                <a href="ch06-cost-effectiveness.html" class="sidebar__link">Chapter 6: Cost-Effectiveness Analysis</a>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Chapter Header -->
+                <header class="chapter-header">
+                    <div class="part-label">Part I: Fundamentals of Decision Analysis</div>
+                    <div class="chapter-header__number">Chapter 3</div>
+                    <h1 class="chapter-header__title">Bayes' Theorem and Probability Revision</h1>
+                    <p class="chapter-subtitle">Updating Beliefs with Evidence</p>
+                    <p class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</p>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="learning-objectives">
+                    <h2 class="learning-objectives__title">Learning Objectives</h2>
+                    <ul class="learning-objectives__list">
+                        <li class="learning-objectives__item">Understand the fundamental concept of probability revision and its importance in decision analysis</li>
+                        <li class="learning-objectives__item">Distinguish between sensitivity, specificity, and predictive values in test evaluation</li>
+                        <li class="learning-objectives__item">Apply three equivalent methods for probability revision: flow charts, 2x2 tables, and Bayes' formula</li>
+                        <li class="learning-objectives__item">Recognize the critical role of prior probability (prevalence) in determining test predictive values</li>
+                        <li class="learning-objectives__item">Understand tree inversion and how it connects probability revision to decision analysis</li>
+                        <li class="learning-objectives__item">Apply Bayesian reasoning to public health problems involving diagnostic testing and screening</li>
+                    </ul>
+                </section>
+
+                <!-- Section 1: Introduction to Probability Revision -->
+                <section id="section-1">
+                    <h2>1. Introduction to Probability Revision</h2>
+
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <p style="text-align: center; color: var(--color-neutral-600); font-style: italic; margin-bottom: var(--space-lg);">Video 3.1: Foundations of Probability Revision</p>
+
+                    <p>In decision analysis, we rarely have complete certainty about the world. We may have an initial estimate of the probability that a patient has a disease, that a water source is contaminated, or that an intervention will be effective. This initial estimate is called the <strong>prior probability</strong> because it represents what we believe prior to gathering new information. However, as evidence arrives—a test result, a patient symptom, or surveillance data—we must update our beliefs to reflect this new information. This process of updating beliefs based on evidence is called <strong>probability revision</strong>, and it is central to probabilistic reasoning in decision analysis.</p>
+
+                    <p>Consider a concrete example: a town's water authority receives reports that their primary water supply may be contaminated with a toxic chemical. The water authority must decide whether to issue a public health warning, which would be costly and create public anxiety, or to continue distribution while investigating. Before taking action, they have some initial estimate of the probability that the water is actually contaminated—based on historical data, for instance, about how often toxic contamination occurs in their region. This prior probability might be 10% (\(P(\text{Contaminated}) = 0.10\)). However, the authority orders a test to provide more definitive evidence. Once the test results return, the authority must update their probability estimate. If the test is positive, they may believe contamination is more likely; if negative, less likely. The question is: by how much should the prior probability be revised?</p>
+
+                    <p>The power of probability revision is that it provides a rational, quantitative framework for this updating process. Rather than relying on intuition—which often leads to overweighting new evidence or ignoring the prior probability—we can use formal methods to calculate posterior probabilities. These posterior probabilities represent our best updated estimate of the probability of interest given all available information. In the water contamination example, after the test result, our revised probability might be 52% if the test is positive—a substantial increase from the prior 10%, but not certainty, because no test is perfect.</p>
+
+                    <p>Probability revision is not merely an academic exercise. It has profound practical implications. For instance, a physician who receives a positive result on a diagnostic test might assume the patient has the disease. However, if the condition being tested for is rare in the population, most positive test results are actually false positives—the test's predictive value is surprisingly low. Understanding probability revision prevents such errors and supports better clinical decisions. Similarly, in public health screening programs, understanding how to revise probabilities helps us allocate resources efficiently and avoid unnecessary treatments or public health interventions based on unreliable test results.</p>
+
+                    <div class="definition-box">
+                        <h3>Probability Revision</h3>
+                        <p>The process of updating a prior probability estimate based on new information to obtain a posterior probability. Probability revision follows from Bayes' theorem and represents how rational actors should update beliefs when evidence arrives.</p>
+                    </div>
+
+                    <p>In this chapter, we will develop four complementary methods for probability revision: (1) the intuitive flow chart approach, which makes the logic transparent; (2) the 2x2 table, which is widely used in epidemiology and clinical medicine; (3) Bayes' formula, the formal mathematical expression; and (4) tree inversion, which shows how probability revision connects to decision tree analysis. Each method gives identical results, so practitioners can choose the approach that feels most natural for their context.</p>
+                </section>
+
+                <!-- Section 2: Test Characteristics -->
+                <section id="section-2">
+                    <h2>2. Test Characteristics: Sensitivity, Specificity, and Predictive Values</h2>
+
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <p style="text-align: center; color: var(--color-neutral-600); font-style: italic; margin-bottom: var(--space-lg);">Video 3.2: Understanding Test Performance</p>
+
+                    <p>Before we can meaningfully apply probability revision to a test result, we must understand the performance characteristics of the test itself. A test may give a positive or negative result, and the condition being tested for may or may not actually be present. This creates four possible outcomes: true positive (TP), false positive (FP), false negative (FN), and true negative (TN). From these four outcomes, we derive critical measures of test performance that condition on the true disease state.</p>
+
+                    <p><strong>Sensitivity</strong> answers the question: "If the condition is truly present, what is the probability that the test correctly detects it?" More formally, sensitivity is \(P(T^+|D^+)\), the probability of a positive test result given that the disease is present. A test with 99% sensitivity will correctly identify the disease in 99% of affected individuals, but will miss it in 1%. In the water contamination example, our test has 99% sensitivity, meaning that if water is contaminated, the test will detect it 99% of the time. Sensitivity is also called the <strong>True Positive Rate (TPR)</strong>.</p>
+
+                    <p><strong>Specificity</strong> answers the complementary question: "If the condition is truly absent, what is the probability that the test correctly indicates its absence?" More formally, specificity is \(P(T^-|D^-)\), the probability of a negative test result given that the disease is absent. A test with 90% specificity will correctly identify the absence of disease in 90% of unaffected individuals, but will incorrectly indicate disease in 10%. Specificity is also called the <strong>True Negative Rate (TNR)</strong>.</p>
+
+                    <p>From specificity, we can derive the <strong>False Positive Rate (FPR)</strong>, which is \(1 - \text{Specificity}\). In our example, the FPR is \(1 - 0.90 = 0.10\) or 10%. This tells us that if water is not contaminated, the test will nonetheless give a positive result 10% of the time. Similarly, from sensitivity we can derive the <strong>False Negative Rate (FNR)</strong>, which is \(1 - \text{Sensitivity}\), or \(1 - 0.99 = 0.01\) or 1%.</p>
+
+                    <p>It is crucial to understand that sensitivity and specificity are properties of the test itself. They describe how the test performs given the true disease state. They do not directly answer the question we usually care about after getting a test result: "Given that I have a positive test result, what is the probability the condition is actually present?" That question will be addressed through probability revision using test characteristics.</p>
+
+                    <div class="definition-box">
+                        <h3>Sensitivity (True Positive Rate)</h3>
+                        <p>\(P(T^+|D^+)\): The probability of a positive test result given that the condition is truly present. Sensitivity reflects how well a test identifies affected individuals. A test with high sensitivity has few false negatives.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Specificity (True Negative Rate)</h3>
+                        <p>\(P(T^-|D^-)\): The probability of a negative test result given that the condition is truly absent. Specificity reflects how well a test rules out the condition. A test with high specificity has few false positives.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>False Positive Rate</h3>
+                        <p>\(P(T^+|D^-) = 1 - \text{Specificity}\): The probability of a positive test result given that the condition is truly absent. The FPR represents the rate at which the test incorrectly indicates disease in unaffected individuals.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>False Negative Rate</h3>
+                        <p>\(P(T^-|D^+) = 1 - \text{Sensitivity}\): The probability of a negative test result given that the condition is truly present. The FNR represents the rate at which the test fails to detect disease in affected individuals.</p>
+                    </div>
+
+                    <div class="callout callout--example">
+                        <h3 class="callout__title">Example: Toxic Water Test Characteristics</h3>
+                        <div class="callout__content">
+                            <p>The toxic water test that we will use throughout this chapter has the following characteristics:</p>
+                            <ul style="margin-left: var(--space-lg);">
+                                <li><strong>Sensitivity \(P(T^+|D^+)\)</strong> = 0.99: If water is contaminated, the test detects it 99% of the time.</li>
+                                <li><strong>Specificity \(P(T^-|D^-)\)</strong> = 0.90: If water is not contaminated, the test correctly shows negative 90% of the time.</li>
+                                <li><strong>False Positive Rate \(P(T^+|D^-)\)</strong> = 0.10: If water is not contaminated, the test incorrectly shows positive 10% of the time.</li>
+                                <li><strong>False Negative Rate \(P(T^-|D^+)\)</strong> = 0.01: If water is contaminated, the test incorrectly shows negative 1% of the time.</li>
+                            </ul>
+                            <p style="margin-top: var(--space-md);">These characteristics are fixed properties of the test. What will vary, and what we calculate next, is how these characteristics combine with the prior probability to produce predictive values for specific populations and test results.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Flow Chart Method -->
+                <section id="section-3">
+                    <h2>3. Probability Revision: The Flow Chart Method</h2>
+
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <p style="text-align: center; color: var(--color-neutral-600); font-style: italic; margin-bottom: var(--space-lg);">Video 3.3: Probability Revision Using Flow Charts</p>
+
+                    <p>The flow chart method—sometimes called the "natural frequency" or "population-based" approach—makes probability revision intuitive by working with concrete numbers in a population rather than abstract probabilities. The logic is straightforward: start with a reference population, split it by disease status using the prior probability, apply the test to each group, and count the outcomes.</p>
+
+                    <p>Let us apply this to the toxic water example. Suppose the water authority has identified 1,000 potential water source samples they might test. Based on their region's history, they estimate that 10% of water sources are contaminated (the prior probability). This means:</p>
+                    <ul style="margin-left: var(--space-lg); margin-bottom: var(--space-lg);">
+                        <li>Number contaminated (D+): \(1000 \times 0.10 = 100\)</li>
+                        <li>Number not contaminated (D-): \(1000 \times 0.90 = 900\)</li>
+                    </ul>
+
+                    <p>Now apply the test to each group. Among the 100 contaminated sources, the test (with 99% sensitivity) will correctly detect contamination in 99 of them and miss it in 1. Among the 900 uncontaminated sources, the test (with 90% specificity) will correctly show negative in 810 of them but falsely show positive in 90.</p>
+
+                    <p>The critical insight comes next: how many of the positive test results are true positives (from actually contaminated sources) versus false positives (from uncontaminated sources that the test misidentified)? The total number of positive tests is 99 + 90 = 189. Of these 189 positive tests, 99 are true positives. Therefore, the probability that a source is actually contaminated given a positive test is 99 / 189 = 0.524, or about 52.4%. This is the <strong>posterior probability</strong>—our revised belief after observing the test result.</p>
+
+                    <p>This result is often surprising: a test with 99% sensitivity gives us only 52.4% confidence that a positive result indicates true contamination. Why? Because contamination is relatively rare (prior = 10%), so false positives are common. There are 900 uncontaminated sources, and 10% of them generate false positives, producing 90 false positive tests. Compared to the 99 true positive tests from the 100 contaminated sources, the false positives are nearly as numerous. This is the key insight that probability revision makes transparent: even with an excellent test, predictive values depend critically on how common the condition is.</p>
+
+                    <p>Similarly, we can calculate the <strong>Negative Predictive Value (NPV)</strong>: among the negative test results (which total 1 + 810 = 811), how many truly indicate no contamination? The answer is 810 / 811 = 0.999, or 99.9%. A negative test result is highly reassuring because it is likely correct.</p>
+
+                    <p>Try adjusting the sliders below to see how changes in prior probability, sensitivity, and specificity alter the flow chart and the resulting predictive values. This interactive tool demonstrates the remarkable relationship between prevalence and predictive value.</p>
+
+                    <!-- Interactive Visualization 1: Bayesian Probability Updater -->
+                    <div class="graph-container">
+                        <h3 class="graph-container__title">Interactive: Bayesian Probability Updater</h3>
+                        <p style="color: var(--color-neutral-600); font-size: var(--text-sm); margin-bottom: var(--space-md);">Each figure represents 10 people out of 1,000. Figures are colored by true disease status and grouped by test result. Look at the "Test Positive" group: how many are truly diseased (dark red) versus falsely flagged (light pink)?</p>
+
+                        <div id="icon-array-container" style="margin-bottom: var(--space-lg); border: 1px solid var(--color-neutral-200); border-radius: var(--radius-md); background-color: white; padding: 24px; min-height: 380px;">
+                            <div id="icon-array-viz" style="display: flex; gap: 40px; justify-content: center; align-items: flex-start; flex-wrap: wrap;"></div>
+                            <div id="icon-array-legend" style="display: flex; gap: 24px; justify-content: center; margin-top: 20px; flex-wrap: wrap;"></div>
+                        </div>
+
+                        <div class="graph-container__controls">
+                            <div class="graph-control">
+                                <label class="graph-control__label">Prior Probability (Prevalence)</label>
+                                <input type="range" id="prevalence-slider" class="graph-control__slider" min="0.01" max="0.50" step="0.01" value="0.10">
+                                <div class="graph-control__value">\(P(D^+)\) = <span id="prevalence-value">0.10</span> (10%)</div>
+                            </div>
+                            <div class="graph-control">
+                                <label class="graph-control__label">Sensitivity</label>
+                                <input type="range" id="sensitivity-slider" class="graph-control__slider" min="0.50" max="1.00" step="0.01" value="0.99">
+                                <div class="graph-control__value">\(P(T^+|D^+)\) = <span id="sensitivity-value">0.99</span> (99%)</div>
+                            </div>
+                            <div class="graph-control">
+                                <label class="graph-control__label">Specificity</label>
+                                <input type="range" id="specificity-slider" class="graph-control__slider" min="0.50" max="1.00" step="0.01" value="0.90">
+                                <div class="graph-control__value">\(P(T^-|D^-)\) = <span id="specificity-value">0.90</span> (90%)</div>
+                            </div>
+                        </div>
+
+                        <div class="results-panel">
+                            <div class="result-item">
+                                <div class="result-label">Positive Predictive Value (PPV)</div>
+                                <div class="result-value" id="ppv-result">0.524</div>
+                                <div style="font-size: var(--text-xs); color: var(--color-neutral-600); margin-top: var(--space-sm);">\(P(D^+|T^+)\)</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Negative Predictive Value (NPV)</div>
+                                <div class="result-value" id="npv-result">0.999</div>
+                                <div style="font-size: var(--text-xs); color: var(--color-neutral-600); margin-top: var(--space-sm);">\(P(D^-|T^-)\)</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">P(Positive Test)</div>
+                                <div class="result-value" id="p-positive-result">0.189</div>
+                                <div style="font-size: var(--text-xs); color: var(--color-neutral-600); margin-top: var(--space-sm);">\(P(T^+)\)</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">P(Negative Test)</div>
+                                <div class="result-value" id="p-negative-result">0.811</div>
+                                <div style="font-size: var(--text-xs); color: var(--color-neutral-600); margin-top: var(--space-sm);">\(P(T^-)\)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="definition-box" style="margin-top: var(--space-2xl);">
+                        <h3>Positive Predictive Value (PPV)</h3>
+                        <p>\(P(D^+|T^+)\): The probability that a condition is truly present given a positive test result. PPV answers the question: "If my test is positive, how likely is it that I actually have the condition?"</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Negative Predictive Value (NPV)</h3>
+                        <p>\(P(D^-|T^-)\): The probability that a condition is truly absent given a negative test result. NPV answers the question: "If my test is negative, how likely is it that I actually do not have the condition?"</p>
+                    </div>
+                </section>
+
+                <!-- Section 4: 2x2 Table Method -->
+                <section id="section-4">
+                    <h2>4. Probability Revision: The 2x2 Table Method</h2>
+
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <p style="text-align: center; color: var(--color-neutral-600); font-style: italic; margin-bottom: var(--space-lg);">Video 3.4: The 2x2 Contingency Table</p>
+
+                    <p>The 2x2 table is the standard format used in epidemiology and clinical medicine for organizing the relationship between a test result and disease status. It presents the same information as the flow chart method but in a more compact, tabular form. The rows represent test results (positive or negative), and the columns represent true disease status (present or absent). Each cell contains the count or probability for that combination of test result and disease status.</p>
+
+                    <p>Using our water contamination example with a population of 1,000 sources, where 10% are contaminated, we have a sensitivity of 99% and specificity of 90%. We can construct the 2x2 table as shown below. The cells are labeled as:</p>
+                    <ul style="margin-left: var(--space-lg); margin-bottom: var(--space-lg);">
+                        <li><strong>TP (True Positive):</strong> Contaminated water that tests positive = 99</li>
+                        <li><strong>FP (False Positive):</strong> Clean water that tests positive = 90</li>
+                        <li><strong>FN (False Negative):</strong> Contaminated water that tests negative = 1</li>
+                        <li><strong>TN (True Negative):</strong> Clean water that tests negative = 810</li>
+                    </ul>
+
+                    <p>From this table, we can directly read the predictive values. The PPV is the proportion of positive tests that are true positives: \(\text{PPV} = \frac{\text{TP}}{\text{TP + FP}} = \frac{99}{189} = 0.524\). The NPV is the proportion of negative tests that are true negatives: \(\text{NPV} = \frac{\text{TN}}{\text{TN + FN}} = \frac{810}{811} = 0.999\). The table also clearly shows the row and column totals, which help us verify our calculations.</p>
+
+                    <p>The 2x2 table is widely used in clinical and epidemiological research because it makes the complete distribution of outcomes transparent. One can quickly see not only the predictive values but also understand the absolute numbers of true and false results, which is important for understanding the practical consequences of testing in a population. For instance, if a water authority tests 100 water samples and 10 test positive, we know from the table that approximately 5 (52.4%) are truly contaminated and 5 (47.6%) are false positives.</p>
+
+                    <p>The fundamental insight from the 2x2 table is the same as from the flow chart: test predictive values depend on both the test's characteristics (sensitivity and specificity) and the prior probability of disease in the population.</p>
+
+                    <div style="margin: var(--space-2xl) auto;">
+                        <p style="text-align: center; margin-bottom: var(--space-lg); font-weight: var(--weight-700); color: var(--color-primary);">2x2 Contingency Table for Toxic Water Test</p>
+                        <table class="two-by-two">
+                            <thead>
+                                <tr>
+                                    <th>Test Result</th>
+                                    <th>Contaminated (D+)</th>
+                                    <th>Clean (D-)</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th style="text-align: left;">Positive (T+)</th>
+                                    <td class="cell-tp">99</td>
+                                    <td class="cell-fp">90</td>
+                                    <td style="background-color: var(--color-neutral-100); font-weight: var(--weight-700);">189</td>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: left;">Negative (T-)</th>
+                                    <td class="cell-fn">1</td>
+                                    <td class="cell-tn">810</td>
+                                    <td style="background-color: var(--color-neutral-100); font-weight: var(--weight-700);">811</td>
+                                </tr>
+                                <tr>
+                                    <th style="text-align: left;">Total</th>
+                                    <td style="background-color: var(--color-neutral-100); font-weight: var(--weight-700);">100</td>
+                                    <td style="background-color: var(--color-neutral-100); font-weight: var(--weight-700);">900</td>
+                                    <td style="background-color: var(--color-neutral-100); font-weight: var(--weight-700);">1,000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="text-align: center; margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-neutral-600);">
+                            <strong>PPV = 99/189 = 0.524 (52.4%)</strong> |
+                            <strong>NPV = 810/811 = 0.999 (99.9%)</strong>
+                        </p>
+                    </div>
+
+                    <p style="margin-top: var(--space-lg);">The 2x2 table format is so useful that it is employed across clinical medicine, epidemiology, and many other fields. It provides a unified language for discussing test performance and allows for rapid calculation of all relevant statistics.</p>
+                </section>
+
+                <!-- Section 5: Bayes' Formula -->
+                <section id="section-5">
+                    <h2>5. Probability Revision: Bayes' Formula</h2>
+
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <p style="text-align: center; color: var(--color-neutral-600); font-style: italic; margin-bottom: var(--space-lg);">Video 3.5: Bayes' Theorem and Mathematical Probability Revision</p>
+
+                    <p>Bayes' theorem is the mathematical formalization of probability revision. It was developed by Reverend Thomas Bayes (1701-1761), an English clergyman and mathematician, though it was published posthumously and gained prominence through the work of Pierre-Simon Laplace. The theorem provides a precise formula for calculating the posterior probability (our updated belief after observing evidence) from the prior probability and the likelihood of the evidence under each hypothesis.</p>
+
+                    <p>The formula for the posterior probability that a condition is present given a positive test result is:</p>
+
+                    <div class="equation" style="margin: var(--space-2xl) 0;">
+                        \[P(D^+|T^+) = \frac{P(T^+|D^+) \times P(D^+)}{P(T^+|D^+) \times P(D^+) + P(T^+|D^-) \times P(D^-)}\]
+                        <p class="equation__label">Bayes' Theorem for Positive Test Result</p>
+                    </div>
+
+                    <p>Let us break down this formula component by component:</p>
+                    <ul style="margin-left: var(--space-lg); margin-bottom: var(--space-lg);">
+                        <li><strong>\(P(D^+|T^+)\)</strong> is what we want to find: the posterior probability that disease is present given a positive test.</li>
+                        <li><strong>\(P(T^+|D^+)\)</strong> is the sensitivity: the probability of testing positive given disease is present.</li>
+                        <li><strong>\(P(D^+)\)</strong> is the prior probability: our initial estimate of how likely disease is.</li>
+                        <li><strong>\(P(T^+|D^-)\)</strong> is the false positive rate: the probability of testing positive given disease is absent.</li>
+                        <li><strong>\(P(D^-)\)</strong> is one minus the prior: the probability that disease is absent (\(1 - P(D^+)\)).</li>
+                    </ul>
+
+                    <p>The numerator, \(P(T^+|D^+) \times P(D^+)\), represents the probability of having disease AND testing positive. The denominator, \(P(T^+|D^+) \times P(D^+) + P(T^+|D^-) \times P(D^-)\), represents the total probability of testing positive, which can arise from either having disease (and testing positive) or not having disease (and falsely testing positive).</p>
+
+                    <p>Now let us apply Bayes' formula to the toxic water example:</p>
+
+                    <div class="equation" style="margin: var(--space-2xl) 0;">
+                        <div style="text-align: left;">
+                            \[\text{Numerator: } P(T^+|D^+) \times P(D^+) = 0.99 \times 0.10 = 0.099\]
+                            \[\text{Denominator: } 0.099 + (0.10 \times 0.90) = 0.099 + 0.090 = 0.189\]
+                            \[P(D^+|T^+) = \frac{0.099}{0.189} = 0.524 \quad (52.4\%)\]
+                        </div>
+                        <p class="equation__label">Step-by-Step Application of Bayes' Formula</p>
+                    </div>
+
+                    <p>The result—52.4%—is identical to what we found using the flow chart and 2x2 table methods. Bayes' formula is simply the mathematical expression of the same logic: combine the sensitivity, specificity, and prior probability to find the posterior probability.</p>
+
+                    <p>A similar formula applies for finding the posterior probability given a negative test:</p>
+
+                    <div class="equation" style="margin: var(--space-2xl) 0;">
+                        \[P(D^-|T^-) = \frac{P(T^-|D^-) \times P(D^-)}{P(T^-|D^-) \times P(D^-) + P(T^-|D^+) \times P(D^+)}\]
+                        <p class="equation__label">Bayes' Theorem for Negative Test Result</p>
+                    </div>
+
+                    <div class="callout callout--insight">
+                        <h3 class="callout__title">Key Insight: Three Equivalent Approaches</h3>
+                        <div class="callout__content">
+                            <p>The flow chart method, 2x2 table, and Bayes' formula all produce identical results. Choose the method that fits your context and intuition:</p>
+                            <ul style="margin-left: var(--space-lg); margin-bottom: 0;">
+                                <li><strong>Flow chart:</strong> Best for communicating the logic to non-technical audiences; makes the concrete impact of test results transparent.</li>
+                                <li><strong>2x2 table:</strong> Standard in epidemiology and clinical medicine; facilitates comparison across studies and populations.</li>
+                                <li><strong>Bayes' formula:</strong> Powerful for mathematical analysis and sequential probability updating; essential for computational implementations.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 6: Tree Inversion -->
+                <section id="section-6">
+                    <h2>6. Probability Revision: Tree Inversion</h2>
+
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <p style="text-align: center; color: var(--color-neutral-600); font-style: italic; margin-bottom: var(--space-lg);">Video 3.6: Tree Inversion and Decision Analysis</p>
+
+                    <p>Tree inversion is a powerful concept that directly connects probability revision to decision tree analysis. In Chapter 2, we introduced decision trees where branches typically represent decisions and then chance events. However, the order in which we draw branches is a choice of perspective, not a fundamental feature of the problem. When we have observed a test result and wish to revise our probability about disease status, we can restructure the tree to condition on the observed test result first, then reason about disease status. This is "tree inversion."</p>
+
+                    <p>Consider the "natural order" or "original tree," which branches first by disease status (contaminated or clean) and then by test result (positive or negative). Starting with prior probabilities \(P(D^+) = 0.10\) and \(P(D^-) = 0.90\), we then apply the test-related conditional probabilities:</p>
+                    <ul style="margin-left: var(--space-lg); margin-bottom: var(--space-lg);">
+                        <li>Path 1: D+ then T+ with joint probability \(P(D^+ \text{ AND } T^+) = 0.10 \times 0.99 = 0.099\)</li>
+                        <li>Path 2: D+ then T- with joint probability \(P(D^+ \text{ AND } T^-) = 0.10 \times 0.01 = 0.001\)</li>
+                        <li>Path 3: D- then T+ with joint probability \(P(D^- \text{ AND } T^+) = 0.90 \times 0.10 = 0.090\)</li>
+                        <li>Path 4: D- then T- with joint probability \(P(D^- \text{ AND } T^-) = 0.90 \times 0.90 = 0.810\)</li>
+                    </ul>
+
+                    <p>In the "inverted tree," we reorganize these same probabilities but condition on the test result first. The primary branches represent test outcomes (positive or negative), and the secondary branches represent disease status (contaminated or clean). The joint probabilities at the terminals remain exactly the same—we are not creating new information, merely reorganizing it. However, the conditional probabilities on the branches are different because they now condition on the observed test result:</p>
+                    <ul style="margin-left: var(--space-lg); margin-bottom: var(--space-lg);">
+                        <li>Path 1: T+ then D+ with \(P(T^+) = 0.189\) and then \(P(D^+|T^+) = 0.524\) → joint = 0.099 (same as original)</li>
+                        <li>Path 2: T+ then D- with \(P(T^+) = 0.189\) and then \(P(D^-|T^+) = 0.476\) → joint = 0.090 (same as original)</li>
+                        <li>Path 3: T- then D+ with \(P(T^-) = 0.811\) and then \(P(D^+|T^-) = 0.001\) → joint = 0.001 (same as original)</li>
+                        <li>Path 4: T- then D- with \(P(T^-) = 0.811\) and then \(P(D^-|T^-) = 0.999\) → joint = 0.810 (same as original)</li>
+                    </ul>
+
+                    <p>The beauty of tree inversion is that in decision analysis, we often observe the test result first and then reason about disease status. A patient receives a test result and asks, "What is my diagnosis?" An environmental engineer tests water and asks, "Is it contaminated?" In these real-world scenarios, we need the inverted tree because we condition on the observed evidence.</p>
+
+                    <p>Moreover, tree inversion is essential for sequential decision-making. If we test a water sample and get a positive result, we might order a second, more expensive confirmatory test. In that scenario, the posterior probability from the first test (52.4%) becomes the prior probability for the second test. The tree naturally extends, and each test inverts our beliefs based on the observed result.</p>
+
+                    <!-- Interactive Visualization 2: Tree Inversion Explorer -->
+                    <div class="graph-container">
+                        <h3 class="graph-container__title">Interactive: Tree Inversion Explorer</h3>
+                        <p style="color: var(--color-neutral-600); margin-bottom: var(--space-lg); font-size: var(--text-sm);">The left tree shows the "original" perspective (Disease → Test). The right tree shows the "inverted" perspective (Test → Disease). Both represent the same probabilities, just reorganized. Hover over terminal nodes to see matching probabilities highlighted.</p>
+
+                        <div class="side-by-side">
+                            <div>
+                                <p style="text-align: center; font-weight: var(--weight-700); color: var(--color-primary); margin-bottom: var(--space-lg);">Original Tree (Disease → Test)</p>
+                                <div class="tree-svg-wrapper" style="height: 420px;">
+                                    <svg id="original-tree" class="svg-tree" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;"></svg>
+                                </div>
+                            </div>
+                            <div>
+                                <p style="text-align: center; font-weight: var(--weight-700); color: var(--color-primary); margin-bottom: var(--space-lg);">Inverted Tree (Test → Disease)</p>
+                                <div class="tree-svg-wrapper" style="height: 420px;">
+                                    <svg id="inverted-tree" class="svg-tree" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;"></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: var(--space-lg); padding: var(--space-lg); background-color: var(--color-primary-lighter); border-radius: var(--radius-md); border-left: 4px solid var(--color-primary);">
+                            <p style="margin-top: 0; color: var(--color-primary-dark);"><strong>Color Legend:</strong> Gold circles = chance nodes. Blue triangles = outcome nodes. Joint probabilities (terminal values) are identical in both trees—only the structure changes.</p>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: var(--space-2xl);">Tree inversion is not merely a conceptual tool; it is fundamental to how we actually reason in decision analysis. It explains why probability revision is essential: whenever we observe evidence that differs from the "natural order" of events, we must invert our reasoning to calculate the posterior probability of the hypotheses given the observed evidence.</p>
+                </section>
+
+                <!-- Section 7: The Surprising Power of Prevalence -->
+                <section id="section-7">
+                    <h2>7. The Surprising Power of Prevalence</h2>
+
+                    <p>One of the most important and counterintuitive lessons from probability revision is that the predictive value of any test depends critically on the prevalence (prior probability) of the condition in the population being tested. We have already seen this in our toxic water example: a test with 99% sensitivity and 90% specificity yields a positive predictive value of only 52.4% when the prior probability is 10%. But what happens if we change the prevalence?</p>
+
+                    <p>Let us explore this systematically. Suppose we use the same toxic water test with the same characteristics (sensitivity 99%, specificity 90%) but vary the prevalence of contamination in different regions:</p>
+
+                    <div style="margin: var(--space-2xl) 0;">
+                        <p style="text-align: center; margin-bottom: var(--space-lg); font-weight: var(--weight-700); color: var(--color-primary);">Effect of Prevalence on Test Predictive Values</p>
+                        <table class="key-terms-table" style="margin: var(--space-lg) auto; max-width: 600px;">
+                            <thead>
+                                <tr>
+                                    <th>Prior Probability</th>
+                                    <th>PPV (Positive Predictive Value)</th>
+                                    <th>Interpretation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1% (rare contamination)</td>
+                                    <td>9.0%</td>
+                                    <td>Only 1 in 11 positive tests indicates true contamination</td>
+                                </tr>
+                                <tr>
+                                    <td>5% (uncommon)</td>
+                                    <td>33.2%</td>
+                                    <td>Only 1 in 3 positive tests indicates true contamination</td>
+                                </tr>
+                                <tr>
+                                    <td>10% (baseline)</td>
+                                    <td>52.4%</td>
+                                    <td>About 1 in 2 positive tests indicates true contamination</td>
+                                </tr>
+                                <tr>
+                                    <td>25% (common)</td>
+                                    <td>78.6%</td>
+                                    <td>About 3 in 4 positive tests indicate true contamination</td>
+                                </tr>
+                                <tr>
+                                    <td>50% (equally likely)</td>
+                                    <td>91.7%</td>
+                                    <td>About 9 in 10 positive tests indicate true contamination</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p>This table reveals a profound truth: the same test, with identical sensitivity and specificity, produces wildly different predictive values depending on prevalence. A positive result from a test with 99% sensitivity is nearly useless (9% PPV) in a low-prevalence population but highly reliable (92% PPV) in a high-prevalence population. Conversely, a negative test is highly reassuring regardless of prevalence because negative results, when the condition is rare, almost always mean the condition is truly absent.</p>
+
+                    <p>This principle has enormous practical implications for public health and clinical practice:</p>
+
+                    <div class="callout callout--warning">
+                        <h3 class="callout__title">Implication 1: Mass Screening Programs Generate False Positives</h3>
+                        <div class="callout__content">
+                            <p>When screening asymptomatic populations for rare conditions, most positive results are false positives. For example, if a screening program for a rare disease (prevalence 0.1%) uses a test with 99% sensitivity and 99% specificity, the PPV is only about 9%. This means that for every 100 positive screens, only 9 individuals actually have the disease. The other 91 undergo unnecessary further testing and experience anxiety.</p>
+                            <p>Implication: Screening programs must use very high-specificity tests or must include confirmatory testing strategies to reduce the burden of false positives.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout callout--insight">
+                        <h3 class="callout__title">Implication 2: Targeted Testing in High-Risk Populations is More Efficient</h3>
+                        <div class="callout__content">
+                            <p>Testing individuals with high pre-test probability of disease (e.g., those with symptoms, known exposures, or risk factors) yields much higher positive predictive values. If the prior probability rises from 1% to 25%, the PPV of the same test rises from 9% to 79%. This means far fewer false positives and greater efficiency in identifying truly affected individuals.</p>
+                            <p>Implication: Risk stratification and targeted testing are more effective than mass screening for resource-limited settings.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout callout--insight">
+                        <h3 class="callout__title">Implication 3: Confirmatory Testing Strategies Combine Evidence</h3>
+                        <div class="callout__content">
+                            <p>When the first test's positive predictive value is low, a second, independent test can clarify. If the first test is positive (raising the prior probability to, say, 52% in our water example), and a second test with similar characteristics is also positive, the combined posterior probability becomes much higher. This is sequential Bayesian updating: the posterior from one test becomes the prior for the next.</p>
+                            <p>Implication: Standard clinical protocols often include confirmatory testing (e.g., Western Blot after positive ELISA for HIV) to achieve high diagnostic certainty when initial tests have moderate positive predictive values.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout-key-point">
+                        <p><strong>Key Point:</strong> The predictive value of any test depends critically on the prior probability of the condition in the population being tested. Even an excellent test may have limited predictive value in a low-prevalence population, while a less sensitive test may be quite useful in a high-prevalence population. Always consider the prevalence when interpreting test results.</p>
+                    </div>
+                </section>
+
+                <!-- Section 8: Case Studies -->
+                <section id="section-8">
+                    <h2>8. Case Studies: Probability Revision in Public Health Practice</h2>
+
+                    <div class="case-study-section">
+                        <h3 style="margin-top: 0;">Real-World Examples of Bayes' Theorem in Action</h3>
+                        <ul class="case-study-tabs">
+                            <li><button class="tab-button active" data-tab="hiv">HIV Testing</button></li>
+                            <li><button class="tab-button" data-tab="cancer">Cancer Screening</button></li>
+                            <li><button class="tab-button" data-tab="covid">COVID-19 Testing</button></li>
+                            <li><button class="tab-button" data-tab="water">Water Contamination</button></li>
+                        </ul>
+
+                        <!-- Tab 1: HIV Testing -->
+                        <div id="hiv-panel" class="case-study-panel active">
+                            <h3>Case Study 1: HIV Testing Strategies</h3>
+                            <p><strong>Clinical Context:</strong> HIV testing is among the most important diagnostic applications of probability revision in public health. The standard testing algorithm involves initial screening with ELISA (Enzyme-Linked Immunosorbent Assay), followed by confirmatory Western Blot or HIV-1/HIV-2 differentiation immunoassay if screening is positive.</p>
+
+                            <p><strong>Test Characteristics:</strong></p>
+                            <ul style="margin-left: var(--space-lg);">
+                                <li>ELISA Sensitivity: 99.7%</li>
+                                <li>ELISA Specificity: 98.5%</li>
+                                <li>Western Blot Sensitivity: 99%</li>
+                                <li>Western Blot Specificity: 99.9%</li>
+                            </ul>
+
+                            <p><strong>The Problem:</strong> When ELISA screening is performed on a low-prevalence population (e.g., routine blood donor screening where HIV prevalence is ~0.05%), the positive predictive value is surprisingly low. With 99.7% sensitivity, 98.5% specificity, and 0.05% prevalence:</p>
+
+                            <div style="margin: var(--space-lg) 0; padding: var(--space-lg); background-color: var(--color-warning-light); border-left: 4px solid var(--color-warning); border-radius: var(--radius-md);">
+                                <p style="margin: 0;"><strong>PPV of Initial ELISA ≈ 3.3%:</strong> Most positive ELISA results in low-prevalence populations are false positives!</p>
+                            </div>
+
+                            <p><strong>The Solution:</strong> This is why confirmatory testing is standard. When an initial ELISA is positive, the posterior probability rises to about 3.3%. If a Western Blot is then performed on this higher-prior-probability population, the posterior becomes ~99.7%. The second test, using the posterior from the first as its prior, dramatically increases diagnostic certainty.</p>
+
+                            <p><strong>Public Health Implication:</strong> The two-test algorithm is not just good practice—it is essential. A single positive ELISA should never be reported to a patient as a definitive diagnosis; confirmatory testing is mandatory. This prevents unnecessary psychological distress and inappropriate treatment initiation in the 96.7% of positive ELISA results that are false positives in low-prevalence populations.</p>
+                        </div>
+
+                        <!-- Tab 2: Cancer Screening -->
+                        <div id="cancer-panel" class="case-study-panel">
+                            <h3>Case Study 2: Mammography and Breast Cancer Screening</h3>
+                            <p><strong>Clinical Context:</strong> Mammography is widely used for breast cancer screening in asymptomatic women. The interpretation of mammographic findings depends critically on the prevalence of breast cancer in the screened population.</p>
+
+                            <p><strong>Test Characteristics:</strong></p>
+                            <ul style="margin-left: var(--space-lg);">
+                                <li>Sensitivity: ~87% (detects cancer when present)</li>
+                                <li>Specificity: ~89% (correctly identifies absence when no cancer)</li>
+                            </ul>
+
+                            <p><strong>Prevalence by Age and Risk:</strong></p>
+                            <ul style="margin-left: var(--space-lg);">
+                                <li>Women 40-49 years: ~0.5% prevalence</li>
+                                <li>Women 50-59 years: ~1.0% prevalence</li>
+                                <li>High-risk women (family history, genetic mutations): ~10-20% prevalence</li>
+                            </ul>
+
+                            <p><strong>The Numbers:</strong> For average-risk women aged 40-49 with a positive mammogram:</p>
+                            <div style="margin: var(--space-lg) 0; padding: var(--space-lg); background-color: var(--color-warning-light); border-left: 4px solid var(--color-warning); border-radius: var(--radius-md);">
+                                <p style="margin: 0;"><strong>PPV ≈ 4%:</strong> Only about 1 in 25 positive mammograms in younger women indicate true cancer.</p>
+                            </div>
+
+                            <p>For high-risk women with a positive mammogram:</p>
+                            <div style="margin: var(--space-lg) 0; padding: var(--space-lg); background-color: var(--color-success-light); border-left: 4px solid var(--color-success); border-radius: var(--radius-md);">
+                                <p style="margin: 0;"><strong>PPV ≈ 50%:</strong> About 1 in 2 positive mammograms indicate true cancer.</p>
+                            </div>
+
+                            <p><strong>Public Health Implications:</strong></p>
+                            <ul style="margin-left: var(--space-lg);">
+                                <li>Mass screening of younger women creates substantial false positive burden, leading to anxiety and unnecessary biopsies.</li>
+                                <li>Screening recommendations appropriately focus on older women and high-risk populations where prevalence is higher and predictive values are more favorable.</li>
+                                <li>A positive mammogram should never be assumed to be cancer; additional imaging or biopsy is essential for confirmation.</li>
+                                <li>Shared decision-making with patients should consider both the cancer risk and the risk of false positive results.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Tab 3: COVID-19 Testing -->
+                        <div id="covid-panel" class="case-study-panel">
+                            <h3>Case Study 3: COVID-19 Rapid Antigen Testing</h3>
+                            <p><strong>Clinical Context:</strong> During the COVID-19 pandemic, rapid antigen tests became widely used for diagnosis. These tests have moderate sensitivity and high specificity, but their predictive value changed dramatically depending on transmission levels in the community.</p>
+
+                            <p><strong>Test Characteristics:</strong></p>
+                            <ul style="margin-left: var(--space-lg);">
+                                <li>Sensitivity: 60-90% (varies by test brand and administration quality)</li>
+                                <li>Specificity: ~99%</li>
+                            </ul>
+
+                            <p><strong>Scenario A: Low Transmission Period (Prevalence = 1%)</strong></p>
+                            <p>With 80% sensitivity and 99% specificity in a low-prevalence setting:</p>
+                            <div style="margin: var(--space-lg) 0; padding: var(--space-lg); background-color: var(--color-warning-light); border-left: 4px solid var(--color-warning); border-radius: var(--radius-md);">
+                                <p style="margin: 0;"><strong>PPV ≈ 44%:</strong> During low transmission, most rapid antigen positive results are false positives. A negative test is highly reassuring.</p>
+                            </div>
+
+                            <p><strong>Scenario B: High Transmission Surge (Prevalence = 30%)</strong></p>
+                            <p>Same test characteristics in a high-prevalence setting:</p>
+                            <div style="margin: var(--space-lg) 0; padding: var(--space-lg); background-color: var(--color-success-light); border-left: 4px solid var(--color-success); border-radius: var(--radius-md);">
+                                <p style="margin: 0;"><strong>PPV ≈ 97%:</strong> During high transmission surges, a positive rapid test is nearly definitive. A negative test, however, is less reassuring and may warrant PCR confirmation.</p>
+                            </div>
+
+                            <p><strong>Public Health Implications:</strong></p>
+                            <ul style="margin-left: var(--space-lg);">
+                                <li>Clinical interpretation of test results must account for community transmission levels (prevalence).</li>
+                                <li>During low transmission, positive rapid tests should be confirmed with PCR.</li>
+                                <li>During high transmission, negative rapid tests in symptomatic individuals may warrant PCR confirmation despite their high negative predictive value, because the prior probability is high.</li>
+                                <li>Public health communications must educate about how to interpret results depending on transmission context.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Tab 4: Water Contamination -->
+                        <div id="water-panel" class="case-study-panel">
+                            <h3>Case Study 4: Water Contamination Testing and Sequential Decisions</h3>
+                            <p><strong>Environmental Context:</strong> The toxic water contamination scenario we have used throughout this chapter demonstrates sequential probability revision in environmental health decision-making.</p>
+
+                            <p><strong>The Scenario:</strong> A town's water authority is concerned about possible contamination with a toxic chemical. The prior probability of contamination in their system is 10% based on regional data. They conduct a test with 99% sensitivity and 90% specificity. The result is positive.</p>
+
+                            <p><strong>After First Test (Positive):</strong></p>
+                            <div style="margin: var(--space-lg) 0; padding: var(--space-lg); background-color: var(--color-primary-lighter); border-left: 4px solid var(--color-primary); border-radius: var(--radius-md);">
+                                <p style="margin: 0;"><strong>Posterior probability = 52.4%:</strong> The test is suggestive but not definitive. The authority must decide: issue a public warning, do nothing, or conduct additional testing?</p>
+                            </div>
+
+                            <p><strong>The Decision:</strong> Rather than immediately warning the public (which is costly and creates anxiety) or ignoring the result (which risks public health), the authority decides to conduct a second independent test using the same methodology.</p>
+
+                            <p><strong>Sequential Bayesian Updating:</strong></p>
+                            <p>The posterior probability from the first test (52.4%) becomes the prior probability for the second test. If the second test is also positive:</p>
+                            <div style="margin: var(--space-lg) 0; padding: var(--space-lg); background-color: var(--color-success-light); border-left: 4px solid var(--color-success); border-radius: var(--radius-md);">
+                                <p style="margin: 0;"><strong>New posterior probability ≈ 97%:</strong> Two independent positive tests provide strong evidence of contamination. A public warning is now warranted.</p>
+                            </div>
+
+                            <p>Conversely, if the second test is negative:</p>
+                            <div style="margin: var(--space-lg) 0; padding: var(--space-lg); background-color: var(--color-warning-light); border-left: 4px solid var(--color-warning); border-radius: var(--radius-md);">
+                                <p style="margin: 0;"><strong>New posterior probability ≈ 5%:</strong> The discrepant results suggest the first test was likely a false positive. No warning is necessary; continued monitoring is advised.</p>
+                            </div>
+
+                            <p><strong>Public Health Implications:</strong></p>
+                            <ul style="margin-left: var(--space-lg);">
+                                <li>Sequential testing strategies combine multiple sources of evidence to make robust decisions.</li>
+                                <li>A single positive result from a moderately specific test (90%) in a low-prevalence situation (10%) does not warrant immediate large-scale action.</li>
+                                <li>Confirmatory testing is a rational strategy that balances the risk of false positives against the cost of unnecessary public health interventions.</li>
+                                <li>As evidence accumulates through sequential tests, beliefs become more extreme (either much higher or much lower probability), supporting clearer decisions.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 9: Chapter Summary -->
+                <section id="section-9" class="chapter-summary">
+                    <h2>Summary: The Heart of Probabilistic Reasoning</h2>
+
+                    <p>Probability revision through Bayes' theorem is the mathematical foundation of rational decision-making under uncertainty. In this chapter, we have explored four complementary methods for implementing probability revision:</p>
+
+                    <div style="margin: var(--space-2xl) 0;">
+                        <ol style="margin-left: var(--space-lg);">
+                            <li><strong>Flow Chart Method:</strong> Start with a reference population, split by disease status, apply the test, and count outcomes. This intuitive approach makes the logic transparent and is excellent for communication.</li>
+                            <li><strong>2x2 Table Method:</strong> Organize the same information in a contingency table showing the four combinations of test result and disease status. This is the standard epidemiological format and facilitates rapid calculation of predictive values.</li>
+                            <li><strong>Bayes' Formula:</strong> The formal mathematical expression \(P(D^+|T^+) = \frac{P(T^+|D^+) \times P(D^+)}{P(T^+)}\), which elegantly combines sensitivity, prior probability, and false positive rate to yield the posterior probability. This method is powerful for computational implementations and sequential updating.</li>
+                            <li><strong>Tree Inversion:</strong> Restructure a probability tree to condition on observed evidence first, then reason about underlying causes. This directly connects probability revision to decision tree analysis and shows why posterior probabilities from one test become priors for subsequent tests.</li>
+                        </ol>
+                    </div>
+
+                    <p>The central insight from all four methods is identical: <strong>test predictive values depend critically on prior probability (prevalence)</strong>. A test with 99% sensitivity and 90% specificity yields a positive predictive value of only 52.4% when the prior probability is 10%. In a low-prevalence population (1%), the PPV drops to 9%; in a high-prevalence population (50%), the PPV rises to 92%. This has profound implications:</p>
+
+                    <ul style="margin-left: var(--space-lg); margin-bottom: var(--space-2xl);">
+                        <li>Mass screening programs in low-prevalence populations generate substantial false positive burdens.</li>
+                        <li>Targeted testing in high-risk populations is more efficient and has higher positive predictive values.</li>
+                        <li>Confirmatory testing strategies rationally combine evidence to achieve diagnostic certainty.</li>
+                        <li>Sequential Bayesian updating allows posterior probabilities from one test to become priors for subsequent tests.</li>
+                    </ul>
+
+                    <p>In Chapter 4, we will extend these concepts to evaluate diagnostic and screening tests more thoroughly, incorporating concepts such as receiver operating characteristic (ROC) curves and how to optimize testing thresholds. But the fundamental principle we have established here—that probability revision through Bayes' theorem is how we rationally update beliefs given evidence—will remain our foundation throughout.</p>
+                </section>
+
+                <!-- Section 10: Key Terms -->
+                <section id="section-10">
+                    <h2>Key Terms and Definitions</h2>
+
+                    <table class="key-terms-table">
+                        <thead>
+                            <tr>
+                                <th>Term</th>
+                                <th>Definition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Bayes' Theorem</strong></td>
+                                <td>A mathematical formula for updating the probability of a hypothesis given evidence: \(P(H|E) = \frac{P(E|H) \times P(H)}{P(E)}\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Prior Probability</strong></td>
+                                <td>The initial estimate of the probability of a hypothesis or condition before observing new evidence; \(P(H)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Posterior Probability</strong></td>
+                                <td>The updated probability of a hypothesis after observing evidence; \(P(H|E)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sensitivity (True Positive Rate)</strong></td>
+                                <td>\(P(T^+|D^+)\): The probability of a positive test given the condition is truly present</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Specificity (True Negative Rate)</strong></td>
+                                <td>\(P(T^-|D^-)\): The probability of a negative test given the condition is truly absent</td>
+                            </tr>
+                            <tr>
+                                <td><strong>True Positive Rate (TPR)</strong></td>
+                                <td>Synonym for sensitivity; \(P(T^+|D^+)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>True Negative Rate (TNR)</strong></td>
+                                <td>Synonym for specificity; \(P(T^-|D^-)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>False Positive Rate (FPR)</strong></td>
+                                <td>\(P(T^+|D^-) = 1 - \text{Specificity}\): Probability of a positive test given the condition is absent</td>
+                            </tr>
+                            <tr>
+                                <td><strong>False Negative Rate (FNR)</strong></td>
+                                <td>\(P(T^-|D^+) = 1 - \text{Sensitivity}\): Probability of a negative test given the condition is present</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Positive Predictive Value (PPV)</strong></td>
+                                <td>\(P(D^+|T^+)\): The probability that a condition is truly present given a positive test result</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Negative Predictive Value (NPV)</strong></td>
+                                <td>\(P(D^-|T^-)\): The probability that a condition is truly absent given a negative test result</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Prevalence</strong></td>
+                                <td>The proportion of a population that has a particular condition; the prior probability \(P(D^+)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Probability Revision</strong></td>
+                                <td>The process of updating a prior probability to a posterior probability based on new evidence using Bayes' theorem</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tree Inversion</strong></td>
+                                <td>Restructuring a probability tree to condition on observed evidence first, converting marginal probabilities to conditional probabilities that represent updated beliefs</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Conditional Probability</strong></td>
+                                <td>The probability of an event given that another event has occurred; \(P(A|B)\) is the probability of A given B</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Joint Probability</strong></td>
+                                <td>The probability that two or more events occur together; \(P(A \text{ and } B)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Marginal Probability</strong></td>
+                                <td>The probability of a single event without conditioning on other events; the "total" probability across all possible outcomes of other variables</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Chapter Navigation -->
+                <nav class="chapter-nav">
+                    <div class="nav-prev">
+                        <a href="ch02-structuring.html" class="nav-link">
+                            <span class="nav-label">Previous Chapter</span>
+                            <span class="nav-link">Chapter 2: Structuring Problems and Decision Trees</span>
+                        </a>
+                    </div>
+                    <div class="nav-next">
+                        <a href="ch04-evaluating-tests.html" class="nav-link">
+                            <span class="nav-label">Next Chapter</span>
+                            <span class="nav-link">Chapter 4: Evaluating Dichotomous and Continuous Tests</span>
+                        </a>
+                    </div>
+                </nav>
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript for Interactive Visualizations -->
+    <script>
+        // ============================================================================
+        // VISUALIZATION 1: BMJ-Style Icon Array Bayesian Probability Updater
+        // ============================================================================
+
+        // SVG person icon path (simplified standing figure)
+        const personPath = 'M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM10 7H14C15.1 7 16 7.9 16 9V14.5H14V22H10V14.5H8V9C8 7.9 8.9 7 10 7Z';
+
+        // Color scheme
+        const colors = {
+            tp: '#9B2226',       // True Positive: dark red (disease + test positive)
+            fp: '#E8B4B8',       // False Positive: light pink (no disease + test positive)
+            fn: '#BC6C25',       // False Negative: amber (disease + test negative)
+            tn: '#B7D7B0',       // True Negative: light green (no disease + test negative)
+            tpLabel: 'True Positive',
+            fpLabel: 'False Positive',
+            fnLabel: 'False Negative',
+            tnLabel: 'True Negative'
+        };
+
+        function updateBayesianCalculations() {
+            const prevalence = parseFloat(document.getElementById('prevalence-slider').value);
+            const sensitivity = parseFloat(document.getElementById('sensitivity-slider').value);
+            const specificity = parseFloat(document.getElementById('specificity-slider').value);
+
+            document.getElementById('prevalence-value').textContent = prevalence.toFixed(2);
+            document.getElementById('sensitivity-value').textContent = sensitivity.toFixed(2);
+            document.getElementById('specificity-value').textContent = specificity.toFixed(2);
+
+            const N = 1000;
+            const nDisease = Math.round(N * prevalence);
+            const nNoDisease = N - nDisease;
+            const TP = Math.round(nDisease * sensitivity);
+            const FN = nDisease - TP;
+            const TN = Math.round(nNoDisease * specificity);
+            const FP = nNoDisease - TN;
+
+            const totalPositive = TP + FP;
+            const totalNegative = TN + FN;
+            const PPV = totalPositive > 0 ? TP / totalPositive : 0;
+            const NPV = totalNegative > 0 ? TN / totalNegative : 0;
+
+            document.getElementById('ppv-result').textContent = PPV.toFixed(3);
+            document.getElementById('npv-result').textContent = NPV.toFixed(3);
+            document.getElementById('p-positive-result').textContent = (totalPositive / N).toFixed(3);
+            document.getElementById('p-negative-result').textContent = (totalNegative / N).toFixed(3);
+
+            drawIconArray(N, TP, FP, FN, TN);
+        }
+
+        function drawIconArray(N, TP, FP, FN, TN) {
+            const viz = document.getElementById('icon-array-viz');
+            viz.innerHTML = '';
+
+            // Scale to 100 icons (each = 10 people), using fractional rounding
+            const scale = 100 / N;
+            let tp100 = Math.round(TP * scale);
+            let fp100 = Math.round(FP * scale);
+            let fn100 = Math.round(FN * scale);
+            let tn100 = 100 - tp100 - fp100 - fn100;
+            if (tn100 < 0) { tn100 = 0; fp100 = 100 - tp100 - fn100 - tn100; }
+
+            // Build icon data: Test Positive group (TP then FP), Test Negative group (FN then TN)
+            const posIcons = [];
+            for (let i = 0; i < tp100; i++) posIcons.push({ type: 'tp', color: colors.tp });
+            for (let i = 0; i < fp100; i++) posIcons.push({ type: 'fp', color: colors.fp });
+            const negIcons = [];
+            for (let i = 0; i < fn100; i++) negIcons.push({ type: 'fn', color: colors.fn });
+            for (let i = 0; i < tn100; i++) negIcons.push({ type: 'tn', color: colors.tn });
+
+            // Determine grid columns based on group sizes
+            const posCols = Math.min(10, Math.max(1, posIcons.length));
+            const negCols = 10;
+
+            // Create the two groups
+            function createGroup(label, icons, cols, counts) {
+                const group = document.createElement('div');
+                group.style.cssText = 'text-align: center; flex: 0 1 auto;';
+
+                const title = document.createElement('div');
+                title.style.cssText = 'font-weight: 700; font-size: 15px; margin-bottom: 8px; color: #1f2937;';
+                title.textContent = label;
+                group.appendChild(title);
+
+                const subtitle = document.createElement('div');
+                subtitle.style.cssText = 'font-size: 13px; color: #6b7280; margin-bottom: 12px;';
+                subtitle.textContent = counts;
+                group.appendChild(subtitle);
+
+                if (icons.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.style.cssText = 'color: #9ca3af; font-style: italic; padding: 20px; font-size: 13px;';
+                    empty.textContent = 'No results in this group';
+                    group.appendChild(empty);
+                    return group;
+                }
+
+                // SVG grid
+                const actualCols = Math.min(cols, icons.length);
+                const rows = Math.ceil(icons.length / actualCols);
+                const cellW = 26, cellH = 30;
+                const svgW = actualCols * cellW;
+                const svgH = rows * cellH;
+
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('width', svgW);
+                svg.setAttribute('height', svgH);
+                svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+                svg.style.cssText = 'display: block; margin: 0 auto;';
+
+                icons.forEach((icon, i) => {
+                    const col = i % actualCols;
+                    const row = Math.floor(i / actualCols);
+                    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    g.setAttribute('transform', `translate(${col * cellW + 1}, ${row * cellH}) scale(0.95)`);
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', personPath);
+                    path.setAttribute('fill', icon.color);
+                    path.setAttribute('stroke', icon.type === 'tp' || icon.type === 'fn' ? '#4a1012' : 'none');
+                    path.setAttribute('stroke-width', icon.type === 'tp' || icon.type === 'fn' ? '0.5' : '0');
+                    g.appendChild(path);
+                    svg.appendChild(g);
+                });
+
+                group.appendChild(svg);
+                return group;
+            }
+
+            const totalPos = TP + FP;
+            const totalNeg = FN + TN;
+
+            const posGroup = createGroup(
+                `Test Positive (${totalPos})`,
+                posIcons,
+                posCols,
+                `${TP} true pos + ${FP} false pos`
+            );
+
+            const negGroup = createGroup(
+                `Test Negative (${totalNeg})`,
+                negIcons,
+                negCols,
+                `${FN} false neg + ${TN} true neg`
+            );
+
+            // PPV callout between groups
+            const ppvCallout = document.createElement('div');
+            ppvCallout.style.cssText = 'display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 100px; padding: 16px; background: #fffaf0; border: 2px solid #b7791f; border-radius: 8px; text-align: center;';
+            const ppvVal = totalPos > 0 ? (TP / totalPos) : 0;
+            ppvCallout.innerHTML = `
+                <div style="font-size: 12px; color: #6b7280; font-weight: 600; margin-bottom: 4px;">PPV</div>
+                <div style="font-size: 28px; font-weight: 800; color: #92400e; line-height: 1.1;">${(ppvVal * 100).toFixed(1)}%</div>
+                <div style="font-size: 11px; color: #78716c; margin-top: 6px;">${TP} / ${totalPos}</div>
+                <div style="font-size: 11px; color: #78716c;">truly diseased</div>
+            `;
+
+            viz.appendChild(posGroup);
+            viz.appendChild(ppvCallout);
+            viz.appendChild(negGroup);
+
+            // Legend
+            const legend = document.getElementById('icon-array-legend');
+            legend.innerHTML = '';
+            const legendItems = [
+                { color: colors.tp, label: `True Positive (D+, T+): ${TP}`, desc: 'Diseased and correctly detected' },
+                { color: colors.fp, label: `False Positive (D-, T+): ${FP}`, desc: 'Not diseased but flagged' },
+                { color: colors.fn, label: `False Negative (D+, T-): ${FN}`, desc: 'Diseased but missed' },
+                { color: colors.tn, label: `True Negative (D-, T-): ${TN}`, desc: 'Not diseased, correctly cleared' }
+            ];
+            legendItems.forEach(item => {
+                const el = document.createElement('div');
+                el.style.cssText = 'display: flex; align-items: center; gap: 8px; font-size: 12px;';
+                const swatch = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                swatch.setAttribute('width', '18');
+                swatch.setAttribute('height', '22');
+                swatch.setAttribute('viewBox', '0 0 24 24');
+                const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                p.setAttribute('d', personPath);
+                p.setAttribute('fill', item.color);
+                swatch.appendChild(p);
+                el.appendChild(swatch);
+                const txt = document.createElement('span');
+                txt.style.color = '#374151';
+                txt.textContent = item.label;
+                el.appendChild(txt);
+                legend.appendChild(el);
+            });
+        }
+
+        // Event listeners for sliders
+        document.getElementById('prevalence-slider').addEventListener('input', updateBayesianCalculations);
+        document.getElementById('sensitivity-slider').addEventListener('input', updateBayesianCalculations);
+        document.getElementById('specificity-slider').addEventListener('input', updateBayesianCalculations);
+
+        // Initial update
+        updateBayesianCalculations();
+
+        // ============================================================================
+        // VISUALIZATION 2: Tree Inversion Explorer
+        // ============================================================================
+
+        function drawTrees() {
+            drawOriginalTree();
+            drawInvertedTree();
+        }
+
+        function getTreeData() {
+            const prevalence = parseFloat(document.getElementById('prevalence-slider').value);
+            const sensitivity = parseFloat(document.getElementById('sensitivity-slider').value);
+            const specificity = parseFloat(document.getElementById('specificity-slider').value);
+
+            const pD = prevalence, pND = 1 - prevalence;
+            const sens = sensitivity, fnr = 1 - sensitivity;
+            const spec = specificity, fpr = 1 - specificity;
+
+            return {
+                pD, pND, sens, fnr, spec, fpr,
+                jointDP: pD * sens,
+                jointDN: pD * fnr,
+                jointNDP: pND * fpr,
+                jointNDN: pND * spec,
+                pPos: pD * sens + pND * fpr,
+                pNeg: pD * fnr + pND * spec
+            };
+        }
+
+        // =====================================================================
+        // Standard horizontal (left-to-right) probability tree.
+        //
+        // Convention (matching standard decision analysis textbooks):
+        //   - Circle (chance node) sits AT each split/fork point
+        //   - Branches are labeled: event name + probability ON the branch
+        //   - Triangle (outcome) ONLY at leaf/terminal nodes, pointing right
+        //   - Joint probability displayed to the right of each terminal
+        // =====================================================================
+
+        function drawHorizProbTree(svgId, spec) {
+            const svg = d3.select('#' + svgId);
+            svg.selectAll('*').remove();
+
+            const W = 400, H = 400, r = 11;
+            const g = svg.append('g').attr('transform', 'translate(10, 0)');
+
+            // Layout: 3 columns (left to right), 4 terminal rows
+            const colX = [30, 160, 290];
+            const rootY = H / 2;
+            const topY = rootY - 90, botY = rootY + 90;
+            const termYs = [topY - 55, topY + 55, botY - 55, botY + 55];
+
+            // Edges (drawn first, behind nodes)
+            g.append('line').attr('x1',colX[0]).attr('y1',rootY).attr('x2',colX[1]).attr('y2',topY).attr('stroke','#9ca3af').attr('stroke-width',1.8);
+            g.append('line').attr('x1',colX[0]).attr('y1',rootY).attr('x2',colX[1]).attr('y2',botY).attr('stroke','#9ca3af').attr('stroke-width',1.8);
+            for (let i = 0; i < 2; i++) {
+                const py = i === 0 ? topY : botY;
+                for (let j = 0; j < 2; j++) {
+                    g.append('line').attr('x1',colX[1]).attr('y1',py).attr('x2',colX[2]).attr('y2',termYs[i*2+j]).attr('stroke','#9ca3af').attr('stroke-width',1.8);
+                }
+            }
+
+            // Branch labels (event + probability on the branch line)
+            function bLabel(x1,y1,x2,y2,txt,above) {
+                const mx = x1 + (x2 - x1) * 0.48;
+                const my = y1 + (y2 - y1) * 0.48;
+                const ty = my + (above ? -7 : 13);
+                // White background box behind label for readability
+                const textEl = g.append('text').attr('x', mx).attr('y', ty)
+                    .attr('font-size','10.5px').attr('fill','#4b5563').attr('font-weight','500').text(txt);
+                const bbox = textEl.node().getBBox();
+                g.insert('rect', 'text:last-of-type')
+                    .attr('x', bbox.x - 3).attr('y', bbox.y - 1)
+                    .attr('width', bbox.width + 6).attr('height', bbox.height + 2)
+                    .attr('fill', 'white').attr('rx', 2).attr('opacity', 0.92);
+            }
+
+            const b = spec.branches;
+            bLabel(colX[0], rootY, colX[1], topY, b[0].label + '  ' + b[0].prob, true);
+            bLabel(colX[0], rootY, colX[1], botY, b[1].label + '  ' + b[1].prob, false);
+            for (let i = 0; i < 2; i++) {
+                const py = i === 0 ? topY : botY;
+                for (let j = 0; j < 2; j++) {
+                    bLabel(colX[1], py, colX[2], termYs[i*2+j], b[i].children[j].label + '  ' + b[i].children[j].prob, j === 0);
+                }
+            }
+
+            // Chance nodes (circles at split points)
+            g.append('circle').attr('cx',colX[0]).attr('cy',rootY).attr('r',r).attr('fill','#b7791f').attr('stroke','#92540e').attr('stroke-width',2);
+            g.append('circle').attr('cx',colX[1]).attr('cy',topY).attr('r',r).attr('fill','#b7791f').attr('stroke','#92540e').attr('stroke-width',2);
+            g.append('circle').attr('cx',colX[1]).attr('cy',botY).attr('r',r).attr('fill','#b7791f').attr('stroke','#92540e').attr('stroke-width',2);
+
+            // Terminal outcome nodes (triangles pointing right) + joint probability labels
+            let ti = 0;
+            for (let i = 0; i < 2; i++) {
+                for (let j = 0; j < 2; j++) {
+                    const tx = colX[2], ty = termYs[ti];
+                    g.append('polygon')
+                        .attr('points', `${tx+r},${ty} ${tx-r*0.6},${ty-r*0.8} ${tx-r*0.6},${ty+r*0.8}`)
+                        .attr('fill','#2b6cb0').attr('stroke','#1e40af').attr('stroke-width',2);
+                    g.append('text').attr('x', tx + r + 6).attr('y', ty + 4)
+                        .attr('font-size','11px').attr('fill','#1f2937').attr('font-weight','600')
+                        .text(b[i].children[j].joint);
+                    ti++;
+                }
+            }
+
+            // Root label above
+            g.append('text').attr('x',colX[0]).attr('y',rootY - r - 8)
+                .attr('text-anchor','middle').attr('font-size','12px').attr('font-weight','700')
+                .attr('fill','#1b4332').text(spec.rootLabel);
+        }
+
+        function drawOriginalTree() {
+            const d = getTreeData();
+            drawHorizProbTree('original-tree', {
+                rootLabel: 'Disease Status',
+                branches: [
+                    { label: 'D+', prob: d.pD.toFixed(2), children: [
+                        { label: 'T+', prob: d.sens.toFixed(2), joint: d.jointDP.toFixed(3) },
+                        { label: 'T\u2212', prob: d.fnr.toFixed(2), joint: d.jointDN.toFixed(3) }
+                    ]},
+                    { label: 'D\u2212', prob: d.pND.toFixed(2), children: [
+                        { label: 'T+', prob: d.fpr.toFixed(2), joint: d.jointNDP.toFixed(3) },
+                        { label: 'T\u2212', prob: d.spec.toFixed(2), joint: d.jointNDN.toFixed(3) }
+                    ]}
+                ]
+            });
+        }
+
+        function drawInvertedTree() {
+            const d = getTreeData();
+            const ppv = d.jointDP / d.pPos;
+            const pdGivenNeg = d.jointDN / d.pNeg;
+            drawHorizProbTree('inverted-tree', {
+                rootLabel: 'Test Result',
+                branches: [
+                    { label: 'T+', prob: d.pPos.toFixed(3), children: [
+                        { label: 'D+', prob: ppv.toFixed(3), joint: d.jointDP.toFixed(3) },
+                        { label: 'D\u2212', prob: (1 - ppv).toFixed(3), joint: d.jointNDP.toFixed(3) }
+                    ]},
+                    { label: 'T\u2212', prob: d.pNeg.toFixed(3), children: [
+                        { label: 'D+', prob: pdGivenNeg.toFixed(3), joint: d.jointDN.toFixed(3) },
+                        { label: 'D\u2212', prob: (1 - pdGivenNeg).toFixed(3), joint: d.jointNDN.toFixed(3) }
+                    ]}
+                ]
+            });
+        }
+
+        // Update trees when sliders change
+        document.getElementById('prevalence-slider').addEventListener('input', drawTrees);
+        document.getElementById('sensitivity-slider').addEventListener('input', drawTrees);
+        document.getElementById('specificity-slider').addEventListener('input', drawTrees);
+
+        // Initial draw
+        drawTrees();
+
+        // ============================================================================
+        // CASE STUDY TABS
+        // ============================================================================
+
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const tabName = this.getAttribute('data-tab');
+
+                // Hide all panels
+                document.querySelectorAll('.case-study-panel').forEach(panel => {
+                    panel.classList.remove('active');
+                });
+
+                // Show selected panel
+                document.getElementById(tabName + '-panel').classList.add('active');
+
+                // Update button states
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Ensure first tab is active on load
+        document.querySelector('.tab-button').classList.add('active');
+    </script>
+
+    <!-- KaTeX auto-render: Must come AFTER all other scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "\\[", right: "\\]", display: true},
+                    {left: "\\(", right: "\\)", display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+
+    <script src="../js/textbook.js"></script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 1: Introduction to Decision Analysis - Decision Science for Public Health</title>
+    <link rel="stylesheet" href="../css/theme.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">Decision Science <span>for Public Health</span></div>
+        <a href="../index.html" class="navbar-home">Home</a>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Chapter 1: Introduction to Decision Analysis</h3>
+                    <ul class="section-links">
+                        <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#not-all-decisions">Not All Decisions Are the Same</a></li>
+                        <li><a href="#attributes-public-health">Attributes of Public Health Decisions</a></li>
+                        <li><a href="#what-is-decision-science">What is Decision Science?</a></li>
+                        <li><a href="#steps-elements">Steps and Elements of a Decision Analysis</a></li>
+                        <li><a href="#probability-fundamentals">Probability Fundamentals</a></li>
+                        <li><a href="#case-studies">Case Studies Across Health Domains</a></li>
+                        <li><a href="#chapter-summary">Chapter Summary</a></li>
+                        <li><a href="#key-terms">Key Terms</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Other Chapters</h3>
+                    <ul class="chapter-links">
+                        <li><a href="ch02-structuring-decision-trees.html">Chapter 2: Structuring Problems and Decision Trees</a></li>
+                        <li><a href="ch03-bayes-probability-revision.html">Chapter 3: Bayes' Theorem and Probability Revision</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Chapter Header -->
+                <header class="chapter-header">
+                    <div class="part-label">Part I: Fundamentals of Decision Analysis</div>
+                    <h1>Chapter 1: Introduction to Decision Analysis</h1>
+                    <p class="chapter-subtitle">Decision science provides a structured framework for analyzing complex health decisions. Public health practitioners must understand how to systematically evaluate options, incorporate uncertainty, and weigh competing objectives when making choices that affect population health.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="learning-objectives">
+                    <h2>Learning Objectives</h2>
+                    <ul>
+                        <li>Distinguish between different types of decisions and recognize when systematic analysis is warranted</li>
+                        <li>Identify key attributes that make public health decisions complex</li>
+                        <li>Define decision science and explain its role in public health practice</li>
+                        <li>List and describe the major steps in a decision analysis framework</li>
+                        <li>Apply basic probability concepts to health decision problems</li>
+                        <li>Explain how uncertainty and tradeoffs affect health outcomes</li>
+                        <li>Recognize when decision analysis tools are most valuable for practitioners</li>
+                    </ul>
+                </section>
+
+                <!-- Introduction Section -->
+                <section id="introduction">
+                    <h2>Introduction</h2>
+                    <p>Every day, health professionals make decisions that affect patient and population well-being. A clinician decides whether to prescribe an antibiotic or wait for test results. A public health director chooses whether to implement a new screening program. A hospital administrator allocates limited resources among competing clinical departments. These decisions share a common characteristic: they are made under uncertainty, with imperfect information about what will happen, weighing multiple competing objectives against limited resources.</p>
+
+                    <p>The challenge facing modern health practice is that many decisions are made intuitively or based on habit, habit, or local convention. When stakes are low and time is limited, this approach may be satisfactory. But for high-stakes decisions with complex tradeoffs, the consequences of poor decision-making can be devastating. A screening program that reaches the wrong population or uses an inaccurate test may harm more people than it helps. A resource allocation decision that fails to account for uncertain outcomes may lead to preventable deaths. An intervention that addresses one health problem while creating others may leave a community worse off.</p>
+
+                    <p>Decision science offers a way forward. Rather than relying on intuition or ad hoc reasoning, decision science provides a systematic, transparent framework for thinking through complex problems. It makes uncertainty explicit, forces clarity about what we value, and reveals how conclusions depend on the data and assumptions we use. Importantly, decision science does not make the decision for you. Instead, it provides the tools and structure for making better, more informed decisions—decisions that are defensible, replicable, and can be explained to stakeholders and the communities they affect.</p>
+
+                    <p>This chapter introduces the foundational concepts of decision analysis. We begin by exploring why not all decisions are alike, then examine the distinctive features that make public health decisions particularly complex. We define decision science and explore its multidisciplinary roots. We then present the six major steps of a decision analysis, with an interactive visualization to illustrate the basic structure. Finally, we introduce key probability concepts that underpin decision analysis throughout this textbook.</p>
+                </section>
+
+                <!-- Not All Decisions Are the Same -->
+                <section id="not-all-decisions">
+                    <h2>Not All Decisions Are the Same</h2>
+                    <p>Consider the spectrum of decisions that people face daily. Some decisions are routine and reversible: which route to take to work, what to eat for lunch, which article to read first. For these simple decisions, most people rely on intuition, habit, or quick heuristics—mental shortcuts that usually work well. There is little harm in making a suboptimal choice, and the time cost of extensive analysis would far exceed any benefit from a better decision.</p>
+
+                    <p>But other decisions are fundamentally different. Choosing whether to undergo surgery for a suspected cancer, deciding which vaccine to prioritize during a pandemic, or allocating a year's public health budget among competing initiatives are decisions with high stakes, long-lasting consequences, and profound uncertainty. These are precisely the situations where systematic, structured analysis provides the most value. The potential harm from a poor decision is large enough that investing time and effort in analysis is worthwhile. The tradeoffs are complex enough that intuition alone is likely to miss important considerations.</p>
+
+                    <p>What distinguishes high-stakes decisions from routine ones? Several dimensions matter:</p>
+
+                    <ul>
+                        <li><strong>Uncertainty:</strong> How much do we not know about the consequences of each option? Routine decisions typically have predictable outcomes. High-stakes decisions involve substantial uncertainty about which option will lead to better results.</li>
+                        <li><strong>Multiple objectives:</strong> Does the decision involve only one dimension of success, or must we balance competing goals? Choosing lunch involves only one objective: immediate satisfaction. Public health decisions almost always involve competing objectives: health benefits versus economic costs, individual liberty versus population protection, immediate benefits versus long-term sustainability.</li>
+                        <li><strong>Multiple stakeholders:</strong> Does the decision affect only the person making it, or do others have a stake in the outcome? Personal decisions affect only the individual. Public health decisions affect patients, families, providers, communities, and society. Different stakeholders may value different outcomes.</li>
+                        <li><strong>Irreversibility:</strong> Can the decision be easily reversed if it turns out poorly? If not, then living with the consequences of a poor decision for months or years, this increases the value of careful analysis upfront.</li>
+                        <li><strong>Time pressure:</strong> How much time do we have to make the decision? Decisions made under time pressure are more vulnerable to bias and error. When time allows for deliberate analysis, structured approaches become more feasible.</li>
+                    </ul>
+
+                    <p>The greater the decision scores on these five dimensions, the stronger the case for systematic decision analysis. A decision with high uncertainty, multiple competing objectives, multiple stakeholders, irreversible consequences, and adequate time for analysis is an ideal candidate for decision science methods.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Structured Decision Analysis</h3>
+                        <p>A systematic, quantitative approach to evaluating decision options by explicitly defining the problem, identifying alternatives, modeling uncertain outcomes, assigning values to consequences, and systematically comparing the expected consequences of each option. Unlike informal decision-making, structured analysis makes assumptions explicit and provides a transparent, auditable reasoning path that others can understand, critique, and improve.</p>
+                    </div>
+
+                    <p>Throughout this textbook, we focus on decisions where systematic analysis is most valuable. These are decisions where the stakes are high enough to justify the effort, the complexity is substantial enough that intuition alone is likely to miss important considerations, and the uncertainty is large enough that explicitly modeling different possible futures is essential.</p>
+                </section>
+
+                <!-- Attributes of Public Health Decisions -->
+                <section id="attributes-public-health">
+                    <h2>Attributes of Public Health Decisions</h2>
+                    <p>Public health decisions share a cluster of distinctive features that make them particularly well-suited to decision analysis. Understanding these attributes helps explain why the tools and frameworks presented in this textbook are so valuable in public health contexts. We illustrate these attributes using a concrete historical example: the emergence of Zika virus in Brazil and the Americas beginning in 2015.</p>
+
+                    <p><strong>The Zika Virus Case:</strong> In early 2015, Brazil experienced an outbreak of Zika virus, a mosquito-borne flavivirus. By late 2015, public health authorities identified a striking increase in cases of microcephaly (abnormally small head size in newborns) in areas affected by Zika. The evidence linking Zika infection during pregnancy to microcephaly and other congenital anomalies was initially circumstantial but rapidly accumulated. By 2016, it was clear that Zika represented a serious public health threat, particularly for pregnant women. Yet at every stage, decision-makers faced profound uncertainty about the extent of the threat, the effectiveness of potential interventions, and the tradeoffs between different policy options.</p>
+
+                    <p><strong>Uncertainty about outcomes:</strong> At the start of the outbreak, key facts were unknown. What proportion of infected pregnant women would deliver infants with microcephaly? How severe were the long-term effects? What was the true transmission rate of Zika by mosquitoes? How long would immunity last after infection? What would be the effectiveness of possible interventions like mosquito control, travel advisories, or eventual vaccines? Public health authorities had to make urgent decisions despite this profound uncertainty. This is typical of public health practice—we rarely have perfect information, yet people are waiting for guidance.</p>
+
+                    <p><strong>Complexity of interacting factors:</strong> The response to Zika involved multiple possible interventions, each with different effectiveness, cost, and acceptability. Mosquito control programs could reduce transmission but required substantial resources and time to be effective. Travel advisories might reduce exposure but could damage economies that depended on tourism. Public education campaigns about mosquito avoidance could increase awareness but might not change behavior. Developing and deploying vaccines would take years but could provide durable protection. Hospital systems needed to prepare for a surge in affected births. No single intervention was a complete solution; the challenge was determining the optimal combination.</p>
+
+                    <p><strong>Multiple stakeholders with different perspectives:</strong> The Zika response involved many stakeholders with different interests and values: pregnant women facing reproductive decisions; families who might have affected children; healthcare providers and hospitals; tourism-dependent businesses and workers; agricultural interests; municipal, state, and national governments; international organizations like the World Health Organization; and donors funding response efforts. These stakeholders did not always agree about which outcomes mattered most or which risks were tolerable.</p>
+
+                    <p><strong>Values and tradeoffs:</strong> The Zika response raised fundamental questions about competing values. How should societies balance individual reproductive freedom against public health recommendations? What economic losses are acceptable to prevent adverse health outcomes? Should scarce vaccines go to pregnant women or to broader populations? How should the burden of prevention fall—on individuals through behavioral change, on communities through mosquito control, or on governments through healthcare system preparation? These are not purely technical questions with correct answers; they involve value judgments about what matters and what tradeoffs are acceptable.</p>
+
+                    <p><strong>Time pressure and irreversible consequences:</strong> Zika spread rapidly through the Americas. Decisions about response strategies had to be made quickly, often with incomplete information. Once a woman was exposed to Zika or became pregnant, the consequences of exposure could not be reversed. Similarly, delayed response to mosquito control could allow the virus to become established in new areas, creating long-term challenges.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Point:</strong> Public health decisions often involve irreducible uncertainty, competing values, multiple stakeholders, and consequences that affect entire populations. These are precisely the conditions where structured decision analysis is most valuable. By making assumptions explicit, modeling uncertainty rigorously, and systematically comparing options, decision science helps practitioners navigate complexity while remaining transparent about limitations and tradeoffs.
+                    </div>
+
+                    <p>Five key attributes characterize public health decisions and make them suitable for decision analysis:</p>
+                    <ol>
+                        <li><strong>Uncertainty about outcomes:</strong> We rarely know with certainty what will happen if we choose option A versus option B. Disease incidence may be higher or lower than expected. Interventions may be more or less effective than anticipated. Structured analysis makes this uncertainty explicit and incorporates it into decision-making.</li>
+                        <li><strong>Complexity of interacting factors:</strong> Public health problems usually involve multiple causes, multiple possible interventions, and multiple possible consequences. The system is too complex to hold entirely in mind. Structured frameworks help organize this complexity.</li>
+                        <li><strong>Multiple stakeholders with different perspectives:</strong> Public health affects populations with diverse interests, values, and priorities. Structured analysis can clarify what stakeholders care about and make explicit the tradeoffs between different values.</li>
+                        <li><strong>Tradeoffs between competing values:</strong> Almost every meaningful public health decision involves tradeoffs. You cannot usually have maximum health benefit, minimum cost, maximum individual liberty, and maximum speed of implementation all at once. Structured analysis helps make these tradeoffs explicit and defensible.</li>
+                        <li><strong>Consequences that may be serious or irreversible:</strong> Public health decisions often have consequences that persist for years or affect large populations. The stakes are high enough to warrant careful analysis.</li>
+                    </ol>
+                </section>
+
+                <!-- What is Decision Science? -->
+                <section id="what-is-decision-science">
+                    <h2>What is Decision Science?</h2>
+                    <p>Decision science is an interdisciplinary field that applies quantitative, analytical, and scientific methods to structure complex decisions and identify strategies that best achieve specified goals under specified assumptions. It draws on multiple disciplines: mathematics and statistics provide tools for modeling uncertainty and optimizing choices; economics offers frameworks for thinking about tradeoffs and value; psychology contributes insights about how people make decisions and where intuition goes wrong; operations research provides algorithms for finding optimal solutions to complex problems; and epidemiology and medicine provide domain expertise about health problems and interventions.</p>
+
+                    <p>The core philosophy of decision science is pragmatic and humble. Rather than claiming to make decisions for you, decision science provides a transparent, systematic framework for thinking through a problem. This framework makes your assumptions explicit—sometimes revealing that assumptions you didn't know you had are driving your conclusions. It incorporates uncertainty rigorously rather than wishing it away. It helps you think through the implications of different values and priorities, revealing how conclusions would change if different outcomes mattered most to you.</p>
+
+                    <p>Most importantly, decision science provides a common language and framework that allows diverse stakeholders with different expertise and perspectives to work together. A clinician, a health economist, a patient advocate, and a hospital administrator may initially see a clinical decision very differently. But by working through the steps of decision analysis together, they can clarify where they agree and where they genuinely disagree about facts (what will happen) versus values (what outcomes matter most). This explicit conversation is often valuable in itself, regardless of what quantitative analysis reveals.</p>
+
+                    <p>Decision science can also reveal when decisions are "robust"—likely to be good choices even if some key uncertainties resolve differently than expected. Conversely, it can identify decisions that are very sensitive to particular assumptions or uncertainties. For sensitive decisions, additional data collection or research may be worthwhile. For robust decisions, you can proceed with confidence even in the face of uncertainty.</p>
+
+                    <p>A final important point: decision science is not the same as deciding based on data alone. Data about what is true (facts) must be combined with values about what matters (what we care about). Both are essential. A decision that perfectly implements your values but is based on false facts is just as poor as a decision based on accurate facts but with backwards priorities. Decision science integrates both.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Decision Science</h3>
+                        <p>An interdisciplinary field applying quantitative methods to structure complex decisions, make uncertainty explicit, clarify value judgments, and identify strategies that best achieve specified objectives under specified assumptions. Decision science does not make decisions for practitioners but rather provides a transparent, systematic framework for decision-making that integrates evidence (what is true), values (what matters), and rigorous analysis (what follows from combining the two).</p>
+                    </div>
+                </section>
+
+                <!-- Steps and Elements of a Decision Analysis -->
+                <section id="steps-elements">
+                    <h2>Steps and Elements of a Decision Analysis</h2>
+                    <p>A decision analysis is not a single method but rather a systematic process with multiple steps. While different analysts may emphasize slightly different steps or use different terminology, most decision analyses follow this general sequence:</p>
+
+                    <h3>Step 1: Identify and Bound the Decision Problem</h3>
+                    <p>The first step is to clearly define what decision you are trying to make and from whose perspective. Are you deciding whether to introduce a new vaccine? Whether an individual patient should receive a particular treatment? Whether a hospital should adopt a new diagnostic technology? Who is the decision-maker? Is it a patient, a clinician, a hospital administrator, a government agency, or a community? The perspective matters because different decision-makers may care about different outcomes and face different constraints.</p>
+
+                    <h3>Step 2: Structure the Problem</h3>
+                    <p>Structure the decision problem by identifying the available options and the key uncertainties. Decision trees (the focus of Chapter 2) are the most common tool for this. By drawing a diagram of the decision structure—showing decision nodes (where a choice is made), chance nodes (where uncertain events occur), and possible outcomes—you clarify the logic of the problem and ensure that all stakeholders understand the problem the same way.</p>
+
+                    <h3>Step 3: Assign Probabilities to Uncertain Events</h3>
+                    <p>For each chance node in your decision tree, assign a probability to each possible outcome. These probabilities should ideally be based on data, but when data are limited, expert judgment is used. In either case, the probabilities should be explicitly stated and transparent. Chapter 3 introduces Bayes' theorem, a key tool for updating probabilities as new information becomes available.</p>
+
+                    <h3>Step 4: Assign Values to Outcomes</h3>
+                    <p>At the end of each path through the decision tree, you reach a terminal node representing a possible outcome. These outcomes need to be valued—translated into a common metric that allows comparison. In healthcare decisions, common metrics include life expectancy, quality-adjusted life years (QALYs), cost, or other health or economic measures. The process of assigning values to outcomes is covered in Chapters 7 and 8.</p>
+
+                    <h3>Step 5: Evaluate: Calculate Expected Values</h3>
+                    <p>Now you are ready for the quantitative analysis. Working backward through the decision tree from terminal nodes to the root, you calculate the expected value of each option. This involves combining probabilities and values: for each branch from a chance node, multiply the probability by the value of reaching each outcome, sum these products to get the expected value at the chance node, and continue backward until you reach the initial decision node. The decision option with the highest expected value (or lowest expected cost, depending on the metric) is the "optimal" choice under your assumptions.</p>
+
+                    <h3>Step 6: Conduct Sensitivity Analysis</h3>
+                    <p>The final step is to test how robust your conclusion is to changes in the key assumptions. Does the optimal decision change if disease prevalence is higher or lower than assumed? What if an intervention is less effective than expected? Sensitivity analysis reveals which assumptions matter most—where additional research or data collection might change the answer—and which assumptions don't materially affect the conclusion.</p>
+
+                    <p>These six steps provide a roadmap that structures thinking about complex problems. Let's bring these steps to life with an interactive visualization of a simple decision tree:</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive Decision Tree Structure</h3>
+                        <p>The visualization below shows a simplified medical decision: whether to test a patient for a disease before deciding on treatment. Hover over nodes to see descriptions of each decision point, chance event, and outcome. This tree illustrates the basic building blocks of decision analysis: decision nodes (where we choose), chance nodes (where uncertainty happens), and terminal nodes (final outcomes). The colors represent different node types.</p>
+                        <div id="decision-tree-viz"></div>
+                    </div>
+
+                    <p><strong>Understanding the visualization:</strong> The tree begins with a decision node (green square) representing the choice "Test or Treat Empirically?" If we choose "Test," we move to a chance node (gold circle) where the test result is uncertain. A positive test (probability p1) leads to another chance node where we learn whether this is a true positive or false positive. A negative test (probability 1-p1) leads to another chance node where the patient either has the disease (false negative, probability p_fn) or does not (true negative, probability 1-p_fn). Each terminal path leads to an outcome (blue triangle) representing a combination of test results and disease status, along with consequences like treatment decisions and health outcomes. In a full analysis, each outcome would be assigned a numeric value (health benefit or cost), and we would calculate which path produces the highest expected value.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Decision Node</h3>
+                        <p>A point in a decision tree where the decision-maker chooses between available options. Depicted as a square. Each branch from a decision node represents an available choice.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Definition: Chance Node</h3>
+                        <p>A point in a decision tree where an uncertain event occurs beyond the control of the decision-maker. Depicted as a circle. Each branch from a chance node represents a possible outcome of the uncertain event, labeled with its probability.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Definition: Terminal Node</h3>
+                        <p>An endpoint in a decision tree representing a final outcome or consequence of a sequence of decisions and chance events. Depicted as a triangle. Each terminal node is associated with a value or utility representing the desirability of that outcome.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Definition: Expected Value</h3>
+                        <p>The probability-weighted average of the values of all possible outcomes following a particular choice. Calculated by summing (probability of outcome i) times (value of outcome i) across all possible outcomes. The option with the highest expected value is preferred under expected value maximization.</p>
+                    </div>
+                </section>
+
+                <!-- Probability Fundamentals -->
+                <section id="probability-fundamentals">
+                    <h2>Probability Fundamentals</h2>
+                    <p>Probability is a core concept in decision analysis. It provides a way to quantify uncertainty—to represent not certainty nor complete ignorance, but rather degrees of belief about uncertain events. Before proceeding further in this textbook, you should understand some basic probability concepts.</p>
+
+                    <p><strong>Probability as a measure of uncertainty:</strong> A probability is a number between 0 and 1 representing the chance that a particular event will occur. A probability of 0 means the event will certainly not occur. A probability of 1 means the event will certainly occur. A probability of 0.5 means the event is equally likely to occur or not occur. In general, higher probabilities correspond to higher likelihood, and lower probabilities to lower likelihood. In health contexts, probabilities often represent the proportion of people in a population who experience an event (e.g., "30% of smokers will develop lung cancer" can be interpreted as "the probability that a random smoker develops lung cancer is 0.30").</p>
+
+                    <p><strong>Prior probability:</strong> A prior probability is your belief about the probability of an event before observing new information. For example, before seeing a patient or ordering a test, you might have a prior belief about the probability that a patient has a particular disease, based on how common the disease is in the general population or in patients with similar characteristics. Prior probabilities are often based on epidemiological data—prevalence or incidence of disease in the population of interest.</p>
+
+                    <p><strong>Posterior probability:</strong> A posterior probability is your updated belief about the probability of an event after observing new information. For example, after ordering a test and receiving a positive result, your belief that the patient has the disease increases. The new, higher probability is the posterior probability. The process of updating from prior to posterior probability based on new information is the subject of Bayes' theorem, which you will study in Chapter 3.</p>
+
+                    <p><strong>Conditional probability:</strong> The probability of event A given that event B has occurred is called the conditional probability of A given B, written \\(P(A|B)\\). This is different from the unconditional (or marginal) probability of A. For example, \\(P(\text{cancer}|\text{smoking})\\) is the probability of cancer given that the person smokes. This is typically higher than \\(P(\text{cancer}|\text{no smoking})\\) or \\(P(\text{cancer})\\) in the general population. Conditional probabilities are essential for decision analysis because the events we care about often depend on other events.</p>
+
+                    <p><strong>Joint probability:</strong> The joint probability of events A and B is the probability that both A and B occur. Written \\(P(A \\cap B)\\), it can be calculated as \\(P(A \\cap B) = P(A|B) \\times P(B)\\). This formula is essential for decision analysis: it says that the probability of reaching a particular outcome (which requires multiple events to occur in sequence) is the product of the probability of the first event times the conditional probability of the second event given the first.</p>
+
+                    <p><strong>Complementary events:</strong> If A is an event, then "not A" (often written as \\(A'\\) or \\(\\neg A\\)) is the complementary event. Since one of these two must occur, \\(P(A) + P(\\neg A) = 1\\). Therefore, \\(P(\\neg A) = 1 - P(A)\\). This simple relationship is useful for calculating probabilities when you know the probability of the complement is easier to estimate.</p>
+
+                    <p><strong>Mutually exclusive events:</strong> Two events are mutually exclusive if they cannot both occur. If A and B are mutually exclusive, then \\(P(A \\cup B) = P(A) + P(B)\\). For example, on a single diagnostic test, a result cannot be both positive and negative. If we want the probability of a positive or negative result, we add the two probabilities (though this sum is 1, since these are the only two possibilities).</p>
+
+                    <p><strong>A preview of Bayes' theorem:</strong> The foundation of decision analysis is Bayes' theorem, which provides a formula for calculating posterior probabilities from prior probabilities and new information. The basic intuition is straightforward: your belief about something should be updated when you encounter new evidence, and the amount of updating depends on how much the evidence should change your mind. Bayes' theorem formalizes this intuition. Chapter 3 covers this topic in depth, but the key insight is that it provides a systematic way to combine your prior beliefs with new data.</p>
+
+                    <p><strong>Example: Disease probability:</strong> Suppose a disease has a prevalence of 1% in the general population (prior probability = 0.01). You order a diagnostic test for a patient. The test has a 95% sensitivity (probability of positive test if disease is present) and 90% specificity (probability of negative test if disease is absent). The test comes back positive. What is the probability the patient actually has the disease? Intuitively, you should update upward—a positive test makes disease more likely. But not all the way to certainty, because positive tests also occur in disease-free people (given the imperfect specificity). Bayes' theorem allows you to calculate the exact posterior probability. As we will see in Chapter 3, the posterior probability is not 95% (the sensitivity) but rather something lower, because false positives are common when the prior probability is low. This counterintuitive result—that a "95% sensitive" test actually leaves substantial doubt about disease status when the disease is rare—surprises many clinicians. Decision analysis forces us to think through these calculations rigorously.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Sensitivity and Specificity</h3>
+                        <p>Sensitivity is the probability of a positive test result given that the person has the disease (true positive rate). Specificity is the probability of a negative test result given that the person does not have the disease (true negative rate). Both range from 0 to 1. A test with high sensitivity catches most people with the disease. A test with high specificity correctly identifies most people without the disease.</p>
+                    </div>
+                </section>
+
+                <!-- Case Studies -->
+                <section id="case-studies" class="case-study-section">
+                    <h2>Case Studies Across Health Domains</h2>
+                    <p>Decision analysis applies across diverse public health domains. The following case studies illustrate how the frameworks introduced in this chapter extend to different health problems and different types of decisions. As you read each case, consider how the six steps of decision analysis would apply, what key uncertainties matter most, and how different stakeholders might value different outcomes.</p>
+
+                    <div class="case-study-tabs">
+                        <button class="tab-button active" data-panel-id="cancer-screening">Cancer Screening</button>
+                        <button class="tab-button" data-panel-id="infectious-disease">Infectious Disease</button>
+                        <button class="tab-button" data-panel-id="maternal-health">Maternal Health</button>
+                        <button class="tab-button" data-panel-id="mental-health">Mental Health</button>
+                    </div>
+
+                    <div data-panel="cancer-screening" class="case-study-panel active">
+                        <h3>Cancer Screening Decision: Should a Country Implement Cervical Cancer Screening?</h3>
+                        <p><strong>The Problem:</strong> Cervical cancer is a leading cause of cancer mortality in women globally, particularly in low- and middle-income countries. A middle-income country must decide whether to implement a population-wide cervical cancer screening program, given limited healthcare resources.</p>
+
+                        <p><strong>Key Decisions:</strong> The country faces multiple interrelated decisions: What screening method should be used? (Pap smear, HPV testing, or visual inspection with acetic acid?) How frequently should women be screened? At what age should screening begin and end? How will positive results be managed—with immediate treatment, repeat testing, or referral for biopsy? How will the program be funded? Should screening be universal or targeted to particular populations?</p>
+
+                        <p><strong>Key Uncertainties:</strong> The effectiveness of screening depends partly on facts that can be estimated: cervical cancer incidence in the target population, test sensitivity and specificity, treatment effectiveness. But many uncertainties remain: How many women will actually participate in screening? What proportion of screened women with abnormalities will return for follow-up? How will program quality vary across different regions and facilities? Will screening reach the highest-risk populations or will it primarily screen lower-risk women?</p>
+
+                        <p><strong>Competing Objectives:</strong> A screening program could reduce cervical cancer deaths (primary goal), but might also cause harms through false-positive results creating anxiety and unnecessary follow-up procedures, resource diversion from other health priorities, and opportunity costs. Decision analysis would help weigh these competing objectives and determine whether the benefits justify the costs and potential harms for this particular country context.</p>
+
+                        <p><strong>Multiple Stakeholders:</strong> Different stakeholders care about different outcomes. Women participating in screening care about accuracy and avoiding unnecessary treatment. Healthcare providers want reliable tests and manageable workflows. Hospital administrators care about costs and resource implications. Cancer survivors and advocacy groups focus on mortality reduction. National governments balance health benefits against budget constraints. Decision analysis helps clarify these different perspectives.</p>
+                    </div>
+
+                    <div data-panel="infectious-disease" class="case-study-panel">
+                        <h3>Infectious Disease Control: Border Closure During an Outbreak</h3>
+                        <p><strong>The Problem:</strong> During an emerging infectious disease outbreak (like Ebola or COVID-19), governments must decide whether to close borders, implement targeted quarantines, or allow travel with screening. Each option has different implications for disease control, economic activity, and social disruption.</p>
+
+                        <p><strong>Key Decisions:</strong> Close borders completely or allow essential travel? Quarantine all travelers, only those from high-risk areas, or only those with symptoms? For how long? What level of transmission triggers border measures? How will decisions be reversed as conditions change?</p>
+
+                        <p><strong>Key Uncertainties:</strong> Central uncertainties include the true incidence of disease (testing is incomplete, many cases may be asymptomatic), transmission rates (person-to-person transmission from asymptomatic individuals is often poorly understood in the early stages of an outbreak), the case fatality rate (which may change with access to healthcare), and the effectiveness of quarantine (depends on adherence and implementation). Additionally, the trajectory of the outbreak is uncertain—will it grow exponentially, plateau, or decline?</p>
+
+                        <p><strong>Competing Objectives:</strong> Border closure reduces disease transmission but severely damages economic activity, disrupts supply chains, and creates hardship for people separated from family and employment. Targeted measures try to balance these concerns but may be less effective at disease control. The tradeoff between disease prevention and economic and social costs is impossible to resolve without explicit value judgments about what matters most.</p>
+
+                        <p><strong>Time Pressure and Irreversibility:</strong> These decisions typically must be made quickly with incomplete information. Once disease is established in a new area, intensive control efforts become much harder. The cost of waiting for perfect information may be much higher than the cost of acting on uncertain information.</p>
+                    </div>
+
+                    <div data-panel="maternal-health" class="case-study-panel">
+                        <h3>Maternal Health Technology Adoption: Prenatal Diagnostic Testing</h3>
+                        <p><strong>The Problem:</strong> A low-resource clinic must decide whether to adopt a new prenatal diagnostic test (such as cell-free DNA testing for Down syndrome and other chromosomal abnormalities). The test is more accurate than traditional screening but more expensive. The clinic has limited budget and must consider opportunity costs.</p>
+
+                        <p><strong>Key Decisions:</strong> Should the clinic offer the new test? To whom? Should it replace or supplement existing screening? How will results be communicated to pregnant women, especially in a context where access to top termination services or specialized pediatric care may be limited?</p>
+
+                        <p><strong>Key Uncertainties:</strong> The clinic faces uncertainties about test accuracy in their population, how many pregnant women would use the test if offered, how test results would influence reproductive choices, and what outcomes would result from those choices (births with genetic abnormalities may have different outcomes depending on postnatal care availability).</p>
+
+                        <p><strong>Competing Values:</strong> Different stakeholders value different outcomes. Pregnant women may value reproductive autonomy and information to plan pregnancies. Healthcare providers may focus on health outcomes and clinical care. Disability advocates emphasize that Down syndrome is compatible with good quality of life and express concern about selective termination. Clinic administrators balance health benefits against costs and resource constraints. These are genuine value differences, not factual disagreements, and decision analysis helps clarify where agreement and disagreement exist.</p>
+
+                        <p><strong>Resource Constraints:</strong> In low-resource settings, the opportunity cost of expensive diagnostic tests is substantial. Resources spent on prenatal diagnostics cannot be spent on prenatal care, birth attendance, or postnatal care—interventions that might benefit more women. Decision analysis helps clarify whether new technologies are worth their costs in this particular context.</p>
+                    </div>
+
+                    <div data-panel="mental-health" class="case-study-panel">
+                        <h3>Mental Health Services: School-Based Screening Programs</h3>
+                        <p><strong>The Problem:</strong> A school district must decide whether to implement universal mental health screening for adolescents. The goal is to identify students at risk for depression, anxiety, or suicide and connect them to services. However, universal screening raises questions about accuracy, capacity to provide services, potential harms of labeling and unnecessary treatment, and how to handle incidental findings.</p>
+
+                        <p><strong>Key Decisions:</strong> Implement universal screening or targeted screening only for high-risk students? What screening instrument to use? How to handle positive screens—immediately refer all students for evaluation, or confirm with additional assessment? How will schools communicate results to parents and students? What will happen if screening capacity exceeds treatment capacity?</p>
+
+                        <p><strong>Key Uncertainties:</strong> The prevalence of mental health disorders in the student population is uncertain, as is the sensitivity and specificity of available screening instruments. The effectiveness of treatment following identification is uncertain, particularly in school-based rather than specialty mental health settings. The harms of false-positive screening are uncertain but could include unnecessary treatment, stigma, and inappropriate labeling. The benefit of early identification is real but also uncertain—some identified youth might spontaneously improve, while others might worsen with or without treatment.</p>
+
+                        <p><strong>Competing Objectives and Values:</strong> Early identification and treatment could prevent suicide and improve mental health outcomes. But universal screening might increase unnecessary diagnosis and treatment, generate anxiety among students and families, divert school resources from academic functions, and impose the burden of mental health screening on schools that are not primarily mental health institutions. These competing concerns must be explicitly balanced.</p>
+
+                        <p><strong>Implementation Challenges:</strong> Even if the district decides that screening is beneficial in principle, implementation challenges matter. Are adequate mental health services available to evaluate and treat identified youth? Can the program be implemented without stigmatizing students? Will schools have the training and capacity to handle sensitive mental health information and potential crises?</p>
+                    </div>
+                </section>
+
+                <!-- Chapter Summary -->
+                <section id="chapter-summary" class="chapter-summary">
+                    <h2>Chapter Summary</h2>
+                    <p>This chapter has introduced the foundational concepts of decision analysis. We began by recognizing that not all decisions are alike—routine decisions with low stakes and reversible consequences can often be made on intuition, while high-stakes decisions with complex tradeoffs and substantial uncertainty benefit from systematic analysis.</p>
+
+                    <p>Public health decisions are characterized by five features that make them ideal candidates for structured analysis: uncertainty about outcomes, complexity of interacting factors, multiple stakeholders with different values, tradeoffs between competing objectives, and consequences that are often serious and irreversible. The Zika virus case illustrated how all five attributes appear in actual public health emergencies.</p>
+
+                    <p>Decision science is a multidisciplinary field that applies systematic, quantitative methods to help decision-makers think through complex problems. Importantly, decision science does not make decisions for practitioners. Rather, it provides a transparent framework that makes assumptions explicit, incorporates uncertainty rigorously, and helps clarify value judgments about what outcomes matter most. This transparency is valuable both for the decision-maker and for others who must understand and trust the decision.</p>
+
+                    <p>We presented six major steps in a decision analysis: (1) identifying and bounding the decision problem, (2) structuring the problem through decision trees, (3) assigning probabilities to uncertain events, (4) assigning values to outcomes, (5) evaluating by calculating expected values, and (6) conducting sensitivity analysis. An interactive visualization illustrated how decision trees represent the logic of a decision problem using decision nodes (choices), chance nodes (uncertainties), and terminal nodes (outcomes).</p>
+
+                    <p>Finally, we reviewed fundamental probability concepts essential for decision analysis: probability as a measure of uncertainty, prior and posterior probabilities, conditional and joint probabilities, and the relationships among complementary and mutually exclusive events. These concepts form the foundation for the more advanced material in Chapter 3, where we learn Bayes' theorem—a powerful tool for updating beliefs as new information becomes available.</p>
+
+                    <p>The case studies illustrated how decision analysis applies across diverse health domains: cancer screening decisions require balancing benefits of early detection against harms of false positives; infectious disease control decisions weigh disease prevention against economic and social costs; maternal health technology decisions balance reproductive autonomy, health outcomes, and resource constraints; and mental health screening decisions must balance early identification benefits against potential harms of overdiagnosis and unnecessary treatment.</p>
+
+                    <p>In the next chapter, we will dive deeper into structuring decision problems using decision trees, learning how to represent complex, multistage decisions and how to calculate expected values. The framework and concepts introduced here will be the foundation for everything that follows.</p>
+                </section>
+
+                <!-- Key Terms -->
+                <section id="key-terms">
+                    <h2>Key Terms</h2>
+                    <p>This chapter introduced many foundational terms that will appear throughout the textbook. Here is a glossary for quick reference:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Term</th>
+                                <th>Definition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Decision Analysis</strong></td>
+                                <td>A systematic, quantitative approach to evaluating decision options by explicitly defining the problem, identifying alternatives, modeling uncertain outcomes, assigning values to consequences, and systematically comparing expected outcomes.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Decision Tree</strong></td>
+                                <td>A graphical representation of a decision problem showing decision nodes, chance nodes, and terminal nodes connected by branches representing choices and uncertain outcomes.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Decision Node</strong></td>
+                                <td>A point in a decision tree (depicted as a square) where the decision-maker chooses between available options.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Chance Node</strong></td>
+                                <td>A point in a decision tree (depicted as a circle) where an uncertain event occurs. Each branch represents a possible outcome with an associated probability.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Terminal Node</strong></td>
+                                <td>An endpoint in a decision tree (depicted as a triangle) representing a final outcome or consequence of a sequence of decisions and chance events.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Expected Value</strong></td>
+                                <td>The probability-weighted average of values of all possible outcomes. Calculated as the sum of (probability of outcome i) × (value of outcome i) across all possible outcomes.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sensitivity Analysis</strong></td>
+                                <td>A method to test how robust a decision conclusion is to changes in key assumptions. Identifies which assumptions matter most and where additional data might change the answer.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Probability</strong></td>
+                                <td>A number between 0 and 1 representing the chance that a particular event will occur. Higher probabilities indicate higher likelihood.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Prior Probability</strong></td>
+                                <td>The probability of an event before observing new information. Often based on epidemiological data about disease frequency in a population.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Posterior Probability</strong></td>
+                                <td>The updated probability of an event after observing new information. Calculated using Bayes' theorem by combining prior probability with new evidence.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Conditional Probability</strong></td>
+                                <td>The probability of event A given that event B has occurred, written P(A|B). Differs from the unconditional probability of A.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sensitivity</strong></td>
+                                <td>The probability of a positive test result given that the person has the disease (true positive rate). Ranges from 0 to 1.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Specificity</strong></td>
+                                <td>The probability of a negative test result given that the person does not have the disease (true negative rate). Ranges from 0 to 1.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Uncertainty</strong></td>
+                                <td>The state of not knowing with certainty what will happen if a particular decision is made. A key dimension that makes decisions suitable for formal analysis.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Chapter Navigation -->
+                <nav class="chapter-nav">
+                    <div class="nav-prev">
+                        <span class="nav-label">Previous:</span>
+                        <a href="../index.html" class="nav-link">Textbook Home</a>
+                    </div>
+                    <div class="nav-next">
+                        <span class="nav-label">Next:</span>
+                        <a href="ch02-structuring-decision-trees.html" class="nav-link">Chapter 2: Structuring Problems and Decision Trees</a>
+                    </div>
+                </nav>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/textbook.js"></script>
+
+    <!-- D3.js Decision Tree: standard horizontal left-to-right layout -->
+    <!-- Convention: square=decision at split, circle=chance at split, branches labeled, triangle=terminal only -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // =====================================================================
+        // STANDARD DECISION TREE (left-to-right)
+        //
+        // Structure:
+        //   [Decision] --"Test"---> (Chance: Test Result)
+        //                              --"T+  p=0.19"---> (Chance: Disease?)
+        //                                                    --"TP  p=0.52"--> <True Positive>
+        //                                                    --"FP  p=0.48"--> <False Positive>
+        //                              --"T-  p=0.81"---> (Chance: Disease?)
+        //                                                    --"FN  p=0.001"-> <False Negative>
+        //                                                    --"TN  p=0.999"-> <True Negative>
+        //              --"Treat"---> (Chance: Disease?)
+        //                              --"D+  p=0.10"---> <Has Disease>
+        //                              --"D-  p=0.90"---> <No Disease>
+        //
+        // Nodes sit AT the split. Branches carry event labels + probabilities.
+        // Only leaf/terminal nodes are triangles.
+        // =====================================================================
+
+        const svgW = 800, svgH = 520;
+        const svg = d3.select('#decision-tree-viz')
+            .append('svg')
+            .attr('viewBox', `0 0 ${svgW} ${svgH}`)
+            .attr('preserveAspectRatio', 'xMidYMid meet')
+            .style('width', '100%').style('max-width', '800px')
+            .style('height', 'auto').style('display', 'block').style('margin', '0 auto');
+
+        const g = svg.append('g').attr('transform', 'translate(20, 20)');
+
+        // Tooltip
+        const tip = d3.select('body').append('div')
+            .style('position','absolute').style('background','#1f2937').style('color','white')
+            .style('padding','8px 12px').style('border-radius','6px').style('font-size','12px')
+            .style('max-width','240px').style('pointer-events','none').style('z-index','1000')
+            .style('display','none').style('line-height','1.4');
+
+        function showTip(ev, txt) { tip.style('display','block').text(txt).style('left',(ev.pageX+12)+'px').style('top',(ev.pageY-12)+'px'); }
+        function moveTip(ev) { tip.style('left',(ev.pageX+12)+'px').style('top',(ev.pageY-12)+'px'); }
+        function hideTip() { tip.style('display','none'); }
+
+        // Layout — horizontal left-to-right with well-spaced rows
+        const col = [40, 180, 360, 530];  // 4 depth columns
+        const ns = 11; // node size
+
+        // Vertical positions — spread evenly with good gaps
+        // Test subtree occupies top portion, Treat subtree below with clear gap
+        const testCenterY = 155;    // vertical center of Test subtree
+        const treatCenterY = 415;   // vertical center of Treat subtree
+        const decisionY = 250;      // root sits between the two
+
+        // Test result branches
+        const testPosY = testCenterY - 70;   // Test+ chance node
+        const testNegY = testCenterY + 70;   // Test- chance node
+
+        // Terminal outcome rows (4 for test, 2 for treat)
+        const tpY = 40, fpY = 130, fnY = 220, tnY = 310;
+        const treatDpY = treatCenterY - 35;
+        const treatDnY = treatCenterY + 35;
+
+        // === NODES ===
+        const nodes = [
+            // 0: Root decision
+            { x: col[0], y: decisionY, type: 'decision', tip: 'Decision node: choose to Test the patient or Treat empirically.' },
+            // 1: Test result chance
+            { x: col[1], y: testCenterY, type: 'chance', tip: 'Chance node: the test result is uncertain (positive or negative).' },
+            // 2: Test+ → disease? chance
+            { x: col[2], y: testPosY, type: 'chance', tip: 'Chance node: given a positive test, is the disease truly present?' },
+            // 3: Test- → disease? chance
+            { x: col[2], y: testNegY, type: 'chance', tip: 'Chance node: given a negative test, is the disease truly absent?' },
+            // 4: Treat → disease? chance
+            { x: col[1], y: treatCenterY, type: 'chance', tip: 'Chance node: does the patient actually have the disease?' },
+            // 5-8: Test outcomes
+            { x: col[3], y: tpY, type: 'outcome', tip: 'True Positive: disease present, test detected it correctly.', label: 'True Positive' },
+            { x: col[3], y: fpY, type: 'outcome', tip: 'False Positive: no disease, but test was positive.', label: 'False Positive' },
+            { x: col[3], y: fnY, type: 'outcome', tip: 'False Negative: disease present, but test missed it.', label: 'False Negative' },
+            { x: col[3], y: tnY, type: 'outcome', tip: 'True Negative: no disease, test correctly ruled it out.', label: 'True Negative' },
+            // 9-10: Treat outcomes
+            { x: col[2], y: treatDpY, type: 'outcome', tip: 'Has Disease: empirical treatment was appropriate.', label: 'Has Disease' },
+            { x: col[2], y: treatDnY, type: 'outcome', tip: 'No Disease: empirical treatment was unnecessary.', label: 'No Disease' },
+        ];
+
+        // === EDGES ===
+        const edges = [
+            { from: 0, to: 1, label: 'Test', above: true },
+            { from: 0, to: 4, label: 'Treat empirically', above: false },
+            { from: 1, to: 2, label: 'Test +  p = 0.19', above: true },
+            { from: 1, to: 3, label: 'Test \u2212  p = 0.81', above: false },
+            { from: 2, to: 5, label: 'D+  p = 0.52', above: true },
+            { from: 2, to: 6, label: 'D\u2212  p = 0.48', above: false },
+            { from: 3, to: 7, label: 'D+  p = 0.001', above: true },
+            { from: 3, to: 8, label: 'D\u2212  p = 0.999', above: false },
+            { from: 4, to: 9, label: 'D+  p = 0.10', above: true },
+            { from: 4, to: 10, label: 'D\u2212  p = 0.90', above: false },
+        ];
+
+        // Draw edges first
+        edges.forEach(e => {
+            const n1 = nodes[e.from], n2 = nodes[e.to];
+            g.append('line')
+                .attr('x1', n1.x).attr('y1', n1.y)
+                .attr('x2', n2.x).attr('y2', n2.y)
+                .attr('stroke', '#9ca3af').attr('stroke-width', 2);
+        });
+
+        // Draw branch labels with white background boxes
+        edges.forEach(e => {
+            if (!e.label) return;
+            const n1 = nodes[e.from], n2 = nodes[e.to];
+            const mx = n1.x + (n2.x - n1.x) * 0.45;
+            const my = n1.y + (n2.y - n1.y) * 0.45;
+            const offsetY = e.above ? -8 : 14;
+            const textEl = g.append('text')
+                .attr('x', mx).attr('y', my + offsetY)
+                .attr('font-size', '11px').attr('fill', '#4b5563').attr('font-weight', '500')
+                .text(e.label);
+            // White background for readability
+            const bbox = textEl.node().getBBox();
+            g.insert('rect', 'text:last-of-type')
+                .attr('x', bbox.x - 3).attr('y', bbox.y - 1)
+                .attr('width', bbox.width + 6).attr('height', bbox.height + 2)
+                .attr('fill', 'white').attr('rx', 2).attr('opacity', 0.92);
+        });
+
+        // Draw nodes on top
+        nodes.forEach(n => {
+            let shape;
+            if (n.type === 'decision') {
+                shape = g.append('rect')
+                    .attr('x', n.x - ns).attr('y', n.y - ns)
+                    .attr('width', ns * 2).attr('height', ns * 2)
+                    .attr('fill', '#2d6a4f').attr('stroke', '#1b4332').attr('stroke-width', 2).attr('rx', 2);
+            } else if (n.type === 'chance') {
+                shape = g.append('circle')
+                    .attr('cx', n.x).attr('cy', n.y).attr('r', ns)
+                    .attr('fill', '#b7791f').attr('stroke', '#92540e').attr('stroke-width', 2);
+            } else {
+                shape = g.append('polygon')
+                    .attr('points', `${n.x + ns},${n.y} ${n.x - ns * 0.6},${n.y - ns * 0.8} ${n.x - ns * 0.6},${n.y + ns * 0.8}`)
+                    .attr('fill', '#2b6cb0').attr('stroke', '#1e40af').attr('stroke-width', 2);
+            }
+            shape.style('cursor', 'pointer')
+                .on('mouseover', (ev) => showTip(ev, n.tip))
+                .on('mousemove', moveTip)
+                .on('mouseout', hideTip);
+
+            // Outcome labels to the right
+            if (n.label) {
+                g.append('text')
+                    .attr('x', n.x + ns + 8).attr('y', n.y + 4)
+                    .attr('font-size', '11px').attr('fill', '#1f2937').attr('font-weight', '600')
+                    .text(n.label);
+            }
+        });
+
+        // Legend
+        const lg = g.append('g').attr('transform', 'translate(620, 20)');
+        lg.append('text').attr('font-size', '12px').attr('font-weight', '600').attr('fill', '#1f2937').text('Legend');
+        lg.append('rect').attr('x', 0).attr('y', 14).attr('width', 14).attr('height', 14).attr('fill', '#2d6a4f').attr('rx', 1);
+        lg.append('text').attr('x', 20).attr('y', 25).attr('font-size', '11px').attr('fill', '#374151').text('Decision node');
+        lg.append('circle').attr('cx', 7).attr('cy', 43).attr('r', 7).attr('fill', '#b7791f');
+        lg.append('text').attr('x', 20).attr('y', 47).attr('font-size', '11px').attr('fill', '#374151').text('Chance node');
+        lg.append('polygon').attr('points', '14,62 2,56 2,68').attr('fill', '#2b6cb0');
+        lg.append('text').attr('x', 20).attr('y', 66).attr('font-size', '11px').attr('fill', '#374151').text('Outcome (terminal)');
+    });
+
+    // Initialize KaTeX rendering
+    document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+                {left: "\\[", right: "\\]", display: true},
+                {left: "\\(", right: "\\)", display: false}
+            ]
+        });
+    });
+    </script>
+</body>
+</html>

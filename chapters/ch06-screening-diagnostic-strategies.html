@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 6: Screening and Diagnostic Strategies | Decision Science for Public Health</title>
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .two-by-two { width: 100%; max-width: 550px; border-collapse: collapse; margin: 1.5rem auto; font-size: 0.95rem; }
+        .two-by-two th, .two-by-two td { padding: 0.7rem 1rem; text-align: center; border: 2px solid var(--color-neutral-300); min-width: 90px; }
+        .two-by-two th { background: var(--color-primary-dark); color: white; font-weight: 600; }
+        .two-by-two .row-header { background: #e8f5e9; font-weight: 600; color: var(--color-primary-dark); writing-mode: vertical-lr; text-orientation: mixed; transform: rotate(180deg); }
+        .two-by-two .cell-tp { background: #c8e6c9; }
+        .two-by-two .cell-fp { background: #ffcdd2; }
+        .two-by-two .cell-fn { background: #fff9c4; }
+        .two-by-two .cell-tn { background: #bbdefb; }
+        .two-by-two .total-cell { background: #f5f5f5; font-weight: 600; }
+        .result-row { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--color-neutral-100); border-radius: 6px; }
+        .result-label { font-weight: 600; color: var(--color-neutral-700); min-width: 120px; }
+        .result-value { font-size: 1.1rem; font-weight: 700; color: var(--color-primary-dark); }
+        .input-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); margin-bottom: 0.25rem; }
+        .input-group input[type="range"] { width: 100%; }
+        .input-group .range-value { font-weight: 700; color: var(--color-primary-dark); }
+        .strategy-card { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 1rem 1.25rem; margin: 0.75rem 0; }
+        .strategy-card.optimal { border-color: var(--color-primary); background: var(--color-primary-light); }
+        .strategy-card h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); }
+        .strategy-ev { font-size: 1.3rem; font-weight: 700; }
+        .odds-flow { display: flex; align-items: center; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin: 1.5rem 0; }
+        .odds-box { background: white; border: 2px solid var(--color-neutral-300); border-radius: 8px; padding: 0.75rem 1.25rem; text-align: center; min-width: 110px; }
+        .odds-box.active { border-color: var(--color-primary); background: var(--color-primary-light); }
+        .odds-arrow { font-size: 1.4rem; color: var(--color-primary); font-weight: bold; }
+        .odds-box label { display: block; font-size: 0.75rem; color: var(--color-neutral-600); margin-bottom: 0.2rem; }
+        .odds-box .value { font-size: 1.2rem; font-weight: 700; color: var(--color-primary-dark); }
+        .problem-tab-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .problem-tab { padding: 0.5rem 1rem; border: 2px solid var(--color-neutral-300); border-radius: 6px; background: white; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
+        .problem-tab:hover { border-color: var(--color-primary); }
+        .problem-tab.active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+        .problem-panel { display: none; }
+        .problem-panel.active { display: block; }
+        .step-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .step-num { display: inline-block; background: var(--color-primary); color: white; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+        .threshold-bar { position: relative; height: 40px; background: linear-gradient(to right, #48bb78, #48bb78); border-radius: 6px; margin: 1rem 0; overflow: hidden; }
+        .threshold-segment { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">Decision Science <span>for Public Health</span></div>
+        <a href="../index.html" class="navbar-home">Home</a>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Chapter 6</h3>
+                    <ul class="section-links">
+                        <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#practice-problems">Practice Problems</a></li>
+                        <li><a href="#problem1">Problem 1: Decision Trees & EV</a></li>
+                        <li><a href="#problem2">Problem 2: Probability Revision</a></li>
+                        <li><a href="#problem3">Problem 3: Sensitivity Analysis</a></li>
+                        <li><a href="#problem4">Problem 4: ROC & Positivity</a></li>
+                        <li><a href="#case-example">Case Example: Cervical Cancer</a></li>
+                        <li><a href="#testing-strategies">Comparing Testing Strategies</a></li>
+                        <li><a href="#glossary">Comprehensive Glossary</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Other Chapters</h3>
+                    <ul class="chapter-links">
+                        <li><a href="ch05-continuous-categorical-tests.html">Chapter 5: Tests with Continuous and Categorical Results</a></li>
+                        <li><a href="ch07-valuing-individual-outcomes.html">Chapter 7: Valuing Individual Health Outcomes</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Chapter Header -->
+                <header class="chapter-header">
+                    <div class="part-label">Part II: Diagnostic Testing and Information</div>
+                    <h1>Chapter 6: Screening and Diagnostic Testing Strategies</h1>
+                    <p class="chapter-subtitle">This chapter serves as a review and synthesis of concepts from Chapters 1–5. Through worked practice problems, we integrate decision trees, probability revision, sensitivity analysis, and diagnostic test evaluation to analyze screening and testing strategies in public health.</p>
+                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="learning-objectives">
+                    <h2>Learning Objectives</h2>
+                    <ul>
+                        <li>Build a decision tree, calculate expected value, and estimate the value of clinical information</li>
+                        <li>Revise probabilities using Bayes' theorem, 2×2 tables, flow charts, and the odds-likelihood ratio form</li>
+                        <li>Calculate and interpret likelihood ratios for positive and negative test results</li>
+                        <li>Conduct sensitivity and threshold analyses on key parameters</li>
+                        <li>Plot ROC curves and determine the optimal positivity criterion</li>
+                        <li>Compare competing screening strategies using decision-analytic methods</li>
+                    </ul>
+                </section>
+
+                <!-- Introduction -->
+                <section id="introduction">
+                    <h2>Introduction</h2>
+                    <p>In the preceding chapters, we developed a toolkit of decision-analytic methods: structuring decisions with trees (Chapter 2), revising probabilities with Bayes' theorem (Chapter 3), evaluating dichotomous diagnostic tests (Chapter 4), and handling tests with continuous or categorical results (Chapter 5). This chapter brings these tools together through a series of progressively integrated practice problems that mirror the types of challenges faced by public health decision makers.</p>
+                    <p>Each practice problem below is designed to exercise multiple skills simultaneously. We begin with a decision tree for a treatment decision under uncertainty, then work through probability revision using multiple methods, conduct sensitivity and threshold analyses, evaluate ROC curves and optimal positivity criteria, and conclude with a case example that combines testing strategies with decision analysis. The interactive tools throughout this chapter let you manipulate parameters and immediately see how the analysis changes—reinforcing the intuition behind the mathematics.</p>
+                </section>
+
+                <!-- Practice Problems Overview -->
+                <section id="practice-problems">
+                    <h2>Practice Problems</h2>
+                    <p>Select a practice problem to work through. Each problem integrates concepts from multiple chapters and includes interactive tools to help build your intuition.</p>
+
+                    <div class="problem-tab-bar" id="problem-tabs">
+                        <button class="problem-tab active" data-problem="problem1">Problem 1: Decision Trees</button>
+                        <button class="problem-tab" data-problem="problem2">Problem 2: Probability Revision</button>
+                        <button class="problem-tab" data-problem="problem3">Problem 3: Sensitivity Analysis</button>
+                        <button class="problem-tab" data-problem="problem4">Problem 4: ROC Curves</button>
+                    </div>
+                </section>
+
+                <!-- Practice Problem 1 -->
+                <section id="problem1" class="problem-panel active">
+                    <h2>Practice Problem 1: Decision Trees and Expected Value</h2>
+
+                    <div class="callout callout-key-point">
+                        <strong>Scenario:</strong> A disease has a prevalence of 22% in a population. A diagnostic test is available with sensitivity (TPR) = 0.90 and specificity (TNR) = 0.95. A clinician must decide whether to treat all patients, treat no patients, or test first and then treat those who test positive. The outcome is measured in terms of mortality probability.
+                    </div>
+
+                    <h3>Given Information</h3>
+                    <p>The following mortality probabilities apply to each possible outcome:</p>
+                    <table class="two-by-two" style="max-width:450px;">
+                        <thead>
+                            <tr><th></th><th>Disease Present (D+)</th><th>Disease Absent (D−)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td style="font-weight:600; background:#e8f5e9;">Treat</td><td>0.05</td><td>0.02</td></tr>
+                            <tr><td style="font-weight:600; background:#e8f5e9;">Don't Treat</td><td>0.50</td><td>0.00</td></tr>
+                        </tbody>
+                    </table>
+                    <p>The test itself carries a mortality risk of 0.10 (added to the outcome mortality for anyone who undergoes testing). The prior probability of disease is \(P(D+) = 0.22\).</p>
+
+                    <h3>Step 1: Structure the Decision</h3>
+                    <p>We face a classic three-armed decision: <strong>Don't Treat</strong>, <strong>Treat All</strong>, or <strong>Test First</strong> (then treat based on results). The decision tree has a square decision node at the root with three branches, each leading to chance nodes (circles) representing uncertain disease status.</p>
+
+                    <h3>Step 2: Calculate Expected Values</h3>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span><strong>EV(Don't Treat):</strong> The expected mortality if we treat no one.</p>
+                        <p>\[\text{EV(Don't Treat)} = P(D+) \times 0.50 + P(D-) \times 0.00 = 0.22 \times 0.50 = 0.110\]</p>
+                    </div>
+
+                    <div class="step-box">
+                        <p><span class="step-num">2</span><strong>EV(Treat All):</strong> The expected mortality if we treat everyone.</p>
+                        <p>\[\text{EV(Treat)} = P(D+) \times 0.05 + P(D-) \times 0.02 = 0.22 \times 0.05 + 0.78 \times 0.02 = 0.0266\]</p>
+                    </div>
+
+                    <div class="step-box">
+                        <p><span class="step-num">3</span><strong>EV(Test First):</strong> For the test strategy, we must trace through each possible path. The test has sensitivity 0.90 and specificity 0.95, and the test itself adds 0.10 to the mortality for every person tested.</p>
+                        <p>The probability of a positive test result is:</p>
+                        <p>\[P(T+) = P(T+|D+) \times P(D+) + P(T+|D-) \times P(D-) = 0.90 \times 0.22 + 0.05 \times 0.78 = 0.237\]</p>
+                        <p>If the test is positive, the patient is treated. If negative, the patient is not treated. The expected mortality from the test strategy includes the test risk (0.10) for everyone tested, plus the outcome-specific mortalities:</p>
+                        <p>\[\text{EV(Test)} = 0.10 + P(D+) \times [\text{TPR} \times 0.05 + \text{FNR} \times 0.50] + P(D-) \times [\text{FPR} \times 0.02 + \text{TNR} \times 0.00]\]</p>
+                        <p>\[= 0.10 + 0.22 \times [0.90 \times 0.05 + 0.10 \times 0.50] + 0.78 \times [0.05 \times 0.02 + 0.95 \times 0.00]\]</p>
+                        <p>\[= 0.10 + 0.22 \times [0.045 + 0.050] + 0.78 \times [0.001] = 0.10 + 0.0209 + 0.00078 = 0.1217\]</p>
+                    </div>
+
+                    <h3>Interactive Decision Tree Calculator</h3>
+                    <p>Adjust the parameters below and see how the expected values change in real time. The optimal strategy (lowest expected mortality) is highlighted.</p>
+
+                    <div class="graph-container">
+                        <h3>Three-Strategy Expected Value Calculator</h3>
+                        <div id="ev-calculator-viz"></div>
+                    </div>
+
+                    <div class="callout callout-warning">
+                        <strong>Key Insight:</strong> At the baseline parameters, <strong>Treat All</strong> yields the lowest expected mortality (0.0266). The test strategy is dominated because the test's own mortality risk (0.10) outweighs its information value. However, as we will see in Problem 3, changing the prevalence can shift which strategy is optimal.
+                    </div>
+                </section>
+
+                <!-- Practice Problem 2 -->
+                <section id="problem2" class="problem-panel">
+                    <h2>Practice Problem 2: Probability Revision</h2>
+
+                    <div class="callout callout-key-point">
+                        <strong>Scenario:</strong> Jack needs to take a mandatory drug test to work at his new job. He is worried about a false positive. The best available data tell us that about 1% of the population applying for jobs at this company actually use drugs. The screening test will be positive in 99% of drug users and in 2% of those who do not use drugs. If Jack tests positive, what is the probability he is a drug user?
+                    </div>
+
+                    <h3>Organize the Data</h3>
+                    <div class="step-box">
+                        <p><strong>Prior probability:</strong> \(P(D+) = 0.01\)</p>
+                        <p><strong>Test characteristics:</strong></p>
+                        <p>\(\text{TPR} = P(T+|D+) = 0.99 \quad \Rightarrow \quad \text{FNR} = 0.01\)</p>
+                        <p>\(\text{TNR} = P(T-|D-) = 0.98 \quad \Rightarrow \quad \text{FPR} = 0.02\)</p>
+                        <p><strong>Goal:</strong> Compute the posterior probability \(P(D+|T+)\) — the positive predictive value (PPV).</p>
+                    </div>
+
+                    <h3>Method 1: The 2×2 Table</h3>
+                    <p>We construct a joint probability table by multiplying marginal probabilities by conditional probabilities. Imagine a hypothetical population of 10,000 people.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive 2×2 Probability Table</h3>
+                        <p>Adjust the prevalence, sensitivity, and specificity to see how the 2×2 table and posterior probabilities change.</p>
+                        <div id="two-by-two-viz"></div>
+                    </div>
+
+                    <h3>Method 2: Bayes' Formula</h3>
+                    <p>Applying Bayes' theorem directly:</p>
+                    <p>\[P(D+|T+) = \frac{P(T+|D+) \times P(D+)}{P(T+|D+) \times P(D+) + P(T+|D-) \times P(D-)} = \frac{0.99 \times 0.01}{0.99 \times 0.01 + 0.02 \times 0.99} = \frac{0.0099}{0.0099 + 0.0198} = \frac{0.0099}{0.0297} = \frac{1}{3} \approx 0.333\]</p>
+
+                    <h3>Method 3: Likelihood Ratio and Odds Form</h3>
+                    <p>An elegant alternative uses likelihood ratios and the odds form of Bayes' theorem:</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span><strong>Calculate likelihood ratios:</strong></p>
+                        <p>\[LR+ = \frac{TPR}{FPR} = \frac{0.99}{0.02} = 49.5 \qquad LR- = \frac{FNR}{TNR} = \frac{0.01}{0.98} \approx 0.0102\]</p>
+                    </div>
+
+                    <div class="step-box">
+                        <p><span class="step-num">2</span><strong>Convert prior probability to odds:</strong></p>
+                        <p>\[\text{Prior odds} = \frac{P(D+)}{P(D-)} = \frac{0.01}{0.99} \approx 0.0101\]</p>
+                    </div>
+
+                    <div class="step-box">
+                        <p><span class="step-num">3</span><strong>Multiply by the appropriate LR:</strong></p>
+                        <p>\[\text{Posterior odds} = \text{Prior odds} \times LR+ = 0.0101 \times 49.5 = 0.50\]</p>
+                    </div>
+
+                    <div class="step-box">
+                        <p><span class="step-num">4</span><strong>Convert back to probability:</strong></p>
+                        <p>\[P(D+|T+) = \frac{\text{Posterior odds}}{1 + \text{Posterior odds}} = \frac{0.50}{1.50} = \frac{1}{3} \approx 0.333\]</p>
+                    </div>
+
+                    <h3>Interactive Odds-LR Calculator</h3>
+                    <div class="graph-container">
+                        <h3>Bayesian Updating via Odds-LR Form</h3>
+                        <div id="odds-lr-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Interpretation:</strong> Even with a highly accurate test (99% sensitivity, 98% specificity), a positive result only means a 33% chance that Jack is truly a drug user. When the prevalence of the condition is low, false positives dominate. This is why confirmatory testing is critical in low-prevalence populations. Similarly, for a negative test result, \(P(D+|T-) \approx 0.0001\) — Jack can be highly reassured.
+                    </div>
+                </section>
+
+                <!-- Practice Problem 3 -->
+                <section id="problem3" class="problem-panel">
+                    <h2>Practice Problem 3: Sensitivity and Threshold Analysis</h2>
+
+                    <div class="callout callout-key-point">
+                        <strong>Objective:</strong> Using the disease scenario from Problem 1, perform a sensitivity analysis on the disease prevalence. Determine the threshold prevalence values at which the optimal strategy changes from "Don't Treat" to "Test" and from "Test" to "Treat All."
+                    </div>
+
+                    <h3>The Three-Strategy Framework</h3>
+                    <p>When we have a treatment, a diagnostic test, and an untreated option, the optimal strategy depends on the disease prevalence. Each strategy's expected value (mortality) is a linear function of \(P(D+)\):</p>
+
+                    <div class="step-box">
+                        <p><strong>EV(Don't Treat)</strong> \(= P \times 0.50\) — rises steeply with prevalence, since untreated disease is deadly.</p>
+                        <p><strong>EV(Treat All)</strong> \(= P \times 0.05 + (1-P) \times 0.02 = 0.02 + 0.03P\) — rises slowly, reflecting low treatment mortality.</p>
+                        <p><strong>EV(Test)</strong> \(= 0.10 + P \times [0.90 \times 0.05 + 0.10 \times 0.50] + (1-P) \times [0.05 \times 0.02]\) — lies between the other two for intermediate prevalences.</p>
+                    </div>
+
+                    <h3>Finding the Thresholds</h3>
+                    <p>Setting EV(Don't Treat) = EV(Test) yields the lower threshold \(P^*_1\), below which doing nothing is preferred. Setting EV(Test) = EV(Treat) yields the upper threshold \(P^*_2\), above which treating everyone is preferred. Between these thresholds, testing first is optimal.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive Three-Strategy Threshold Analysis</h3>
+                        <p>Adjust the test characteristics and outcome mortalities to see how the threshold prevalences shift. The colored bands show which strategy is optimal at each prevalence level.</p>
+                        <div id="threshold-viz"></div>
+                    </div>
+
+                    <h3>Interpreting the Threshold Bar</h3>
+                    <p>The threshold analysis reveals three distinct regions on the prevalence axis. When prevalence is very low (below \(P^*_1 \approx 0.138\)), it is best to simply not treat anyone—the expected harm from unnecessary treatment or testing exceeds the expected harm from missed cases. When prevalence is very high (above \(P^*_2 \approx 0.571\)), there are so many true cases that treating everyone without testing minimizes overall mortality. In the intermediate range, the test provides valuable information that guides treatment decisions efficiently.</p>
+
+                    <div class="callout callout-warning">
+                        <strong>Without a test</strong> there is only one threshold: the prevalence at which EV(Don't Treat) = EV(Treat). For these parameters, that occurs at \(P^* = 0.02/(0.50 - 0.05 + 0.02) = 0.02/0.47 \approx 0.043\). Adding a test to the strategy set creates a region where testing is the best option, but only if the test is informative enough and its risks are low enough relative to the disease.
+                    </div>
+                </section>
+
+                <!-- Practice Problem 4 -->
+                <section id="problem4" class="problem-panel">
+                    <h2>Practice Problem 4: ROC Curves and the Optimal Positivity Criterion</h2>
+
+                    <div class="callout callout-key-point">
+                        <strong>Scenario:</strong> A diagnostic test produces categorical results at four levels. We must construct an ROC curve, identify the optimal cutoff point, and calculate the area under the curve (AUC).
+                    </div>
+
+                    <h3>Constructing an ROC Curve from Categorical Data</h3>
+                    <p>When a test yields categorical rather than continuous results, we construct the ROC curve by considering each possible cutoff. At each cutoff, we classify all results at or above the cutoff as "positive" and compute the cumulative sensitivity (TPR) and 1 − specificity (FPR). The ROC curve is then a step function connecting these operating points.</p>
+
+                    <h3>The Optimal Positivity Criterion</h3>
+                    <p>The optimal cutoff depends not just on the test's discriminatory ability but also on the prevalence and the relative consequences of different outcomes. The optimal likelihood ratio threshold \(LR^*\) is given by:</p>
+
+                    <p>\[LR^* = \frac{P(D-)}{P(D+)} \times \frac{C_{TN} - C_{FP}}{C_{TP} - C_{FN}}\]</p>
+
+                    <p>where \(C_{TP}\), \(C_{TN}\), \(C_{FP}\), and \(C_{FN}\) represent the consequences (values or costs) of each outcome. The optimal cutoff is the level whose stratum-specific likelihood ratio is closest to but still exceeds \(LR^*\).</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive ROC Curve and Optimal Cutoff</h3>
+                        <p>This tool demonstrates how changing the prevalence and consequence values shifts the optimal positivity criterion and the point on the ROC curve.</p>
+                        <div id="roc-review-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Principle:</strong> When the cost of a false negative is high relative to a false positive (e.g., missing a deadly cancer), the optimal criterion shifts toward a more lenient (lower) cutoff, increasing sensitivity at the expense of specificity. Conversely, when false positives are costly (e.g., unnecessary invasive surgery), a stricter cutoff is preferred.
+                    </div>
+                </section>
+
+                <!-- Case Example: Cervical Cancer -->
+                <section id="case-example">
+                    <h2>Case Example: Cervical Cancer Screening Strategies</h2>
+
+                    <p>Cervical cancer screening provides an excellent real-world example of comparing testing strategies. Two primary screening tests are available: the <strong>HPV test</strong> (which detects the presence of high-risk human papillomavirus strains) and the <strong>Pap test</strong> (cytological examination of cervical cells). These tests have different performance characteristics, and multiple strategies for combining them can be considered.</p>
+
+                    <h3>Test Characteristics</h3>
+                    <table class="two-by-two" style="max-width: 500px;">
+                        <thead>
+                            <tr><th>Test</th><th>Sensitivity</th><th>Specificity</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td style="font-weight:600;">HPV Test</td><td>0.95</td><td>0.85</td></tr>
+                            <tr><td style="font-weight:600;">Pap Test</td><td>0.70</td><td>0.95</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Notice the trade-off: the HPV test is more sensitive (catches more true positives) but less specific (more false positives), while the Pap test is less sensitive but more specific.</p>
+
+                    <h3>Competing Strategies</h3>
+                    <p>We can structure several strategies to compare:</p>
+
+                    <div class="strategy-card">
+                        <h4>Strategy 1: HPV Test Alone</h4>
+                        <p>Screen with HPV test. If positive, proceed to colposcopy (the gold standard). High sensitivity means fewer missed cancers, but lower specificity means more unnecessary colposcopies.</p>
+                    </div>
+
+                    <div class="strategy-card">
+                        <h4>Strategy 2: Pap Test Alone</h4>
+                        <p>Screen with Pap test. If positive, proceed to colposcopy. Fewer unnecessary colposcopies but more missed cancers.</p>
+                    </div>
+
+                    <div class="strategy-card">
+                        <h4>Strategy 3: Sequential (HPV → Pap Triage)</h4>
+                        <p>Screen with HPV test first. If HPV positive, perform a Pap test. Only proceed to colposcopy if both tests are positive. This sequential approach can improve specificity while maintaining reasonable sensitivity—assuming the tests are conditionally independent given disease status.</p>
+                    </div>
+
+                    <div class="strategy-card">
+                        <h4>Strategy 4: Co-testing (HPV + Pap)</h4>
+                        <p>Perform both tests simultaneously. Proceed to colposcopy if either test is positive. This maximizes sensitivity but at a higher cost and with more false positives.</p>
+                    </div>
+
+                    <h3>Decision Tree for Sequential Testing</h3>
+                    <p>The sequential strategy (HPV → Pap triage) is structured as a multi-stage decision where the second test is only applied to those who test positive on the first. Assuming conditional independence:</p>
+
+                    <div class="step-box">
+                        <p><strong>Combined sensitivity</strong> (sequential "and" rule): \(\text{Se}_{combined} = \text{Se}_{HPV} \times \text{Se}_{Pap} = 0.95 \times 0.70 = 0.665\)</p>
+                        <p><strong>Combined specificity</strong> (sequential "and" rule): \(\text{Sp}_{combined} = 1 - (1 - \text{Sp}_{HPV}) \times (1 - \text{Sp}_{Pap}) = 1 - (1-0.85)(1-0.95)\)</p>
+                        <p>Wait—for sequential testing where both must be positive, the combined specificity is actually:</p>
+                        <p>\(\text{Sp}_{combined} = 1 - \text{FPR}_{HPV} \times \text{FPR}_{Pap} = 1 - 0.15 \times 0.05 = 1 - 0.0075 = 0.9925\)</p>
+                    </div>
+
+                    <p>The sequential strategy dramatically improves specificity (from 0.85 to 0.9925) at the cost of reduced sensitivity (from 0.95 to 0.665). Whether this trade-off is worthwhile depends on the prevalence and the relative consequences of missed diagnoses versus unnecessary procedures.</p>
+
+                    <div class="graph-container">
+                        <h3>Cervical Cancer Strategy Comparison</h3>
+                        <p>Compare the four screening strategies across different prevalence values. Each strategy's expected outcome is plotted as a function of cervical cancer prevalence.</p>
+                        <div id="cervical-strategy-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Strategy Selection Depends on Context:</strong> In high-prevalence settings (e.g., unscreened populations in low-resource countries), the high sensitivity of HPV testing alone or co-testing may be preferred. In low-prevalence settings (e.g., well-screened populations), sequential testing reduces unnecessary colposcopies without substantially increasing missed cancers.
+                    </div>
+                </section>
+
+                <!-- Comparing Testing Strategies -->
+                <section id="testing-strategies">
+                    <h2>Comparing Testing Strategies with Decision Analysis</h2>
+
+                    <p>The cervical cancer example illustrates a general principle: comparing testing strategies requires a systematic framework that accounts for test performance, population characteristics, and the consequences of each possible outcome. Decision trees provide this framework.</p>
+
+                    <h3>Two-Way Sensitivity Analysis</h3>
+                    <p>When the optimal strategy depends on two or more uncertain parameters, a <strong>two-way sensitivity analysis</strong> maps out regions where each strategy is preferred across a grid of parameter values. For example, we might vary both disease prevalence and test sensitivity simultaneously to see how the optimal strategy shifts.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Two-Way Sensitivity Analysis</h3>
+                        <p>A two-way sensitivity analysis simultaneously varies two parameters across their plausible ranges, creating a two-dimensional map showing which strategy is optimal for each combination of parameter values. The boundaries between optimal-strategy regions represent the locus of threshold values where two strategies yield equal expected outcomes.</p>
+                    </div>
+
+                    <p>The key insight from comparing testing strategies is that no single strategy is universally superior. The optimal choice depends on the specific context—including disease prevalence, test characteristics, costs of tests, and the consequences of correct and incorrect classifications. Decision analysis provides the quantitative framework to make these comparisons transparent and systematic.</p>
+                </section>
+
+                <!-- Comprehensive Glossary -->
+                <section id="glossary">
+                    <h2>Comprehensive Glossary</h2>
+                    <p>This glossary compiles key terms from Chapters 1–6.</p>
+
+                    <table class="lr-table" style="text-align: left;">
+                        <thead>
+                            <tr><th style="width:25%;">Term</th><th>Definition</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Accuracy</strong></td><td>The proportion of test results that correctly reflect the health state being measured.</td></tr>
+                            <tr><td><strong>Addition Rule</strong></td><td>For mutually exclusive events A and B: P(A or B) = P(A) + P(B). For non-mutually exclusive: P(A or B) = P(A) + P(B) − P(A and B).</td></tr>
+                            <tr><td><strong>Averaging and Folding Back</strong></td><td>The process for analyzing a decision tree: multiply probabilities along branches, then average (weight) outcomes at chance nodes to compute expected values.</td></tr>
+                            <tr><td><strong>Bayes' Rule</strong></td><td>The formula used to compute the posterior probability of a hypothesis given observed evidence: P(D|R) = P(R|D) × P(D) / P(R).</td></tr>
+                            <tr><td><strong>Chance Node</strong></td><td>A point in a decision tree where uncertain events occur, represented as a circle (○).</td></tr>
+                            <tr><td><strong>Conditional Independence</strong></td><td>Two tests T₁ and T₂ are conditionally independent given disease D if P(R₁, R₂|D) = P(R₁|D) × P(R₂|D).</td></tr>
+                            <tr><td><strong>Decision Node</strong></td><td>A point in a decision tree where the decision maker chooses among alternatives, represented as a square (□).</td></tr>
+                            <tr><td><strong>Decision Tree</strong></td><td>A graphical representation of a decision incorporating alternative choices, uncertain events with probabilities, and outcomes.</td></tr>
+                            <tr><td><strong>Expected Value</strong></td><td>The probability-weighted average of all possible outcomes for a given strategy.</td></tr>
+                            <tr><td><strong>Expected Value of Clinical Information</strong></td><td>The difference between the expected outcome with a test and without a test. Gross EVCI ignores test risks; net EVCI includes them.</td></tr>
+                            <tr><td><strong>False-Negative Rate (FNR)</strong></td><td>The proportion of diseased individuals who test negative: P(T−|D+) = 1 − Sensitivity.</td></tr>
+                            <tr><td><strong>False-Positive Rate (FPR)</strong></td><td>The proportion of non-diseased individuals who test positive: P(T+|D−) = 1 − Specificity.</td></tr>
+                            <tr><td><strong>Gold Standard</strong></td><td>The reference test or method accepted as being the most accurate for determining the true disease state.</td></tr>
+                            <tr><td><strong>Joint Probability</strong></td><td>The probability of two or more events occurring together: P(A and B).</td></tr>
+                            <tr><td><strong>Likelihood Ratio</strong></td><td>The ratio P(R|D+)/P(R|D−). LR+ = TPR/FPR for positive results; LR− = FNR/TNR for negative results.</td></tr>
+                            <tr><td><strong>Multiplication Rule</strong></td><td>For independent events: P(A and B) = P(A) × P(B). For dependent events: P(A and B) = P(A) × P(B|A).</td></tr>
+                            <tr><td><strong>Negative Predictive Value (NPV)</strong></td><td>The proportion of those with a negative test who are truly disease-free: TN / (TN + FN). Varies with prevalence.</td></tr>
+                            <tr><td><strong>Odds</strong></td><td>The ratio P/(1 − P). Odds favoring = P/(1−P); odds against = (1−P)/P.</td></tr>
+                            <tr><td><strong>Optimal Positivity Criterion</strong></td><td>The LR threshold that determines the optimal cutoff point, given prevalence and the consequences of each outcome type.</td></tr>
+                            <tr><td><strong>Positive Predictive Value (PPV)</strong></td><td>The proportion of those with a positive test who truly have disease: TP / (TP + FP). Varies with prevalence.</td></tr>
+                            <tr><td><strong>Posterior Probability</strong></td><td>The revised probability of disease after incorporating test results or other new information.</td></tr>
+                            <tr><td><strong>Prior Probability</strong></td><td>The probability of disease before a test is performed, based on available pre-test information.</td></tr>
+                            <tr><td><strong>ROC Curve</strong></td><td>A plot of sensitivity (TPR) versus 1 − specificity (FPR) across all possible positivity criteria. Area under the curve (AUC) measures overall discriminatory ability.</td></tr>
+                            <tr><td><strong>Sensitivity</strong></td><td>The true-positive rate: the proportion of diseased individuals correctly identified as positive. P(T+|D+).</td></tr>
+                            <tr><td><strong>Sensitivity Analysis</strong></td><td>Systematic variation of model inputs over plausible ranges to examine how they influence results.</td></tr>
+                            <tr><td><strong>Specificity</strong></td><td>The true-negative rate: the proportion of non-diseased individuals correctly identified as negative. P(T−|D−).</td></tr>
+                            <tr><td><strong>Terminal Node</strong></td><td>An endpoint of a decision tree where the final outcome is assigned, represented as a triangle (▷).</td></tr>
+                            <tr><td><strong>Threshold Analysis</strong></td><td>Identifying the parameter values at which the optimal strategy changes—the "tipping points" of a decision.</td></tr>
+                            <tr><td><strong>Workup Bias</strong></td><td>Bias occurring when the test result influences whether the gold standard is applied, distorting estimated sensitivity and specificity.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Case Studies Across Health Domains -->
+                <section class="case-study-section">
+                    <h2>Review Applications Across Health Domains</h2>
+                    <div class="case-study-tabs">
+                        <button class="tab-button active" data-panel-id="cancer-review">Cancer Screening</button>
+                        <button class="tab-button" data-panel-id="infectious-review">Infectious Disease</button>
+                        <button class="tab-button" data-panel-id="maternal-review">Maternal Health</button>
+                        <button class="tab-button" data-panel-id="mental-review">Mental Health</button>
+                    </div>
+
+                    <div data-panel="cancer-review" class="case-study-panel active">
+                        <h3>Cancer Screening: Integrating the Toolkit</h3>
+                        <p>Cancer screening programs must balance the harms of missed diagnoses (false negatives) against the harms of overdiagnosis and unnecessary treatment (false positives). Consider lung cancer screening with low-dose CT: sensitivity is approximately 94% and specificity about 73%. In a high-risk population with 2% prevalence, the PPV is only about 6.5%—meaning that for every true cancer detected, roughly 14 people undergo unnecessary follow-up. Decision trees help quantify whether the mortality benefit of early detection outweighs the aggregate harm of false positives across the entire screened population. Threshold analysis reveals the minimum prevalence at which screening becomes net beneficial, guiding age-based and risk-based screening recommendations.</p>
+                    </div>
+
+                    <div data-panel="infectious-review" class="case-study-panel">
+                        <h3>Infectious Disease: Sequential Testing Algorithms</h3>
+                        <p>HIV diagnosis exemplifies the sequential testing paradigm. Initial screening with a fourth-generation antigen/antibody test (sensitivity ~99.7%, specificity ~99.5%) is followed by confirmatory testing for positives. In a low-prevalence population (0.1%), even with this excellent test, the PPV of a single positive is only about 17%. The sequential algorithm—screen, then confirm with a differentiation assay—dramatically improves PPV while maintaining sensitivity. The decision-analytic framework from this chapter helps evaluate whether the costs and delays of two-stage testing are justified by the reduction in false-positive diagnoses and their psychological, social, and treatment consequences.</p>
+                    </div>
+
+                    <div data-panel="maternal-review" class="case-study-panel">
+                        <h3>Maternal Health: Prenatal Screening Cascades</h3>
+                        <p>Prenatal screening for chromosomal abnormalities illustrates how society values different types of errors. Cell-free DNA (cfDNA) screening has sensitivity above 99% for trisomy 21, but in young women with low prior risk (~1 in 1,500), the PPV can still be modest. The screening cascade typically involves cfDNA followed by diagnostic amniocentesis for those who screen positive. Because amniocentesis carries a small risk of miscarriage (~0.1–0.3%), the decision of whether and when to test involves explicit consideration of the consequences of each outcome—making it an ideal application of the optimal positivity criterion and threshold analysis frameworks developed in this chapter.</p>
+                    </div>
+
+                    <div data-panel="mental-review" class="case-study-panel">
+                        <h3>Mental Health: Screening in Primary Care</h3>
+                        <p>Depression screening with the PHQ-9 in primary care uses a categorical scale (0–27) with multiple possible cutoff points. A cutoff of 10 yields sensitivity of about 88% and specificity of about 88%. Lowering the cutoff to 5 increases sensitivity to ~97% but drops specificity to ~57%. The optimal cutoff depends on whether the clinical context prioritizes identifying all potential cases (e.g., in a population with limited access to repeat visits) or minimizing false positives (e.g., in settings where positive screens trigger costly specialist referrals). The ROC curve and optimal positivity criterion framework allows clinicians to formally weigh these trade-offs rather than relying on one-size-fits-all cutoff recommendations.</p>
+                    </div>
+                </section>
+
+                <!-- Chapter Summary -->
+                <section class="chapter-summary">
+                    <h2>Chapter Summary</h2>
+                    <p>This chapter synthesized the decision-analytic toolkit developed across Chapters 1–5. Through practice problems and a case example, we demonstrated how to: build and solve decision trees for treatment and testing decisions; revise probabilities using 2×2 tables, Bayes' formula, and the odds-LR form; identify threshold prevalence values using sensitivity analysis; construct ROC curves from categorical data and determine optimal cutoffs; and compare competing testing strategies in a structured framework. The key takeaway is that no single test or strategy is universally optimal—the best approach depends on the interplay between disease prevalence, test characteristics, and the relative consequences of correct and incorrect decisions. Decision analysis provides the quantitative tools to navigate these trade-offs transparently.</p>
+                </section>
+
+                <!-- Chapter Navigation -->
+                <nav class="chapter-nav">
+                    <div class="nav-prev">
+                        <span class="nav-label">Previous:</span>
+                        <a href="ch05-continuous-categorical-tests.html" class="nav-link">Chapter 5: Tests with Continuous and Categorical Results</a>
+                    </div>
+                    <div class="nav-next">
+                        <span class="nav-label">Next:</span>
+                        <a href="ch07-valuing-individual-outcomes.html" class="nav-link">Chapter 7: Valuing Individual Health Outcomes</a>
+                    </div>
+                </nav>
+            </main>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // =====================================================
+        // Problem Tab Switcher
+        // =====================================================
+        (function() {
+            var tabs = document.querySelectorAll('.problem-tab');
+            var panels = document.querySelectorAll('.problem-panel');
+            tabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(function(t) { t.classList.remove('active'); });
+                    panels.forEach(function(p) { p.classList.remove('active'); });
+                    tab.classList.add('active');
+                    var target = tab.getAttribute('data-problem');
+                    var panel = document.getElementById(target);
+                    if (panel) panel.classList.add('active');
+                });
+            });
+        })();
+
+        // =====================================================
+        // Visualization 1: EV Calculator for Problem 1
+        // =====================================================
+        (function() {
+            var container = document.getElementById('ev-calculator-viz');
+            if (!container) return;
+
+            var params = { prev: 0.22, sens: 0.90, spec: 0.95, testRisk: 0.10, mTreatD: 0.05, mNoTreatD: 0.50, mTreatNoD: 0.02, mNoTreatNoD: 0.00 };
+
+            function calcEV(p) {
+                var evNoTreat = p * params.mNoTreatD + (1-p) * params.mNoTreatNoD;
+                var evTreat = p * params.mTreatD + (1-p) * params.mTreatNoD;
+                var evTest = params.testRisk + p * (params.sens * params.mTreatD + (1-params.sens) * params.mNoTreatD) + (1-p) * ((1-params.spec) * params.mTreatNoD + params.spec * params.mNoTreatNoD);
+                return { noTreat: evNoTreat, treat: evTreat, test: evTest };
+            }
+
+            function render() {
+                container.innerHTML = '';
+                var sliderHtml = '<div class="input-group">';
+                sliderHtml += '<div><label>Prevalence P(D+): <span class="range-value">' + params.prev.toFixed(2) + '</span></label><input type="range" min="0" max="100" value="' + Math.round(params.prev*100) + '" id="ev-prev"></div>';
+                sliderHtml += '<div><label>Sensitivity: <span class="range-value">' + params.sens.toFixed(2) + '</span></label><input type="range" min="0" max="100" value="' + Math.round(params.sens*100) + '" id="ev-sens"></div>';
+                sliderHtml += '<div><label>Specificity: <span class="range-value">' + params.spec.toFixed(2) + '</span></label><input type="range" min="0" max="100" value="' + Math.round(params.spec*100) + '" id="ev-spec"></div>';
+                sliderHtml += '<div><label>Test Risk: <span class="range-value">' + params.testRisk.toFixed(2) + '</span></label><input type="range" min="0" max="30" value="' + Math.round(params.testRisk*100) + '" id="ev-testrisk"></div>';
+                sliderHtml += '</div>';
+                container.insertAdjacentHTML('beforeend', sliderHtml);
+
+                var ev = calcEV(params.prev);
+                var strategies = [
+                    { name: "Don't Treat", ev: ev.noTreat, color: '#3182bd' },
+                    { name: 'Treat All', ev: ev.treat, color: '#e6a817' },
+                    { name: 'Test First', ev: ev.test, color: '#c0392b' }
+                ];
+                var minEV = Math.min(ev.noTreat, ev.treat, ev.test);
+
+                var cardsHtml = '';
+                strategies.forEach(function(s) {
+                    var isOpt = Math.abs(s.ev - minEV) < 0.0001;
+                    cardsHtml += '<div class="strategy-card' + (isOpt ? ' optimal' : '') + '">';
+                    cardsHtml += '<h4 style="color:' + s.color + ';">' + s.name + (isOpt ? ' ★ Optimal' : '') + '</h4>';
+                    cardsHtml += '<p class="strategy-ev" style="color:' + s.color + ';">EV = ' + s.ev.toFixed(4) + '</p>';
+                    cardsHtml += '</div>';
+                });
+                container.insertAdjacentHTML('beforeend', cardsHtml);
+
+                // Bar chart
+                var margin = {top: 20, right: 30, bottom: 40, left: 60};
+                var width = Math.min(container.clientWidth, 500) - margin.left - margin.right;
+                var height = 200 - margin.top - margin.bottom;
+                var svg = d3.select(container).append('svg').attr('width', width + margin.left + margin.right).attr('height', height + margin.top + margin.bottom).append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+                var x = d3.scaleBand().domain(strategies.map(function(d){return d.name;})).range([0, width]).padding(0.3);
+                var y = d3.scaleLinear().domain([0, Math.max(0.15, d3.max(strategies, function(d){return d.ev;}) * 1.2)]).range([height, 0]);
+
+                svg.append('g').attr('transform', 'translate(0,' + height + ')').call(d3.axisBottom(x)).selectAll('text').style('font-size', '0.85rem');
+                svg.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.3f')));
+                svg.append('text').attr('transform', 'rotate(-90)').attr('y', -50).attr('x', -height/2).attr('text-anchor', 'middle').style('font-size', '0.8rem').text('Expected Mortality');
+
+                svg.selectAll('.bar').data(strategies).join('rect').attr('x', function(d){return x(d.name);}).attr('y', function(d){return y(d.ev);}).attr('width', x.bandwidth()).attr('height', function(d){return height - y(d.ev);}).attr('fill', function(d){return d.color;}).attr('opacity', function(d){return Math.abs(d.ev - minEV) < 0.0001 ? 1 : 0.5;}).attr('rx', 4);
+
+                svg.selectAll('.label').data(strategies).join('text').attr('x', function(d){return x(d.name) + x.bandwidth()/2;}).attr('y', function(d){return y(d.ev) - 5;}).attr('text-anchor', 'middle').style('font-size', '0.8rem').style('font-weight', '700').text(function(d){return d.ev.toFixed(4);});
+
+                // Event listeners
+                document.getElementById('ev-prev').addEventListener('input', function(e) { params.prev = +e.target.value/100; render(); });
+                document.getElementById('ev-sens').addEventListener('input', function(e) { params.sens = +e.target.value/100; render(); });
+                document.getElementById('ev-spec').addEventListener('input', function(e) { params.spec = +e.target.value/100; render(); });
+                document.getElementById('ev-testrisk').addEventListener('input', function(e) { params.testRisk = +e.target.value/100; render(); });
+            }
+            render();
+        })();
+
+        // =====================================================
+        // Visualization 2: Interactive 2×2 Table
+        // =====================================================
+        (function() {
+            var container = document.getElementById('two-by-two-viz');
+            if (!container) return;
+
+            var params = { prev: 0.01, sens: 0.99, spec: 0.98, pop: 10000 };
+
+            function render() {
+                container.innerHTML = '';
+                var sliderHtml = '<div class="input-group">';
+                sliderHtml += '<div><label>Prevalence: <span class="range-value">' + (params.prev*100).toFixed(1) + '%</span></label><input type="range" min="1" max="500" value="' + Math.round(params.prev*1000) + '" id="tbt-prev"></div>';
+                sliderHtml += '<div><label>Sensitivity: <span class="range-value">' + (params.sens*100).toFixed(0) + '%</span></label><input type="range" min="50" max="100" value="' + Math.round(params.sens*100) + '" id="tbt-sens"></div>';
+                sliderHtml += '<div><label>Specificity: <span class="range-value">' + (params.spec*100).toFixed(0) + '%</span></label><input type="range" min="50" max="100" value="' + Math.round(params.spec*100) + '" id="tbt-spec"></div>';
+                sliderHtml += '</div>';
+                container.insertAdjacentHTML('beforeend', sliderHtml);
+
+                var N = params.pop;
+                var nD = N * params.prev;
+                var nND = N - nD;
+                var TP = nD * params.sens;
+                var FN = nD * (1-params.sens);
+                var FP = nND * (1-params.spec);
+                var TN = nND * params.spec;
+                var PPV = TP / (TP + FP);
+                var NPV = TN / (TN + FN);
+                var LRp = params.sens / (1-params.spec);
+                var LRn = (1-params.sens) / params.spec;
+
+                var tableHtml = '<table class="two-by-two">';
+                tableHtml += '<thead><tr><th colspan="2"></th><th>D+ (Disease)</th><th>D− (No Disease)</th><th>Total</th></tr></thead>';
+                tableHtml += '<tbody>';
+                tableHtml += '<tr><td rowspan="2" class="row-header">Test Result</td><td style="font-weight:600;">T+</td>';
+                tableHtml += '<td class="cell-tp">TP = ' + Math.round(TP) + '</td>';
+                tableHtml += '<td class="cell-fp">FP = ' + Math.round(FP) + '</td>';
+                tableHtml += '<td class="total-cell">' + Math.round(TP+FP) + '</td></tr>';
+                tableHtml += '<tr><td style="font-weight:600;">T−</td>';
+                tableHtml += '<td class="cell-fn">FN = ' + Math.round(FN) + '</td>';
+                tableHtml += '<td class="cell-tn">TN = ' + Math.round(TN) + '</td>';
+                tableHtml += '<td class="total-cell">' + Math.round(FN+TN) + '</td></tr>';
+                tableHtml += '<tr><td colspan="2" class="total-cell">Total</td>';
+                tableHtml += '<td class="total-cell">' + Math.round(nD) + '</td>';
+                tableHtml += '<td class="total-cell">' + Math.round(nND) + '</td>';
+                tableHtml += '<td class="total-cell">' + N + '</td></tr>';
+                tableHtml += '</tbody></table>';
+                container.insertAdjacentHTML('beforeend', tableHtml);
+
+                var resultsHtml = '<div style="max-width:500px; margin:1rem auto;">';
+                resultsHtml += '<div class="result-row"><span class="result-label">PPV = P(D+|T+)</span><span class="result-value">' + (PPV*100).toFixed(1) + '%</span></div>';
+                resultsHtml += '<div class="result-row"><span class="result-label">NPV = P(D−|T−)</span><span class="result-value">' + (NPV*100).toFixed(1) + '%</span></div>';
+                resultsHtml += '<div class="result-row"><span class="result-label">LR+</span><span class="result-value">' + LRp.toFixed(1) + '</span></div>';
+                resultsHtml += '<div class="result-row"><span class="result-label">LR−</span><span class="result-value">' + LRn.toFixed(4) + '</span></div>';
+                resultsHtml += '</div>';
+                container.insertAdjacentHTML('beforeend', resultsHtml);
+
+                document.getElementById('tbt-prev').addEventListener('input', function(e) { params.prev = +e.target.value/1000; render(); });
+                document.getElementById('tbt-sens').addEventListener('input', function(e) { params.sens = +e.target.value/100; render(); });
+                document.getElementById('tbt-spec').addEventListener('input', function(e) { params.spec = +e.target.value/100; render(); });
+            }
+            render();
+        })();
+
+        // =====================================================
+        // Visualization 3: Odds-LR Calculator
+        // =====================================================
+        (function() {
+            var container = document.getElementById('odds-lr-viz');
+            if (!container) return;
+
+            var params = { prev: 0.01, sens: 0.99, spec: 0.98, testResult: 'positive' };
+
+            function render() {
+                container.innerHTML = '';
+                var sliderHtml = '<div class="input-group">';
+                sliderHtml += '<div><label>Prevalence: <span class="range-value">' + (params.prev*100).toFixed(1) + '%</span></label><input type="range" min="1" max="500" value="' + Math.round(params.prev*1000) + '" id="odds-prev"></div>';
+                sliderHtml += '<div><label>Sensitivity: <span class="range-value">' + (params.sens*100).toFixed(0) + '%</span></label><input type="range" min="50" max="100" value="' + Math.round(params.sens*100) + '" id="odds-sens"></div>';
+                sliderHtml += '<div><label>Specificity: <span class="range-value">' + (params.spec*100).toFixed(0) + '%</span></label><input type="range" min="50" max="100" value="' + Math.round(params.spec*100) + '" id="odds-spec"></div>';
+                sliderHtml += '<div><label>Test Result:</label><select id="odds-result" style="padding:0.3rem; border-radius:4px;"><option value="positive"' + (params.testResult==='positive'?' selected':'') + '>Positive (T+)</option><option value="negative"' + (params.testResult==='negative'?' selected':'') + '>Negative (T−)</option></select></div>';
+                sliderHtml += '</div>';
+                container.insertAdjacentHTML('beforeend', sliderHtml);
+
+                var priorOdds = params.prev / (1 - params.prev);
+                var LRp = params.sens / (1 - params.spec);
+                var LRn = (1 - params.sens) / params.spec;
+                var LR = params.testResult === 'positive' ? LRp : LRn;
+                var postOdds = priorOdds * LR;
+                var postProb = postOdds / (1 + postOdds);
+
+                var flowHtml = '<div class="odds-flow">';
+                flowHtml += '<div class="odds-box"><label>Prior Probability</label><div class="value">' + (params.prev*100).toFixed(1) + '%</div></div>';
+                flowHtml += '<div class="odds-arrow">→</div>';
+                flowHtml += '<div class="odds-box"><label>Prior Odds</label><div class="value">' + priorOdds.toFixed(4) + '</div></div>';
+                flowHtml += '<div class="odds-arrow">×</div>';
+                flowHtml += '<div class="odds-box active"><label>LR' + (params.testResult==='positive'?'+':'−') + '</label><div class="value">' + LR.toFixed(2) + '</div></div>';
+                flowHtml += '<div class="odds-arrow">=</div>';
+                flowHtml += '<div class="odds-box"><label>Posterior Odds</label><div class="value">' + postOdds.toFixed(4) + '</div></div>';
+                flowHtml += '<div class="odds-arrow">→</div>';
+                flowHtml += '<div class="odds-box active"><label>Posterior Probability</label><div class="value">' + (postProb*100).toFixed(1) + '%</div></div>';
+                flowHtml += '</div>';
+                container.insertAdjacentHTML('beforeend', flowHtml);
+
+                // Visual bar showing prior → posterior
+                var barHtml = '<div style="max-width:500px; margin:1rem auto;">';
+                barHtml += '<div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:600; margin-bottom:0.25rem;"><span>Prior: ' + (params.prev*100).toFixed(1) + '%</span><span>Posterior: ' + (postProb*100).toFixed(1) + '%</span></div>';
+                barHtml += '<div style="position:relative; height:30px; background:#e2e8f0; border-radius:6px; overflow:hidden;">';
+                barHtml += '<div style="position:absolute; left:0; top:0; height:100%; width:' + Math.min(postProb*100,100).toFixed(1) + '%; background: linear-gradient(90deg, var(--color-primary), #b7791f); border-radius:6px; transition:width 0.3s;"></div>';
+                barHtml += '</div></div>';
+                container.insertAdjacentHTML('beforeend', barHtml);
+
+                document.getElementById('odds-prev').addEventListener('input', function(e) { params.prev = +e.target.value/1000; render(); });
+                document.getElementById('odds-sens').addEventListener('input', function(e) { params.sens = +e.target.value/100; render(); });
+                document.getElementById('odds-spec').addEventListener('input', function(e) { params.spec = +e.target.value/100; render(); });
+                document.getElementById('odds-result').addEventListener('change', function(e) { params.testResult = e.target.value; render(); });
+            }
+            render();
+        })();
+
+        // =====================================================
+        // Visualization 4: Three-Strategy Threshold Analysis
+        // =====================================================
+        (function() {
+            var container = document.getElementById('threshold-viz');
+            if (!container) return;
+
+            var params = { sens: 0.90, spec: 0.95, testRisk: 0.10, mTreatD: 0.05, mNoTreatD: 0.50, mTreatNoD: 0.02, mNoTreatNoD: 0.00 };
+
+            function render() {
+                container.innerHTML = '';
+                var sliderHtml = '<div class="input-group">';
+                sliderHtml += '<div><label>Test Risk: <span class="range-value">' + params.testRisk.toFixed(2) + '</span></label><input type="range" min="0" max="20" value="' + Math.round(params.testRisk*100) + '" id="th-testrisk"></div>';
+                sliderHtml += '<div><label>Sensitivity: <span class="range-value">' + params.sens.toFixed(2) + '</span></label><input type="range" min="50" max="100" value="' + Math.round(params.sens*100) + '" id="th-sens"></div>';
+                sliderHtml += '<div><label>Specificity: <span class="range-value">' + params.spec.toFixed(2) + '</span></label><input type="range" min="50" max="100" value="' + Math.round(params.spec*100) + '" id="th-spec"></div>';
+                sliderHtml += '</div>';
+                container.insertAdjacentHTML('beforeend', sliderHtml);
+
+                var margin = {top: 30, right: 120, bottom: 50, left: 60};
+                var width = Math.min(container.clientWidth, 700) - margin.left - margin.right;
+                var height = 350 - margin.top - margin.bottom;
+
+                var svg = d3.select(container).append('svg')
+                    .attr('width', width + margin.left + margin.right)
+                    .attr('height', height + margin.top + margin.bottom)
+                    .append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+                var x = d3.scaleLinear().domain([0, 1]).range([0, width]);
+                var y = d3.scaleLinear().domain([0, 0.55]).range([height, 0]);
+
+                svg.append('g').attr('transform', 'translate(0,' + height + ')').call(d3.axisBottom(x).ticks(10).tickFormat(d3.format('.1f')));
+                svg.append('g').call(d3.axisLeft(y).ticks(8).tickFormat(d3.format('.2f')));
+                svg.append('text').attr('x', width/2).attr('y', height + 40).attr('text-anchor', 'middle').style('font-size', '0.85rem').text('Prevalence P(D+)');
+                svg.append('text').attr('transform', 'rotate(-90)').attr('y', -45).attr('x', -height/2).attr('text-anchor', 'middle').style('font-size', '0.85rem').text('Expected Mortality');
+
+                var nPoints = 200;
+                var dataNoTreat = [], dataTreat = [], dataTest = [];
+                for (var i = 0; i <= nPoints; i++) {
+                    var p = i / nPoints;
+                    dataNoTreat.push({p: p, ev: p * params.mNoTreatD + (1-p) * params.mNoTreatNoD});
+                    dataTreat.push({p: p, ev: p * params.mTreatD + (1-p) * params.mTreatNoD});
+                    dataTest.push({p: p, ev: params.testRisk + p * (params.sens * params.mTreatD + (1-params.sens) * params.mNoTreatD) + (1-p) * ((1-params.spec) * params.mTreatNoD + params.spec * params.mNoTreatNoD)});
+                }
+
+                var line = d3.line().x(function(d){return x(d.p);}).y(function(d){return y(d.ev);});
+
+                svg.append('path').datum(dataNoTreat).attr('d', line).attr('fill', 'none').attr('stroke', '#3182bd').attr('stroke-width', 2.5);
+                svg.append('path').datum(dataTreat).attr('d', line).attr('fill', 'none').attr('stroke', '#e6a817').attr('stroke-width', 2.5);
+                svg.append('path').datum(dataTest).attr('d', line).attr('fill', 'none').attr('stroke', '#c0392b').attr('stroke-width', 2.5);
+
+                // Find thresholds
+                var threshold1 = null, threshold2 = null;
+                for (var j = 1; j <= nPoints; j++) {
+                    var p = j / nPoints;
+                    var evNT = p * params.mNoTreatD;
+                    var evT = p * params.mTreatD + (1-p) * params.mTreatNoD;
+                    var evTest = params.testRisk + p * (params.sens * params.mTreatD + (1-params.sens) * params.mNoTreatD) + (1-p) * ((1-params.spec) * params.mTreatNoD);
+                    var prevP = (j-1)/nPoints;
+                    var prevNT = prevP * params.mNoTreatD;
+                    var prevTest = params.testRisk + prevP * (params.sens * params.mTreatD + (1-params.sens) * params.mNoTreatD) + (1-prevP) * ((1-params.spec) * params.mTreatNoD);
+                    var prevTreat = prevP * params.mTreatD + (1-prevP) * params.mTreatNoD;
+
+                    if (!threshold1 && evNT > evTest && prevNT <= prevTest) {
+                        threshold1 = p;
+                    }
+                    if (!threshold2 && evT < evTest && prevTreat >= prevTest) {
+                        threshold2 = p;
+                    }
+                }
+
+                // Draw threshold lines
+                if (threshold1) {
+                    svg.append('line').attr('x1', x(threshold1)).attr('x2', x(threshold1)).attr('y1', 0).attr('y2', height).attr('stroke', '#666').attr('stroke-dasharray', '5,5');
+                    svg.append('text').attr('x', x(threshold1)).attr('y', -5).attr('text-anchor', 'middle').style('font-size', '0.75rem').style('font-weight', '600').text('P₁* = ' + threshold1.toFixed(3));
+                }
+                if (threshold2) {
+                    svg.append('line').attr('x1', x(threshold2)).attr('x2', x(threshold2)).attr('y1', 0).attr('y2', height).attr('stroke', '#666').attr('stroke-dasharray', '5,5');
+                    svg.append('text').attr('x', x(threshold2)).attr('y', -5).attr('text-anchor', 'middle').style('font-size', '0.75rem').style('font-weight', '600').text('P₂* = ' + threshold2.toFixed(3));
+                }
+
+                // Legend
+                var legend = svg.append('g').attr('transform', 'translate(' + (width + 10) + ',10)');
+                var items = [{name: "Don't Treat", color: '#3182bd'}, {name: 'Treat All', color: '#e6a817'}, {name: 'Test First', color: '#c0392b'}];
+                items.forEach(function(item, i) {
+                    legend.append('rect').attr('x', 0).attr('y', i*22).attr('width', 14).attr('height', 14).attr('fill', item.color).attr('rx', 2);
+                    legend.append('text').attr('x', 20).attr('y', i*22 + 11).style('font-size', '0.75rem').text(item.name);
+                });
+
+                // Threshold bar
+                if (threshold1 && threshold2) {
+                    var barHtml = '<div style="position:relative; height:36px; border-radius:6px; overflow:hidden; margin:1rem 0; border:1px solid #ccc;">';
+                    barHtml += '<div class="threshold-segment" style="left:0; width:' + (threshold1*100) + '%; background:#48bb78;">Don\'t Treat</div>';
+                    barHtml += '<div class="threshold-segment" style="left:' + (threshold1*100) + '%; width:' + ((threshold2-threshold1)*100) + '%; background:#e53e3e;">Test</div>';
+                    barHtml += '<div class="threshold-segment" style="left:' + (threshold2*100) + '%; width:' + ((1-threshold2)*100) + '%; background:#3182bd;">Treat</div>';
+                    barHtml += '</div>';
+                    barHtml += '<div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#666;"><span>P = 0</span><span>P₁* = ' + threshold1.toFixed(3) + '</span><span>P₂* = ' + threshold2.toFixed(3) + '</span><span>P = 1</span></div>';
+                    container.insertAdjacentHTML('beforeend', barHtml);
+                }
+
+                document.getElementById('th-testrisk').addEventListener('input', function(e) { params.testRisk = +e.target.value/100; render(); });
+                document.getElementById('th-sens').addEventListener('input', function(e) { params.sens = +e.target.value/100; render(); });
+                document.getElementById('th-spec').addEventListener('input', function(e) { params.spec = +e.target.value/100; render(); });
+            }
+            render();
+        })();
+
+        // =====================================================
+        // Visualization 5: ROC Curve Review
+        // =====================================================
+        (function() {
+            var container = document.getElementById('roc-review-viz');
+            if (!container) return;
+
+            var categories = [
+                { name: '4 (Highest)', dPlus: 40, dMinus: 5 },
+                { name: '3', dPlus: 30, dMinus: 15 },
+                { name: '2', dPlus: 20, dMinus: 30 },
+                { name: '1 (Lowest)', dPlus: 10, dMinus: 50 }
+            ];
+            var totalD = categories.reduce(function(s,c){return s+c.dPlus;}, 0);
+            var totalND = categories.reduce(function(s,c){return s+c.dMinus;}, 0);
+
+            var params = { prev: 0.10, cTP: 1.0, cTN: 0.0, cFP: -0.05, cFN: -0.50 };
+
+            function render() {
+                container.innerHTML = '';
+                var sliderHtml = '<div class="input-group">';
+                sliderHtml += '<div><label>Prevalence: <span class="range-value">' + (params.prev*100).toFixed(0) + '%</span></label><input type="range" min="1" max="50" value="' + Math.round(params.prev*100) + '" id="roc-prev"></div>';
+                sliderHtml += '</div>';
+                container.insertAdjacentHTML('beforeend', sliderHtml);
+
+                // Calculate ROC points
+                var points = [{fpr: 0, tpr: 0, label: 'None positive'}];
+                var cumTPR = 0, cumFPR = 0;
+                for (var i = 0; i < categories.length; i++) {
+                    cumTPR += categories[i].dPlus / totalD;
+                    cumFPR += categories[i].dMinus / totalND;
+                    var lr = (categories[i].dPlus / totalD) / (categories[i].dMinus / totalND);
+                    points.push({fpr: cumFPR, tpr: cumTPR, label: '≥ ' + categories[i].name, lr: lr});
+                }
+
+                // Optimal LR*
+                var lrStar = ((1-params.prev)/params.prev) * ((params.cTN - params.cFP)/(params.cTP - params.cFN));
+
+                // Draw ROC
+                var margin = {top: 20, right: 20, bottom: 50, left: 60};
+                var size = Math.min(container.clientWidth, 450) - margin.left - margin.right;
+                var svg = d3.select(container).append('svg')
+                    .attr('width', size + margin.left + margin.right)
+                    .attr('height', size + margin.top + margin.bottom)
+                    .append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+                var x = d3.scaleLinear().domain([0, 1]).range([0, size]);
+                var y = d3.scaleLinear().domain([0, 1]).range([size, 0]);
+
+                svg.append('g').attr('transform', 'translate(0,' + size + ')').call(d3.axisBottom(x).ticks(5));
+                svg.append('g').call(d3.axisLeft(y).ticks(5));
+                svg.append('text').attr('x', size/2).attr('y', size + 40).attr('text-anchor', 'middle').style('font-size', '0.85rem').text('1 − Specificity (FPR)');
+                svg.append('text').attr('transform', 'rotate(-90)').attr('y', -45).attr('x', -size/2).attr('text-anchor', 'middle').style('font-size', '0.85rem').text('Sensitivity (TPR)');
+
+                // Diagonal
+                svg.append('line').attr('x1', 0).attr('y1', size).attr('x2', size).attr('y2', 0).attr('stroke', '#ccc').attr('stroke-dasharray', '4,4');
+
+                // ROC step function
+                var rocLine = d3.line().x(function(d){return x(d.fpr);}).y(function(d){return y(d.tpr);});
+                // Build step data
+                var stepData = [];
+                for (var k = 0; k < points.length; k++) {
+                    if (k > 0) stepData.push({fpr: points[k].fpr, tpr: points[k-1].tpr});
+                    stepData.push({fpr: points[k].fpr, tpr: points[k].tpr});
+                }
+                svg.append('path').datum(stepData).attr('d', rocLine).attr('fill', 'none').attr('stroke', 'var(--color-primary-dark)').attr('stroke-width', 2.5);
+
+                // Points
+                svg.selectAll('.roc-point').data(points.slice(1)).join('circle')
+                    .attr('cx', function(d){return x(d.fpr);}).attr('cy', function(d){return y(d.tpr);})
+                    .attr('r', 6).attr('fill', function(d){return d.lr && d.lr >= lrStar ? '#e6a817' : 'var(--color-primary)';}).attr('stroke', 'white').attr('stroke-width', 2);
+
+                // Labels
+                svg.selectAll('.roc-label').data(points.slice(1)).join('text')
+                    .attr('x', function(d){return x(d.fpr) + 10;}).attr('y', function(d){return y(d.tpr) - 8;})
+                    .style('font-size', '0.7rem').style('font-weight', '600')
+                    .text(function(d){return d.label + (d.lr ? ' (LR=' + d.lr.toFixed(1) + ')' : '');});
+
+                // AUC calculation (trapezoidal)
+                var auc = 0;
+                for (var m = 1; m < points.length; m++) {
+                    auc += (points[m].fpr - points[m-1].fpr) * (points[m].tpr + points[m-1].tpr) / 2;
+                }
+
+                var infoHtml = '<div style="margin-top:1rem;">';
+                infoHtml += '<div class="result-row"><span class="result-label">LR* (threshold)</span><span class="result-value">' + lrStar.toFixed(2) + '</span></div>';
+                infoHtml += '<div class="result-row"><span class="result-label">AUC</span><span class="result-value">' + auc.toFixed(3) + '</span></div>';
+                infoHtml += '</div>';
+                container.insertAdjacentHTML('beforeend', infoHtml);
+
+                document.getElementById('roc-prev').addEventListener('input', function(e) { params.prev = +e.target.value/100; render(); });
+            }
+            render();
+        })();
+
+        // =====================================================
+        // Visualization 6: Cervical Cancer Strategy Comparison
+        // =====================================================
+        (function() {
+            var container = document.getElementById('cervical-strategy-viz');
+            if (!container) return;
+
+            var tests = {
+                hpv: { sens: 0.95, spec: 0.85 },
+                pap: { sens: 0.70, spec: 0.95 }
+            };
+            var colposcopyHarm = 0.01;
+            var missedCancerHarm = 1.0;
+
+            function calcStratEV(strat, p) {
+                var se, sp;
+                if (strat === 'hpv') { se = tests.hpv.sens; sp = tests.hpv.spec; }
+                else if (strat === 'pap') { se = tests.pap.sens; sp = tests.pap.spec; }
+                else if (strat === 'sequential') { se = tests.hpv.sens * tests.pap.sens; sp = 1 - (1-tests.hpv.spec)*(1-tests.pap.spec); }
+                else { se = 1-(1-tests.hpv.sens)*(1-tests.pap.sens); sp = tests.hpv.spec * tests.pap.spec; }
+                var fnRate = p * (1-se);
+                var fpRate = (1-p) * (1-sp);
+                return fnRate * missedCancerHarm + fpRate * colposcopyHarm;
+            }
+
+            var margin = {top: 20, right: 140, bottom: 50, left: 60};
+            var width = Math.min(container.clientWidth, 700) - margin.left - margin.right;
+            var height = 300 - margin.top - margin.bottom;
+
+            var svg = d3.select(container).append('svg')
+                .attr('width', width + margin.left + margin.right)
+                .attr('height', height + margin.top + margin.bottom)
+                .append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+            var x = d3.scaleLinear().domain([0, 0.10]).range([0, width]);
+            var yMax = 0.12;
+            var y = d3.scaleLinear().domain([0, yMax]).range([height, 0]);
+
+            svg.append('g').attr('transform', 'translate(0,' + height + ')').call(d3.axisBottom(x).ticks(10).tickFormat(function(d){return (d*100).toFixed(0)+'%';}));
+            svg.append('g').call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('.3f')));
+            svg.append('text').attr('x', width/2).attr('y', height + 40).attr('text-anchor', 'middle').style('font-size', '0.85rem').text('Cancer Prevalence');
+            svg.append('text').attr('transform', 'rotate(-90)').attr('y', -45).attr('x', -height/2).attr('text-anchor', 'middle').style('font-size', '0.85rem').text('Expected Harm');
+
+            var strategies = [
+                {name: 'HPV Alone', key: 'hpv', color: '#e53e3e'},
+                {name: 'Pap Alone', key: 'pap', color: '#3182bd'},
+                {name: 'Sequential (HPV→Pap)', key: 'sequential', color: '#38a169'},
+                {name: 'Co-testing (Either+)', key: 'cotest', color: '#e6a817'}
+            ];
+
+            var nPts = 200;
+            strategies.forEach(function(strat) {
+                var data = [];
+                for (var i = 0; i <= nPts; i++) {
+                    var p = (i/nPts) * 0.10;
+                    data.push({p: p, ev: calcStratEV(strat.key, p)});
+                }
+                var line = d3.line().x(function(d){return x(d.p);}).y(function(d){return y(d.ev);});
+                svg.append('path').datum(data).attr('d', line).attr('fill', 'none').attr('stroke', strat.color).attr('stroke-width', 2.5);
+            });
+
+            var legend = svg.append('g').attr('transform', 'translate(' + (width + 10) + ',5)');
+            strategies.forEach(function(s, i) {
+                legend.append('rect').attr('x', 0).attr('y', i*20).attr('width', 12).attr('height', 12).attr('fill', s.color).attr('rx', 2);
+                legend.append('text').attr('x', 18).attr('y', i*20 + 10).style('font-size', '0.7rem').text(s.name);
+            });
+        })();
+
+    });
+    </script>
+
+    <!-- KaTeX auto-render: Must come AFTER all other scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "\\[", right: "\\]", display: true},
+                    {left: "\\(", right: "\\)", display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+
+    <script src="../js/textbook.js"></script>
+</body>
+</html>

@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 5: Tests with Continuous and Categorical Results | Decision Science for Public Health</title>
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .lr-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.95rem; }
+        .lr-table th, .lr-table td { padding: 0.6rem 0.8rem; text-align: center; border: 1px solid var(--color-neutral-300); }
+        .lr-table th { background: var(--color-primary-dark); color: white; font-weight: 600; }
+        .lr-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .lr-table .highlight-row { background: #fff3cd !important; font-weight: 600; }
+        .lr-table .cutoff-row { border-top: 3px dashed var(--color-primary); }
+        .lr-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 600; font-size: 0.85rem; }
+        .lr-badge.rule-in { background: #d4edda; color: #155724; }
+        .lr-badge.rule-out { background: #f8d7da; color: #721c24; }
+        .lr-badge.indeterminate { background: #fff3cd; color: #856404; }
+        .updater-flow { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+        .updater-box { background: white; border: 2px solid var(--color-neutral-300); border-radius: 8px; padding: 1rem 1.5rem; text-align: center; min-width: 120px; }
+        .updater-box.active { border-color: var(--color-primary); background: var(--color-primary-light); }
+        .updater-arrow { font-size: 1.5rem; color: var(--color-primary); font-weight: bold; }
+        .updater-box label { display: block; font-size: 0.8rem; color: var(--color-neutral-600); margin-bottom: 0.25rem; }
+        .updater-box .value { font-size: 1.4rem; font-weight: 700; color: var(--color-primary-dark); }
+        .cost-input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0; }
+        .cost-input-grid label { font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); }
+        .cost-input-grid input { width: 100%; padding: 0.4rem; border: 1px solid var(--color-neutral-300); border-radius: 4px; }
+        .threshold-result { background: var(--color-primary-light); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .threshold-result .threshold-value { font-size: 1.3rem; font-weight: 700; color: var(--color-primary-dark); }
+        .step-indicator { display: inline-block; background: var(--color-primary); color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; line-height: 28px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">Decision Science <span>for Public Health</span></div>
+        <a href="../index.html" class="navbar-home">Home</a>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Chapter 5</h3>
+                    <ul class="section-links">
+                        <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#beyond-dichotomous">Beyond Dichotomous Tests</a></li>
+                        <li><a href="#multi-level-lr">Multi-Level Likelihood Ratios</a></li>
+                        <li><a href="#iron-deficiency">Iron Deficiency Case Study</a></li>
+                        <li><a href="#applying-multi-lr">Applying Multi-Level LRs</a></li>
+                        <li><a href="#optimal-cutoff">Optimal Positivity Criterion</a></li>
+                        <li><a href="#categorical-roc">Building ROC from Categories</a></li>
+                        <li><a href="#practice-problems">Practice Problems</a></li>
+                        <li><a href="#case-studies">Case Studies</a></li>
+                        <li><a href="#glossary">Key Terms</a></li>
+                    </ul>
+                </div>
+                <div class="sidebar-section">
+                    <h3>Other Chapters</h3>
+                    <ul class="chapter-links">
+                        <li><a href="ch04-dichotomous-continuous-tests.html">Ch 4: Dichotomous &amp; Continuous Tests</a></li>
+                        <li><a href="ch06-screening-diagnostic-strategies.html">Ch 6: Screening &amp; Diagnostic Strategies</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Chapter Header -->
+                <header class="chapter-header">
+                    <div class="part-label">Part II: Diagnostic Testing and Information</div>
+                    <h1>Chapter 5: Tests with Continuous and Categorical Results</h1>
+                    <p class="chapter-subtitle">When diagnostic tests produce results across a continuous scale or in multiple ordered categories, dichotomizing into simply "positive" or "negative" discards valuable information. Multi-level likelihood ratios capture the full diagnostic power of each result range, leading to more precise probability revision and better clinical decisions.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="learning-objectives">
+                    <h2>Learning Objectives</h2>
+                    <ul>
+                        <li>Explain why dichotomizing continuous test results sacrifices diagnostic information</li>
+                        <li>Calculate stratum-specific (interval) likelihood ratios for categorical test results</li>
+                        <li>Apply multi-level likelihood ratios to revise disease probability using the odds-LR method</li>
+                        <li>Determine the optimal positivity criterion using costs and consequences of testing</li>
+                        <li>Construct an ROC curve from categorical test data by computing TPR and FPR at each possible cutoff</li>
+                        <li>Compare the information retained by multi-level LRs versus a single dichotomous cutoff</li>
+                        <li>Integrate these methods into sequential testing and clinical decision-making</li>
+                    </ul>
+                </section>
+
+                <!-- Introduction -->
+                <section id="introduction">
+                    <h2>Introduction</h2>
+                    <p>In Chapter 4, we introduced the fundamental concepts of diagnostic test performance: sensitivity, specificity, predictive values, and likelihood ratios. We saw how a single cutoff point on a continuous scale converts a rich, nuanced test result into a simple binary classification&mdash;positive or negative. While this simplification is sometimes necessary for clinical action, it comes at a cost: information loss.</p>
+
+                    <p>Consider a serum ferritin test for iron deficiency anemia. A patient with a ferritin level of 10 &mu;g/L and a patient with a ferritin level of 60 &mu;g/L are both classified as "positive" if the cutoff is set at 65 &mu;g/L, yet the strength of evidence for iron deficiency is vastly different between the two. The first result is far more alarming than the second, but a dichotomous interpretation treats them identically.</p>
+
+                    <p>This chapter introduces techniques for extracting the full diagnostic value from test results that span a continuous range or fall into multiple ordered categories. The central tool is the <strong>stratum-specific likelihood ratio</strong>&mdash;a likelihood ratio computed for each interval or category of test results rather than for a single cutoff. By using these multi-level likelihood ratios, clinicians can perform more precise Bayesian updating and make better-calibrated decisions about treatment thresholds.</p>
+                </section>
+
+                <!-- Beyond Dichotomous Tests -->
+                <section id="beyond-dichotomous">
+                    <h2>Beyond Dichotomous Tests: The Cost of Simplification</h2>
+
+                    <p>Recall from Chapter 4 that when we choose a single cutoff point on a continuous test, we create a 2&times;2 table and compute a single pair of values: the likelihood ratio for a positive result (\(LR^+\)) and the likelihood ratio for a negative result (\(LR^-\)). Every result above the cutoff receives the same \(LR^+\), and every result below receives the same \(LR^-\), regardless of how far the result is from the cutoff.</p>
+
+                    <p>This approach has two important limitations. First, a result just barely above the cutoff is treated the same as a result far above it, even though the latter provides much stronger evidence of disease. Second, the choice of cutoff itself involves a trade-off between sensitivity and specificity&mdash;and different cutoffs lead to different diagnostic conclusions for the same patient.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>The Information Loss Problem:</strong> When a continuous test result is dichotomized at a single cutoff, every result on the same side of the cutoff receives identical diagnostic weight. A serum ferritin of 10 &mu;g/L carries the same likelihood ratio as a ferritin of 60 &mu;g/L if both fall below a cutoff of 65 &mu;g/L&mdash;even though a ferritin of 10 provides far stronger evidence of iron deficiency.
+                    </div>
+
+                    <p>The solution is to divide the continuous scale into multiple categories and compute a separate likelihood ratio for each. This approach preserves the graded nature of the evidence: extreme results carry strong diagnostic weight (high LRs far from 1.0), while borderline results carry weak diagnostic weight (LRs close to 1.0). The result is a more nuanced and accurate probability revision.</p>
+                </section>
+
+                <!-- Multi-Level Likelihood Ratios -->
+                <section id="multi-level-lr">
+                    <h2>Multi-Level Likelihood Ratios</h2>
+
+                    <div class="definition-box">
+                        <h3>Definition: Stratum-Specific Likelihood Ratio</h3>
+                        <p>For a test with results divided into \(k\) mutually exclusive categories \(R_1, R_2, \ldots, R_k\), the <strong>stratum-specific likelihood ratio</strong> for category \(R_i\) is:</p>
+                        <p>\[LR_i = \frac{P(R_i \mid D^+)}{P(R_i \mid D^-)}\]</p>
+                        <p>where \(P(R_i \mid D^+)\) is the probability of a result in category \(i\) among those with the disease, and \(P(R_i \mid D^-)\) is the corresponding probability among those without the disease. Each category has its own LR that reflects how much that specific result range shifts the probability of disease.</p>
+                    </div>
+
+                    <p>The interpretation of stratum-specific LRs follows the same logic as for dichotomous tests. An \(LR_i > 1\) means that result category is more common among diseased individuals, increasing the posterior probability of disease. An \(LR_i < 1\) means the category is more common among non-diseased individuals, decreasing the probability. An \(LR_i \approx 1\) means the result provides little discriminatory information.</p>
+
+                    <p>To calculate stratum-specific LRs, we need data on the distribution of test results among both diseased and non-diseased populations, broken into the chosen categories:</p>
+
+                    <p><span class="step-indicator">1</span> <strong>Define categories:</strong> Divide the test's continuous range into clinically meaningful intervals (e.g., serum ferritin &le;15, 16&ndash;35, 36&ndash;65, &gt;65 &mu;g/L).</p>
+
+                    <p><span class="step-indicator">2</span> <strong>Count observations:</strong> For each category, count the number of diseased (\(D^+\)) and non-diseased (\(D^-\)) individuals whose results fall in that range.</p>
+
+                    <p><span class="step-indicator">3</span> <strong>Compute conditional probabilities:</strong> \(P(R_i \mid D^+)\) = (number of \(D^+\) in category \(i\)) / (total \(D^+\)), and similarly for \(P(R_i \mid D^-)\).</p>
+
+                    <p><span class="step-indicator">4</span> <strong>Calculate the LR:</strong> \(LR_i = P(R_i \mid D^+) / P(R_i \mid D^-)\) for each category.</p>
+
+                    <div class="callout callout-warning">
+                        <strong>Important Constraint:</strong> The conditional probabilities must sum to 1.0 within each column. That is, \(\sum_i P(R_i \mid D^+) = 1\) and \(\sum_i P(R_i \mid D^-) = 1\). This is because the categories are mutually exclusive and exhaustive&mdash;every test result falls into exactly one category. If your probabilities don't sum to 1, check for arithmetic errors or missing categories.
+                    </div>
+                </section>
+
+                <!-- Iron Deficiency Case Study -->
+                <section id="iron-deficiency">
+                    <h2>Case Study: Diagnosing Iron Deficiency Anemia</h2>
+
+                    <p>To illustrate the power of multi-level likelihood ratios, we return to the iron deficiency anemia example from Chapter 4. The serum ferritin test measures iron stores in the body, with lower levels suggesting iron deficiency. Rather than applying a single cutoff, we now divide ferritin results into four clinically meaningful categories and examine the diagnostic evidence provided by each.</p>
+
+                    <p>A study of patients presenting with anemia found the following distribution of serum ferritin results among those with confirmed iron deficiency anemia (\(D^+\), \(n = 85\)) and those with anemia from other causes (\(D^-\), \(n = 150\)):</p>
+
+                    <!-- Interactive Multi-Level LR Table -->
+                    <div class="graph-container">
+                        <h3>Interactive: Stratum-Specific Likelihood Ratios</h3>
+                        <p>This table shows how likelihood ratios are computed for each ferritin category. Click any row to see the detailed calculation and interpretation. Toggle between the multi-level view and a dichotomous comparison.</p>
+                        <div id="multilevel-lr-viz"></div>
+                    </div>
+
+                    <p>Notice how the LRs span a wide range. A very low ferritin (&le;15 &mu;g/L) has an LR of approximately 11.7, providing strong evidence <em>for</em> iron deficiency. A normal-to-high ferritin (&gt;65 &mu;g/L) has an LR of approximately 0.13, providing strong evidence <em>against</em> iron deficiency. The intermediate categories have LRs closer to 1.0, reflecting their more ambiguous diagnostic value. This graded information is exactly what gets lost when we impose a single cutoff.</p>
+                </section>
+
+                <!-- Applying Multi-Level LRs -->
+                <section id="applying-multi-lr">
+                    <h2>Applying Multi-Level LRs: Bayesian Updating</h2>
+
+                    <p>Once we have the stratum-specific LR for a patient's test result, we apply Bayesian updating exactly as before using the odds-likelihood ratio form:</p>
+
+                    <p>\[\text{Posterior odds} = \text{Prior odds} \times LR_i\]</p>
+
+                    <p>The only difference from Chapter 3 is that instead of using \(LR^+\) or \(LR^-\), we use the specific LR corresponding to the category that contains the patient's result. This yields a posterior probability that is calibrated to the <em>strength</em> of the evidence, not just its direction.</p>
+
+                    <!-- Interactive Bayesian Updater with Multi-Level LRs -->
+                    <div class="graph-container">
+                        <h3>Interactive: Multi-Level Bayesian Updater</h3>
+                        <p>Set a prior probability of iron deficiency and select a ferritin result category. The updater computes the posterior probability using the stratum-specific LR. Compare how different result categories shift the probability by different amounts.</p>
+                        <div id="bayes-updater-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight:</strong> With multi-level LRs, a ferritin result of &le;15 &mu;g/L in a patient with a 50% prior probability of iron deficiency yields a posterior probability of approximately 92%. By contrast, if we had dichotomized at 65 &mu;g/L, this same patient would receive a posterior probability of only about 86%&mdash;because the single \(LR^+\) averages the strong evidence from very low results with the weaker evidence from moderately low results. The multi-level approach provides a more accurate and more extreme (appropriately so) probability revision for extreme test results.
+                    </div>
+
+                    <p>For sequential testing, the same principle extends naturally. If a second test is performed after the first, the posterior probability from the first test becomes the prior for the second, and we apply the second test's stratum-specific LR in the same way. The key assumption, as always, is conditional independence of the test results given the disease status.</p>
+                </section>
+
+                <!-- Optimal Positivity Criterion -->
+                <section id="optimal-cutoff">
+                    <h2>The Optimal Positivity Criterion</h2>
+
+                    <p>When categorical test data are available, a natural question arises: if we <em>must</em> dichotomize the test for clinical action (treat vs. don't treat), where should we place the cutoff? The optimal positivity criterion answers this question by incorporating the <strong>costs and consequences</strong> of each possible outcome.</p>
+
+                    <p>Recall from Chapter 4 that the optimal cutoff depends on four quantities representing the consequences of each outcome cell in the 2&times;2 table:</p>
+
+                    <div class="definition-box">
+                        <h3>Consequence Notation</h3>
+                        <p><strong>CTP</strong> = consequence (cost/utility) of a true positive&mdash;disease present, treated<br>
+                        <strong>CFN</strong> = consequence of a false negative&mdash;disease present, not treated<br>
+                        <strong>CFP</strong> = consequence of a false positive&mdash;disease absent, treated unnecessarily<br>
+                        <strong>CTN</strong> = consequence of a true negative&mdash;disease absent, not treated (often set to 0 as baseline)</p>
+                    </div>
+
+                    <p>The treatment threshold LR is the likelihood ratio at which the expected benefit of treating exactly equals the expected benefit of not treating:</p>
+
+                    <p>\[LR^* = \frac{P(D^-)}{P(D^+)} \times \frac{CTN - CFP}{CTP - CFN}\]</p>
+
+                    <p>The optimal cutoff is placed so that all test categories with \(LR_i \geq LR^*\) are classified as "positive" (treat) and all categories with \(LR_i < LR^*\) are classified as "negative" (don't treat). Because the multi-level LRs are computed for each stratum, this method identifies the exact boundary between the categories that warrant treatment and those that do not.</p>
+
+                    <!-- Interactive Optimal Cutoff Calculator -->
+                    <div class="graph-container">
+                        <h3>Interactive: Optimal Positivity Criterion Calculator</h3>
+                        <p>Enter the prior probability of disease and the four consequence values. The calculator determines the threshold LR and identifies which test categories should be classified as positive. Try the lead poisoning example: P(D+) = 0.15, CTN = 0, CFP = 0.19, CTP = 0.352, CFN = 0.60.</p>
+                        <div id="optimal-cutoff-viz"></div>
+                    </div>
+                </section>
+
+                <!-- Building ROC from Categories -->
+                <section id="categorical-roc">
+                    <h2>Building an ROC Curve from Categorical Data</h2>
+
+                    <p>In Chapter 4, we built ROC curves from two overlapping continuous distributions. When our data come in ordered categories rather than continuous values, we can still construct an ROC curve&mdash;but the process involves computing the sensitivity (TPR) and 1 &minus; specificity (FPR) at each possible cutoff between adjacent categories.</p>
+
+                    <p>For a test with \(k\) ordered categories, there are \(k - 1\) possible dichotomization points, plus the two extreme points (classify everyone positive, or classify everyone negative). At each cutoff:</p>
+
+                    <p>\[\text{TPR (Sensitivity)} = \frac{\text{Number of } D^+ \text{ at or above cutoff}}{\text{Total } D^+}\]</p>
+
+                    <p>\[\text{FPR (1 - Specificity)} = \frac{\text{Number of } D^- \text{ at or above cutoff}}{\text{Total } D^-}\]</p>
+
+                    <p>Each cutoff produces one point on the ROC curve. Connecting these points (and including the corners (0,0) and (1,1)) gives the empirical ROC curve for the categorical test.</p>
+
+                    <!-- Interactive ROC Builder -->
+                    <div class="graph-container">
+                        <h3>Interactive: Categorical ROC Curve Builder</h3>
+                        <p>This visualization builds an ROC curve step by step from the lead poisoning data. Use the slider to move the cutoff between categories and watch the ROC curve take shape. The table shows the TPR and FPR at each cutoff, and the corresponding point appears on the ROC curve.</p>
+                        <div id="roc-builder-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>ROC Curve Interpretation:</strong> The empirical ROC curve from categorical data will be a series of connected line segments rather than a smooth curve. Each segment corresponds to moving the cutoff from one category boundary to the next. The area under this piecewise-linear ROC curve is an estimate of the test's overall discriminatory ability, analogous to the AUC from continuous data.
+                    </div>
+                </section>
+
+                <!-- Practice Problems -->
+                <section id="practice-problems">
+                    <h2>Practice Problems</h2>
+
+                    <h3>Problem 1: HIV Sequential Testing</h3>
+                    <p>A patient from a population with HIV prevalence of 2% undergoes sequential testing. The first test (ELISA) has sensitivity 0.997 and specificity 0.985. If the ELISA is positive, a confirmatory Western Blot is performed (sensitivity 0.996, specificity 0.995).</p>
+
+                    <p><strong>Part A:</strong> What is the posterior probability of HIV after a positive ELISA result?</p>
+                    <p>Using the odds-LR method: Prior odds = 0.02/0.98 = 0.0204. The LR+ for ELISA = 0.997/0.015 = 66.5. Posterior odds = 0.0204 &times; 66.5 = 1.357. Converting back: \(P(D^+ \mid T^+) = 1.357 / (1 + 1.357) = 0.576\). After a positive ELISA alone, the probability of HIV is about 57.6%&mdash;far from certain.</p>
+
+                    <p><strong>Part B:</strong> If the Western Blot is also positive, what is the final posterior probability?</p>
+                    <p>The posterior from Part A (57.6%) becomes the new prior. Prior odds = 0.576/0.424 = 1.358. LR+ for Western Blot = 0.996/0.005 = 199.2. Posterior odds = 1.358 &times; 199.2 = 270.5. Converting: \(P(D^+ \mid T_1^+, T_2^+) = 270.5 / 271.5 = 0.9963\). After both tests are positive, the probability exceeds 99.6%.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Sequential Testing Power:</strong> Neither test alone provides certainty. The ELISA is highly sensitive but produces many false positives in a low-prevalence population, yielding only 57.6% posterior probability. The confirmatory Western Blot, applied to the enriched population of ELISA-positives, pushes the probability above 99.6%. This is why sequential testing strategies are standard in HIV diagnosis.
+                    </div>
+
+                    <h3>Problem 2: Lead Poisoning in Children</h3>
+                    <p>Among children with elevated lead levels (&gt;10 &mu;g/dL), we want to identify those with acute lead poisoning. Blood lead levels are measured in five categories. Data from 140 children with confirmed acute lead poisoning and 150 children without:</p>
+
+                    <table class="lr-table">
+                        <thead>
+                            <tr><th>Blood Lead (&mu;g/dL)</th><th>D+ (n=140)</th><th>D&minus; (n=150)</th><th>\(P(R_i|D^+)\)</th><th>\(P(R_i|D^-)\)</th><th>\(LR_i\)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>10&ndash;15</td><td>2</td><td>69</td><td>0.01</td><td>0.46</td><td><span class="lr-badge rule-out">0.02</span></td></tr>
+                            <tr><td>16&ndash;20</td><td>5</td><td>36</td><td>0.04</td><td>0.24</td><td><span class="lr-badge rule-out">0.17</span></td></tr>
+                            <tr><td>21&ndash;44</td><td>37</td><td>25</td><td>0.26</td><td>0.17</td><td><span class="lr-badge indeterminate">1.53</span></td></tr>
+                            <tr><td>45&ndash;74</td><td>45</td><td>14</td><td>0.32</td><td>0.09</td><td><span class="lr-badge rule-in">3.56</span></td></tr>
+                            <tr><td>&ge;75</td><td>51</td><td>6</td><td>0.36</td><td>0.04</td><td><span class="lr-badge rule-in">9.00</span></td></tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Part A:</strong> Determine the optimal cutoff given: P(D+) = 0.15, CTP = 0.352, CFN = 0.60, CFP = 0.19, CTN = 0.</p>
+                    <p>The threshold LR is:</p>
+                    <p>\[LR^* = \frac{P(D^-)}{P(D^+)} \times \frac{CTN - CFP}{CTP - CFN} = \frac{0.85}{0.15} \times \frac{0 - 0.19}{0.352 - 0.60} = 5.67 \times \frac{-0.19}{-0.248} = 5.67 \times 0.766 = 4.34\]</p>
+                    <p>The optimal cutoff LR is 4.34. Scanning the table, \(LR \geq 4.34\) only for the &ge;75 category (LR = 9.00). Therefore the optimal dichotomization treats only results &ge;75 &mu;g/dL as positive.</p>
+
+                    <p><strong>Part B:</strong> What are the sensitivity and specificity at this cutoff?</p>
+                    <p>Sensitivity = 51 / 140 = 0.36. Specificity = 144 / 150 = 0.96. This test has high specificity (few false positives) but low sensitivity (misses many true cases). The asymmetry reflects the clinical reality: chelation treatment for lead poisoning carries its own risks (CFP = 0.19), so we want to be quite confident before treating.</p>
+
+                    <p><strong>Part C:</strong> Using the categorical data, compute the TPR and FPR at each possible cutoff to construct the ROC curve. The interactive visualization above lets you build this curve step by step.</p>
+                </section>
+
+                <!-- Case Studies -->
+                <section id="case-studies" class="case-study-section">
+                    <h2>Case Studies Across Health Domains</h2>
+                    <div class="case-study-tabs">
+                        <button class="tab-button active" data-panel-id="cs-cancer">Cancer Staging</button>
+                        <button class="tab-button" data-panel-id="cs-cardiac">Cardiac Biomarkers</button>
+                        <button class="tab-button" data-panel-id="cs-infectious">Infectious Disease</button>
+                        <button class="tab-button" data-panel-id="cs-mental">Mental Health</button>
+                    </div>
+
+                    <div data-panel="cs-cancer" class="case-study-panel active">
+                        <h3>PSA Testing for Prostate Cancer</h3>
+                        <p>Prostate-specific antigen (PSA) is a continuous biomarker used in prostate cancer screening. Rather than using a single cutoff of 4.0 ng/mL, many guidelines now recommend interpreting PSA in categories: &lt;2.5 (low risk), 2.5&ndash;4.0 (slightly elevated), 4.0&ndash;10.0 (moderately elevated), and &gt;10.0 (highly elevated). Each range carries a different likelihood ratio for clinically significant prostate cancer.</p>
+                        <p>In a screening cohort with prevalence of 8%, the stratum-specific LRs might be approximately: &lt;2.5 &rarr; LR = 0.2; 2.5&ndash;4.0 &rarr; LR = 0.8; 4.0&ndash;10.0 &rarr; LR = 3.5; &gt;10.0 &rarr; LR = 15.0. A man with a PSA of 7.2 ng/mL (LR = 3.5) would have a posterior probability of about 23%, compared to a man with PSA of 12.0 (LR = 15.0) whose posterior would be about 57%. A single cutoff at 4.0 would give both men the same positive LR, obscuring this clinically important distinction.</p>
+                    </div>
+
+                    <div data-panel="cs-cardiac" class="case-study-panel">
+                        <h3>Troponin Levels in Acute Coronary Syndrome</h3>
+                        <p>High-sensitivity cardiac troponin (hs-cTn) is measured as a continuous biomarker in patients presenting with chest pain. Modern guidelines use a multi-threshold approach: results below the limit of detection strongly rule out myocardial infarction (LR &approx; 0.02), results in the "gray zone" near the 99th percentile are indeterminate (LR &approx; 1&ndash;3), and markedly elevated results strongly rule in MI (LR &gt; 20).</p>
+                        <p>For a patient with a 25% pretest probability of MI, a troponin result in the lowest category (LR = 0.02) yields a posterior of about 0.7%, effectively ruling out MI. A result in the highest category (LR = 25) yields a posterior of about 89%. Serial measurement at 1 and 3 hours, treated as sequential tests with stratum-specific LRs, further refines the diagnosis&mdash;enabling rapid rule-out protocols that reduce unnecessary hospital admissions.</p>
+                    </div>
+
+                    <div data-panel="cs-infectious" class="case-study-panel">
+                        <h3>CD4 Count Categories in HIV Management</h3>
+                        <p>CD4 T-cell counts in HIV-positive patients are often categorized for clinical decision-making: &gt;500 (relatively preserved immunity), 200&ndash;500 (moderate immunosuppression), and &lt;200 cells/&mu;L (severe immunosuppression, AIDS-defining). For diagnosing opportunistic infections like Pneumocystis pneumonia (PCP), CD4 count categories serve as "tests" with different likelihood ratios.</p>
+                        <p>A patient presenting with respiratory symptoms and a CD4 count &lt;200 has a much higher likelihood of PCP than a patient with CD4 &gt;500. The stratum-specific LRs for PCP might be: &lt;100 &rarr; LR = 8.0; 100&ndash;200 &rarr; LR = 4.5; 200&ndash;350 &rarr; LR = 0.8; &gt;350 &rarr; LR = 0.1. These categorical LRs, combined with clinical presentation and imaging findings through sequential Bayesian updating, guide the decision to initiate empiric treatment.</p>
+                    </div>
+
+                    <div data-panel="cs-mental" class="case-study-panel">
+                        <h3>PHQ-9 Score Categories for Depression</h3>
+                        <p>The Patient Health Questionnaire-9 (PHQ-9) is a screening tool scored from 0 to 27, conventionally categorized as: 0&ndash;4 (minimal), 5&ndash;9 (mild), 10&ndash;14 (moderate), 15&ndash;19 (moderately severe), and 20&ndash;27 (severe depression). Each category carries a different likelihood ratio for major depressive disorder (MDD).</p>
+                        <p>In a primary care population with 10% prevalence of MDD, the stratum-specific LRs might be: 0&ndash;4 &rarr; LR = 0.05; 5&ndash;9 &rarr; LR = 0.5; 10&ndash;14 &rarr; LR = 3.5; 15&ndash;19 &rarr; LR = 12.0; 20&ndash;27 &rarr; LR = 25.0. A patient scoring 12 (LR = 3.5) has a posterior probability of about 28%, while a patient scoring 22 (LR = 25.0) has a posterior of about 74%. The standard cutoff of 10 would classify both as "screen-positive" with the same LR, missing the distinction that the latter warrants more urgent evaluation.</p>
+                    </div>
+                </section>
+
+                <!-- Glossary -->
+                <section id="glossary">
+                    <h2>Key Terms</h2>
+                    <table class="lr-table">
+                        <thead><tr><th style="text-align:left; width:30%;">Term</th><th style="text-align:left;">Definition</th></tr></thead>
+                        <tbody>
+                            <tr><td style="text-align:left;"><strong>Stratum-Specific Likelihood Ratio</strong></td><td style="text-align:left;">The likelihood ratio computed for a specific interval or category of test results: \(LR_i = P(R_i|D^+)/P(R_i|D^-)\). Reflects the diagnostic weight of that particular result range.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Interval Likelihood Ratio</strong></td><td style="text-align:left;">Synonym for stratum-specific likelihood ratio; emphasizes that the LR applies to an interval on a continuous scale rather than a single cutoff.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Multi-Level Test</strong></td><td style="text-align:left;">A diagnostic test whose results are reported in more than two ordered categories, preserving more information than a binary (positive/negative) classification.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Categorical Test Result</strong></td><td style="text-align:left;">A test result expressed as membership in one of several predefined categories (e.g., low/normal/elevated) rather than as a precise numerical value.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Dichotomization</strong></td><td style="text-align:left;">The process of converting a continuous or multi-category test into a binary result by choosing a single cutoff. Simplifies clinical action but sacrifices diagnostic information.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Optimal Positivity Criterion</strong></td><td style="text-align:left;">The treatment threshold LR (\(LR^*\)) that balances the costs of all four outcomes (TP, FP, TN, FN) and identifies the cutoff at which treating and not treating have equal expected value.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Consequence (Cost) Values</strong></td><td style="text-align:left;">CTP (true positive), CFN (false negative), CFP (false positive), CTN (true negative)&mdash;numerical representations of the utility or harm associated with each testing outcome.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Treatment Threshold</strong></td><td style="text-align:left;">The probability of disease at which the expected value of treating equals the expected value of not treating. At this probability, the clinician is indifferent between acting and waiting.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Sequential Testing</strong></td><td style="text-align:left;">Performing multiple diagnostic tests in sequence, where the posterior probability from one test becomes the prior for the next. Requires conditional independence of tests given disease status.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Conditional Independence</strong></td><td style="text-align:left;">The assumption that test results are statistically independent of each other once disease status is known. Required for valid sequential Bayesian updating with multiple tests.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Empirical ROC Curve</strong></td><td style="text-align:left;">An ROC curve constructed from categorical data by computing TPR and FPR at each possible cutoff, yielding a piecewise-linear curve rather than a smooth one.</td></tr>
+                            <tr><td style="text-align:left;"><strong>Information Loss</strong></td><td style="text-align:left;">The reduction in diagnostic precision that occurs when continuous or categorical test results are collapsed into a binary classification at a single cutoff.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Chapter Summary -->
+                <section class="chapter-summary">
+                    <h2>Chapter Summary</h2>
+                    <p>Diagnostic tests with continuous or multi-category results contain more information than a simple positive/negative classification can capture. Stratum-specific likelihood ratios preserve this graded evidence, assigning each result interval its own diagnostic weight. Very abnormal results carry high LRs that dramatically increase the posterior probability of disease, while borderline results carry LRs near 1.0 that change the probability only slightly. When dichotomization is necessary for clinical action, the optimal positivity criterion uses the costs and consequences of each outcome to identify the cutoff that maximizes expected value. Finally, ROC curves can be constructed from categorical data by enumerating the TPR and FPR at each possible cutoff, providing a visual summary of the test's discriminatory ability across all thresholds. These methods form the foundation for the more complex testing strategies and decision frameworks we will explore in subsequent chapters.</p>
+                </section>
+
+                <!-- Chapter Navigation -->
+                <nav class="chapter-nav">
+                    <div class="nav-prev">
+                        <span class="nav-label">Previous:</span>
+                        <a href="ch04-dichotomous-continuous-tests.html" class="nav-link">Chapter 4: Tests with Dichotomous and Continuous Results</a>
+                    </div>
+                    <div class="nav-next">
+                        <span class="nav-label">Next:</span>
+                        <a href="ch06-screening-diagnostic-strategies.html" class="nav-link">Chapter 6: Screening and Diagnostic Strategies</a>
+                    </div>
+                </nav>
+            </main>
+        </div>
+    </div>
+
+    <!-- D3.js Visualizations -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // ===== VISUALIZATION 1: Interactive Multi-Level LR Table =====
+        (function() {
+            const container = d3.select('#multilevel-lr-viz');
+
+            // Iron deficiency data from course materials
+            const data = [
+                { range: '≤ 15', dPlus: 52, dMinus: 6, ferritinMid: 8 },
+                { range: '16 – 35', dPlus: 18, dMinus: 14, ferritinMid: 25 },
+                { range: '36 – 65', dPlus: 10, dMinus: 26, ferritinMid: 50 },
+                { range: '> 65', dPlus: 5, dMinus: 104, ferritinMid: 90 }
+            ];
+            const totalDPlus = data.reduce((s,d) => s + d.dPlus, 0);
+            const totalDMinus = data.reduce((s,d) => s + d.dMinus, 0);
+
+            data.forEach(d => {
+                d.pRgivenDPlus = d.dPlus / totalDPlus;
+                d.pRgivenDMinus = d.dMinus / totalDMinus;
+                d.lr = d.pRgivenDPlus / d.pRgivenDMinus;
+            });
+
+            // View toggle
+            const controls = container.append('div').style('margin-bottom', '1rem').style('text-align', 'center');
+            let showComparison = false;
+            const toggleBtn = controls.append('button')
+                .attr('class', 'tab-button active')
+                .style('margin-right', '0.5rem')
+                .text('Multi-Level LRs')
+                .on('click', function() { showComparison = false; updateView(); });
+            const compBtn = controls.append('button')
+                .attr('class', 'tab-button')
+                .text('Compare: Dichotomous vs Multi-Level')
+                .on('click', function() { showComparison = true; updateView(); });
+
+            const tableDiv = container.append('div');
+            const detailDiv = container.append('div').style('margin-top', '1rem');
+
+            // Bar chart for LRs
+            const chartMargin = {top: 30, right: 40, bottom: 50, left: 60};
+            const chartWidth = Math.min(600, container.node().getBoundingClientRect().width) - chartMargin.left - chartMargin.right;
+            const chartHeight = 200 - chartMargin.top - chartMargin.bottom;
+            const svg = container.append('svg')
+                .attr('width', chartWidth + chartMargin.left + chartMargin.right)
+                .attr('height', chartHeight + chartMargin.top + chartMargin.bottom)
+                .style('display', 'block').style('margin', '1rem auto')
+                .append('g').attr('transform', `translate(${chartMargin.left},${chartMargin.top})`);
+
+            const x = d3.scaleBand().domain(data.map(d => d.range)).range([0, chartWidth]).padding(0.3);
+            const y = d3.scaleLog().domain([0.05, 20]).range([chartHeight, 0]).clamp(true);
+
+            svg.append('g').attr('transform', `translate(0,${chartHeight})`).call(d3.axisBottom(x)).selectAll('text').style('font-size', '11px');
+            svg.append('g').call(d3.axisLeft(y).tickValues([0.1, 0.5, 1, 2, 5, 10]).tickFormat(d3.format('.1f'))).selectAll('text').style('font-size', '11px');
+
+            // Reference line at LR = 1
+            svg.append('line').attr('x1', 0).attr('x2', chartWidth).attr('y1', y(1)).attr('y2', y(1))
+                .attr('stroke', '#999').attr('stroke-dasharray', '4,4').attr('stroke-width', 1);
+            svg.append('text').attr('x', chartWidth + 5).attr('y', y(1) + 4).text('LR = 1').style('font-size', '10px').attr('fill', '#999');
+
+            svg.append('text').attr('x', chartWidth / 2).attr('y', chartHeight + 40).attr('text-anchor', 'middle').style('font-size', '12px').text('Serum Ferritin (μg/L)');
+            svg.append('text').attr('transform', 'rotate(-90)').attr('x', -chartHeight / 2).attr('y', -45).attr('text-anchor', 'middle').style('font-size', '12px').text('Likelihood Ratio (log scale)');
+
+            const bars = svg.selectAll('.lr-bar').data(data).enter().append('rect')
+                .attr('class', 'lr-bar')
+                .attr('x', d => x(d.range))
+                .attr('width', x.bandwidth())
+                .attr('y', d => Math.min(y(1), y(d.lr)))
+                .attr('height', d => Math.abs(y(d.lr) - y(1)))
+                .attr('fill', d => d.lr >= 1 ? '#2b6cb0' : '#c53030')
+                .attr('rx', 3)
+                .style('cursor', 'pointer')
+                .on('click', function(event, d) { showDetail(d); });
+
+            svg.selectAll('.lr-label').data(data).enter().append('text')
+                .attr('x', d => x(d.range) + x.bandwidth() / 2)
+                .attr('y', d => d.lr >= 1 ? y(d.lr) - 5 : y(d.lr) + 14)
+                .attr('text-anchor', 'middle')
+                .style('font-size', '11px').style('font-weight', '700')
+                .attr('fill', d => d.lr >= 1 ? '#2b6cb0' : '#c53030')
+                .text(d => d.lr.toFixed(2));
+
+            function showDetail(d) {
+                detailDiv.html('');
+                const interp = d.lr > 5 ? 'Strong evidence FOR disease' : d.lr > 2 ? 'Moderate evidence for disease' : d.lr > 1 ? 'Weak evidence for disease' : d.lr > 0.5 ? 'Weak evidence against disease' : d.lr > 0.2 ? 'Moderate evidence against disease' : 'Strong evidence AGAINST disease';
+                const color = d.lr >= 1 ? '#155724' : '#721c24';
+                detailDiv.append('div').attr('class', 'callout callout-key-point')
+                    .html(`<strong>Ferritin ${d.range} μg/L:</strong> Among diseased patients, ${d.dPlus} of ${totalDPlus} (${(d.pRgivenDPlus*100).toFixed(1)}%) have results in this range. Among non-diseased, ${d.dMinus} of ${totalDMinus} (${(d.pRgivenDMinus*100).toFixed(1)}%). The stratum-specific LR = ${(d.pRgivenDPlus).toFixed(3)} / ${(d.pRgivenDMinus).toFixed(3)} = <strong style="color:${color}">${d.lr.toFixed(2)}</strong>. Interpretation: <em>${interp}</em>.`);
+            }
+
+            function updateView() {
+                toggleBtn.classed('active', !showComparison);
+                compBtn.classed('active', showComparison);
+                tableDiv.html('');
+                if (showComparison) {
+                    tableDiv.append('p').style('font-size', '0.9rem').style('color', 'var(--color-neutral-600)')
+                        .html('With a dichotomous cutoff at 65 μg/L: LR<sup>+</sup> = Sens/(1−Spec) = 0.94/0.31 = 3.07, applied identically to all positive results. Multi-level LRs range from 0.13 to 11.7&mdash;a much wider and more informative range.');
+                }
+            }
+
+            updateView();
+            showDetail(data[0]);
+        })();
+
+        // ===== VISUALIZATION 2: Multi-Level Bayesian Updater =====
+        (function() {
+            const container = d3.select('#bayes-updater-viz');
+
+            const categories = [
+                { range: '≤ 15 μg/L', lr: 11.7, color: '#c53030' },
+                { range: '16 – 35 μg/L', lr: 1.8, color: '#b7791f' },
+                { range: '36 – 65 μg/L', lr: 0.52, color: '#2b6cb0' },
+                { range: '> 65 μg/L', lr: 0.13, color: '#1B4332' }
+            ];
+
+            const controls = container.append('div').style('margin-bottom', '1rem');
+
+            // Prior probability slider
+            const priorRow = controls.append('div').style('display', 'flex').style('align-items', 'center').style('gap', '1rem').style('margin-bottom', '0.75rem');
+            priorRow.append('label').style('font-weight', '600').style('min-width', '140px').text('Prior P(D+):');
+            const priorSlider = priorRow.append('input').attr('type', 'range').attr('min', 1).attr('max', 99).attr('value', 50).style('flex', '1');
+            const priorLabel = priorRow.append('span').style('font-weight', '700').style('min-width', '50px').text('0.50');
+
+            // Category selector
+            const catRow = controls.append('div').style('display', 'flex').style('align-items', 'center').style('gap', '1rem').style('flex-wrap', 'wrap');
+            catRow.append('label').style('font-weight', '600').style('min-width', '140px').text('Ferritin Result:');
+            const catButtons = catRow.selectAll('.cat-btn').data(categories).enter()
+                .append('button')
+                .attr('class', (d,i) => 'tab-button' + (i === 0 ? ' active' : ''))
+                .style('font-size', '0.85rem')
+                .text(d => d.range)
+                .on('click', function(event, d) {
+                    catButtons.classed('active', false);
+                    d3.select(this).classed('active', true);
+                    selectedCat = d;
+                    update();
+                });
+
+            let selectedCat = categories[0];
+
+            // Flow diagram
+            const flowDiv = container.append('div').attr('class', 'updater-flow');
+
+            const priorBox = flowDiv.append('div').attr('class', 'updater-box');
+            priorBox.append('label').text('Prior Probability');
+            const priorValue = priorBox.append('div').attr('class', 'value');
+
+            flowDiv.append('div').attr('class', 'updater-arrow').text('→');
+
+            const oddsBox = flowDiv.append('div').attr('class', 'updater-box');
+            oddsBox.append('label').text('Prior Odds');
+            const oddsValue = oddsBox.append('div').attr('class', 'value');
+
+            flowDiv.append('div').attr('class', 'updater-arrow').text('×');
+
+            const lrBox = flowDiv.append('div').attr('class', 'updater-box active');
+            lrBox.append('label').text('Stratum LR');
+            const lrValue = lrBox.append('div').attr('class', 'value');
+
+            flowDiv.append('div').attr('class', 'updater-arrow').text('=');
+
+            const postOddsBox = flowDiv.append('div').attr('class', 'updater-box');
+            postOddsBox.append('label').text('Posterior Odds');
+            const postOddsValue = postOddsBox.append('div').attr('class', 'value');
+
+            flowDiv.append('div').attr('class', 'updater-arrow').text('→');
+
+            const postBox = flowDiv.append('div').attr('class', 'updater-box').style('border-color', 'var(--color-primary)').style('background', '#f0fff4');
+            postBox.append('label').text('Posterior Probability');
+            const postValue = postBox.append('div').attr('class', 'value');
+
+            // Comparison bar
+            const barMargin = {top: 20, right: 20, bottom: 30, left: 20};
+            const barW = Math.min(550, container.node().getBoundingClientRect().width) - barMargin.left - barMargin.right;
+            const barH = 80;
+            const barSvg = container.append('svg')
+                .attr('width', barW + barMargin.left + barMargin.right)
+                .attr('height', barH + barMargin.top + barMargin.bottom)
+                .style('display', 'block').style('margin', '0.5rem auto')
+                .append('g').attr('transform', `translate(${barMargin.left},${barMargin.top})`);
+
+            const bx = d3.scaleLinear().domain([0, 1]).range([0, barW]);
+            barSvg.append('g').attr('transform', `translate(0,${barH})`).call(d3.axisBottom(bx).ticks(5).tickFormat(d => (d*100) + '%'));
+            barSvg.append('rect').attr('x', 0).attr('y', 0).attr('width', barW).attr('height', 20).attr('fill', '#e2e8f0').attr('rx', 4);
+
+            const priorBar = barSvg.append('rect').attr('y', 0).attr('height', 20).attr('fill', '#b7791f').attr('rx', 4).attr('opacity', 0.6);
+            const postBar = barSvg.append('rect').attr('y', 30).attr('height', 20).attr('fill', '#1B4332').attr('rx', 4);
+            barSvg.append('rect').attr('x', 0).attr('y', 30).attr('width', barW).attr('height', 20).attr('fill', 'none').attr('stroke', '#ccc').attr('rx', 4);
+
+            barSvg.append('text').attr('x', -5).attr('y', 14).attr('text-anchor', 'end').style('font-size', '10px').text('Prior');
+            barSvg.append('text').attr('x', -5).attr('y', 44).attr('text-anchor', 'end').style('font-size', '10px').text('Post');
+
+            const priorBarLabel = barSvg.append('text').attr('y', 14).style('font-size', '11px').style('font-weight', '700');
+            const postBarLabel = barSvg.append('text').attr('y', 44).style('font-size', '11px').style('font-weight', '700');
+
+            function update() {
+                const prior = priorSlider.node().value / 100;
+                priorLabel.text(prior.toFixed(2));
+
+                const priorOdds = prior / (1 - prior);
+                const lr = selectedCat.lr;
+                const postOdds = priorOdds * lr;
+                const post = postOdds / (1 + postOdds);
+
+                priorValue.text((prior * 100).toFixed(1) + '%');
+                oddsValue.text(priorOdds.toFixed(3));
+                lrValue.text(lr.toFixed(2)).style('color', selectedCat.color);
+                postOddsValue.text(postOdds.toFixed(3));
+                postValue.text((post * 100).toFixed(1) + '%');
+
+                priorBar.attr('x', 0).attr('width', bx(prior));
+                postBar.attr('x', 0).attr('width', bx(post));
+                priorBarLabel.attr('x', bx(prior) + 5).text((prior*100).toFixed(1) + '%');
+                postBarLabel.attr('x', bx(post) + 5).text((post*100).toFixed(1) + '%');
+            }
+
+            priorSlider.on('input', update);
+            update();
+        })();
+
+        // ===== VISUALIZATION 3: Optimal Positivity Criterion Calculator =====
+        (function() {
+            const container = d3.select('#optimal-cutoff-viz');
+
+            // Lead poisoning data
+            const leadData = [
+                { range: '10 – 15', dPlus: 2, dMinus: 69 },
+                { range: '16 – 20', dPlus: 5, dMinus: 36 },
+                { range: '21 – 44', dPlus: 37, dMinus: 25 },
+                { range: '45 – 74', dPlus: 45, dMinus: 14 },
+                { range: '≥ 75', dPlus: 51, dMinus: 6 }
+            ];
+            const totalDP = leadData.reduce((s,d) => s + d.dPlus, 0);
+            const totalDM = leadData.reduce((s,d) => s + d.dMinus, 0);
+            leadData.forEach(d => {
+                d.pRDP = d.dPlus / totalDP;
+                d.pRDM = d.dMinus / totalDM;
+                d.lr = d.pRDP / d.pRDM;
+            });
+
+            // Input grid
+            const grid = container.append('div').attr('class', 'cost-input-grid');
+
+            function addInput(label, id, val) {
+                const div = grid.append('div');
+                div.append('label').attr('for', id).text(label);
+                div.append('input').attr('type', 'number').attr('id', id).attr('value', val).attr('step', '0.01')
+                    .on('input', computeThreshold);
+            }
+            addInput('Prior P(D+)', 'inp-prior', '0.15');
+            addInput('CTP (treat, disease+)', 'inp-ctp', '0.352');
+            addInput('CFN (miss, disease+)', 'inp-cfn', '0.60');
+            addInput('CFP (treat, disease−)', 'inp-cfp', '0.19');
+            addInput('CTN (correct reject)', 'inp-ctn', '0');
+
+            const resultDiv = container.append('div').attr('class', 'threshold-result');
+            const tableDiv = container.append('div').style('margin-top', '1rem');
+
+            function computeThreshold() {
+                const prior = parseFloat(d3.select('#inp-prior').node().value) || 0.15;
+                const ctp = parseFloat(d3.select('#inp-ctp').node().value) || 0;
+                const cfn = parseFloat(d3.select('#inp-cfn').node().value) || 0;
+                const cfp = parseFloat(d3.select('#inp-cfp').node().value) || 0;
+                const ctn = parseFloat(d3.select('#inp-ctn').node().value) || 0;
+
+                const priorOddsNeg = (1 - prior) / prior;
+                const costRatio = (ctn - cfp) / (ctp - cfn);
+                const lrStar = priorOddsNeg * costRatio;
+
+                resultDiv.html(`<strong>Threshold LR* = </strong> <span class="threshold-value">${Math.abs(lrStar).toFixed(2)}</span><br>
+                    <span style="font-size:0.85rem; color: var(--color-neutral-600);">
+                    = (${(1-prior).toFixed(2)} / ${prior.toFixed(2)}) × (${ctn.toFixed(2)} − ${cfp.toFixed(2)}) / (${ctp.toFixed(3)} − ${cfn.toFixed(2)})
+                    = ${priorOddsNeg.toFixed(2)} × ${costRatio.toFixed(3)} = ${Math.abs(lrStar).toFixed(2)}</span>`);
+
+                // Render table with cutoff highlighting
+                let html = '<table class="lr-table"><thead><tr><th>Blood Lead (μg/dL)</th><th>D+ (n=140)</th><th>D− (n=150)</th><th>LR<sub>i</sub></th><th>Action</th></tr></thead><tbody>';
+                let foundCutoff = false;
+                leadData.forEach(d => {
+                    const aboveCutoff = d.lr >= Math.abs(lrStar);
+                    if (aboveCutoff && !foundCutoff) { foundCutoff = true; }
+                    const rowClass = aboveCutoff ? ' class="highlight-row"' : '';
+                    const action = aboveCutoff ? '<span class="lr-badge rule-in">TREAT</span>' : '<span class="lr-badge rule-out">Don\'t Treat</span>';
+                    html += `<tr${rowClass}><td>${d.range}</td><td>${d.dPlus}</td><td>${d.dMinus}</td><td>${d.lr.toFixed(2)}</td><td>${action}</td></tr>`;
+                });
+                html += '</tbody></table>';
+                tableDiv.html(html);
+            }
+
+            computeThreshold();
+        })();
+
+        // ===== VISUALIZATION 4: Categorical ROC Curve Builder =====
+        (function() {
+            const container = d3.select('#roc-builder-viz');
+
+            // Lead poisoning data ordered from lowest to highest
+            const categories = [
+                { range: '10–15', dPlus: 2, dMinus: 69 },
+                { range: '16–20', dPlus: 5, dMinus: 36 },
+                { range: '21–44', dPlus: 37, dMinus: 25 },
+                { range: '45–74', dPlus: 45, dMinus: 14 },
+                { range: '≥ 75', dPlus: 51, dMinus: 6 }
+            ];
+            const totalDP = 140, totalDM = 150;
+
+            // Compute ROC points at each possible cutoff
+            // Cutoff "at category i" means results in categories i and above are positive
+            // Plus the two extremes: everything positive (cutoff below lowest) and nothing positive (cutoff above highest)
+            const rocPoints = [];
+            // All negative
+            rocPoints.push({ cutoff: 'None positive', tpr: 0, fpr: 0, sens: 0, spec: 1 });
+            // Moving cutoff from highest to lowest
+            let cumDP = 0, cumDM = 0;
+            for (let i = categories.length - 1; i >= 0; i--) {
+                cumDP += categories[i].dPlus;
+                cumDM += categories[i].dMinus;
+                const tpr = cumDP / totalDP;
+                const fpr = cumDM / totalDM;
+                rocPoints.push({
+                    cutoff: '≥ ' + categories[i].range.split('–')[0].replace('≥ ', ''),
+                    tpr: tpr,
+                    fpr: fpr,
+                    sens: tpr,
+                    spec: 1 - fpr
+                });
+            }
+
+            // Slider
+            const sliderDiv = container.append('div').style('text-align', 'center').style('margin-bottom', '1rem');
+            sliderDiv.append('label').style('font-weight', '600').text('Cutoff step: ');
+            const slider = sliderDiv.append('input').attr('type', 'range').attr('min', 0).attr('max', rocPoints.length - 1).attr('value', 0).style('width', '300px');
+            const stepLabel = sliderDiv.append('span').style('margin-left', '0.5rem').style('font-weight', '700');
+
+            // Layout: table on left, chart on right
+            const layout = container.append('div').style('display', 'flex').style('gap', '1.5rem').style('flex-wrap', 'wrap');
+
+            // Table
+            const tableDiv = layout.append('div').style('flex', '1').style('min-width', '260px');
+
+            // ROC chart
+            const margin = {top: 20, right: 20, bottom: 50, left: 60};
+            const size = Math.min(350, container.node().getBoundingClientRect().width * 0.5 - 40);
+            const w = size - margin.left - margin.right;
+            const h = size - margin.top - margin.bottom;
+
+            const svg = layout.append('div').style('flex', '0 0 auto')
+                .append('svg').attr('width', size).attr('height', size)
+                .append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+            const xScale = d3.scaleLinear().domain([0, 1]).range([0, w]);
+            const yScale = d3.scaleLinear().domain([0, 1]).range([h, 0]);
+
+            svg.append('g').attr('transform', `translate(0,${h})`).call(d3.axisBottom(xScale).ticks(5));
+            svg.append('g').call(d3.axisLeft(yScale).ticks(5));
+
+            // Diagonal
+            svg.append('line').attr('x1', 0).attr('y1', h).attr('x2', w).attr('y2', 0)
+                .attr('stroke', '#ccc').attr('stroke-dasharray', '4,4');
+
+            svg.append('text').attr('x', w / 2).attr('y', h + 40).attr('text-anchor', 'middle').style('font-size', '12px').text('False Positive Rate (1 − Specificity)');
+            svg.append('text').attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -45).attr('text-anchor', 'middle').style('font-size', '12px').text('True Positive Rate (Sensitivity)');
+
+            // ROC path and points
+            const rocPath = svg.append('path').attr('fill', 'none').attr('stroke', '#1B4332').attr('stroke-width', 2.5);
+            const rocDots = svg.selectAll('.roc-dot').data(rocPoints).enter()
+                .append('circle').attr('class', 'roc-dot')
+                .attr('cx', d => xScale(d.fpr)).attr('cy', d => yScale(d.tpr))
+                .attr('r', 5).attr('fill', '#1B4332').attr('opacity', 0.2);
+            const activeDot = svg.append('circle').attr('r', 8).attr('fill', '#c53030').attr('stroke', 'white').attr('stroke-width', 2);
+
+            function updateROC() {
+                const step = +slider.node().value;
+                stepLabel.text(rocPoints[step].cutoff);
+
+                // Show points and path up to current step
+                rocDots.attr('opacity', (d, i) => i <= step ? 1 : 0.15);
+
+                const visiblePoints = rocPoints.slice(0, step + 1);
+                const line = d3.line().x(d => xScale(d.fpr)).y(d => yScale(d.tpr));
+                rocPath.attr('d', line(visiblePoints));
+
+                activeDot.attr('cx', xScale(rocPoints[step].fpr)).attr('cy', yScale(rocPoints[step].tpr));
+
+                // Update table
+                let html = '<table class="lr-table" style="font-size:0.85rem"><thead><tr><th>Cutoff</th><th>TPR</th><th>FPR</th><th>Sens</th><th>Spec</th></tr></thead><tbody>';
+                rocPoints.forEach((p, i) => {
+                    const cls = i === step ? ' class="highlight-row"' : '';
+                    const opacity = i <= step ? '1' : '0.3';
+                    html += `<tr${cls} style="opacity:${opacity}"><td>${p.cutoff}</td><td>${p.tpr.toFixed(2)}</td><td>${p.fpr.toFixed(2)}</td><td>${p.sens.toFixed(2)}</td><td>${p.spec.toFixed(2)}</td></tr>`;
+                });
+                html += '</tbody></table>';
+                tableDiv.html(html);
+            }
+
+            slider.on('input', updateROC);
+            // Show all by default
+            slider.node().value = rocPoints.length - 1;
+            updateROC();
+        })();
+
+    });
+    </script>
+
+    <!-- KaTeX auto-render: Must come AFTER all other scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "\\[", right: "\\]", display: true},
+                    {left: "\\(", right: "\\)", display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+    <script src="../js/textbook.js"></script>
+</body>
+</html>

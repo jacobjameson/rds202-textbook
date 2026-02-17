@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 2: Structuring Problems and Decision Trees - Decision Science for Public Health</title>
+    <link rel="stylesheet" href="../css/theme.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .svg-tree { font-family: var(--font-sans); }
+        .tree-edge { stroke: #64748b; stroke-width: 1.5px; fill: none; }
+        .slider-group { margin: 10px 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .slider-group label { min-width: 200px; font-size: 14px; color: var(--color-neutral-700); font-weight: 500; }
+        .slider-group input[type=range] { flex: 1; min-width: 120px; accent-color: var(--color-primary); }
+        .slider-group .val { min-width: 55px; text-align: right; font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--color-primary-dark); }
+        .ev-result { margin-top: 14px; padding: 12px 18px; border-radius: var(--radius-sm); font-weight: 600; font-size: 15px; }
+        .ev-result.best { background: var(--color-primary-lighter); border-left: 4px solid var(--color-primary); color: var(--color-primary-dark); }
+        .ev-result.other { background: #f8f8f8; border-left: 4px solid #ccc; color: var(--color-neutral-600); }
+        .threshold-line { stroke-dasharray: 6 4; stroke-width: 1.5px; }
+        .sa-axis text { font-size: 12px; }
+        .sa-axis path, .sa-axis line { stroke: #94a3b8; }
+        .glossary-table { width: 100%; border-collapse: collapse; margin: 1.2em 0; }
+        .glossary-table th { background: var(--color-primary); color: #fff; padding: 10px 14px; text-align: left; font-size: 14px; }
+        .glossary-table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 14px; vertical-align: top; }
+        .glossary-table tr:nth-child(even) { background: #f8faf9; }
+        .glossary-table td:first-child { font-weight: 600; white-space: nowrap; min-width: 180px; color: var(--color-primary-dark); }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">Decision Science <span>for Public Health</span></div>
+        <a href="../index.html" class="navbar-home">Home</a>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Chapter 2: Structuring Problems and Decision Trees</h3>
+                    <ul class="section-links">
+                        <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#evaluating-historical">Evaluating Historical Decisions</a></li>
+                        <li><a href="#structuring-problem">Structuring a Decision Problem</a></li>
+                        <li><a href="#building-decision-tree">Building a Decision Tree</a></li>
+                        <li><a href="#expected-value">Expected Value Calculations</a></li>
+                        <li><a href="#sensitivity-analysis">Sensitivity Analysis</a></li>
+                        <li><a href="#case-studies">Case Studies</a></li>
+                        <li><a href="#chapter-summary">Chapter Summary</a></li>
+                        <li><a href="#key-terms">Key Terms</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Other Chapters</h3>
+                    <ul class="chapter-links">
+                        <li><a href="ch01-intro-decision-analysis.html">Chapter 1: Introduction to Decision Analysis</a></li>
+                        <li><a href="ch03-bayes-probability-revision.html">Chapter 3: Bayes' Theorem and Probability Revision</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Chapter Header -->
+                <header class="chapter-header">
+                    <div class="part-label">Part I: Fundamentals of Decision Analysis</div>
+                    <h1>Chapter 2: Structuring Problems and Decision Trees</h1>
+                    <p class="chapter-subtitle">The ability to translate a complex health problem into a clear decision tree is fundamental to quantitative analysis. Public health practitioners need to master problem structuring to identify decision variables, outcomes, and uncertainties that matter most.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="learning-objectives">
+                    <h2>Learning Objectives</h2>
+                    <ul>
+                        <li>Identify key components of a well-structured decision problem</li>
+                        <li>Translate a narrative health problem into decision tree notation</li>
+                        <li>Distinguish between decision nodes, chance nodes, and terminal nodes</li>
+                        <li>Structure decision trees with appropriate detail and scope</li>
+                        <li>Calculate expected values using the "averaging out and folding back" method</li>
+                        <li>Perform and interpret one-way sensitivity analysis</li>
+                        <li>Conduct threshold analysis to identify critical parameter values</li>
+                        <li>Use decision trees to rank alternative strategies</li>
+                    </ul>
+                </section>
+
+                <!-- Introduction Section -->
+                <section id="introduction">
+                    <h2>Introduction</h2>
+                    <p>In Chapter 1, we introduced decision analysis as a systematic framework for navigating complex health decisions under uncertainty. We outlined six major steps: identifying the decision problem, structuring it, assigning probabilities, assigning values to outcomes, calculating expected values, and conducting sensitivity analysis. This chapter focuses on the practical skills needed to carry out the second through sixth steps—the core analytical work of decision analysis.</p>
+
+                    <p>The decision tree is the workhorse of decision analysis. It provides a visual, logical representation of a decision problem that makes the structure of the problem explicit. A well-constructed decision tree forces you to identify every decision point, every uncertainty, and every possible outcome. It shows how decisions and chance events combine to produce different consequences, and it provides the scaffolding on which quantitative analysis is built.</p>
+
+                    <p>Structuring a decision problem is both an art and a science. Too much detail and the tree becomes unwieldy, obscuring the key tradeoffs rather than illuminating them. Too little detail and the analysis misses important distinctions. The goal is a tree that captures the essential features of the problem while remaining tractable for analysis. As George Box famously observed, "All models are wrong, but some are useful." The challenge is to build a model that is useful—one that captures enough of reality to generate meaningful insights while remaining simple enough to understand, communicate, and analyze.</p>
+
+                    <p>We begin with a historical example that illustrates the human stakes involved in medical decisions under uncertainty. We then develop the formal tools for structuring and analyzing decision trees, culminating in sensitivity and threshold analysis—the techniques that reveal how robust our conclusions are to the assumptions we make.</p>
+                </section>
+
+                <!-- Evaluating Historical Decisions -->
+                <section id="evaluating-historical">
+                    <h2>Evaluating Historical Decisions</h2>
+                    <p>Before we develop formal methods, let us consider a historical case that illustrates why structured analysis matters and how we should think about decisions made under uncertainty.</p>
+
+                    <h3>Benjamin Franklin and the Smallpox Inoculation Decision (1736)</h3>
+
+                    <p>In 1736, Benjamin Franklin faced one of the most agonizing decisions a parent can confront. His four-year-old son Francis ("Franky") was at risk of contracting smallpox, a devastating disease that killed roughly one in seven of those it infected. An inoculation procedure was available—variolation, which involved deliberately infecting the patient with a mild case of smallpox to build immunity. The procedure was effective but carried its own risks: approximately 1–2% of those inoculated died from the procedure itself.</p>
+
+                    <p>Franklin hesitated. His son had been ill with another ailment, and Franklin decided to wait until the boy recovered before proceeding with inoculation. During the delay, young Francis contracted smallpox naturally and died on November 21, 1736, at the age of four. Franklin was devastated. For the rest of his life, he expressed deep regret about the delay, writing in his autobiography decades later that he "long regretted bitterly" the decision not to inoculate his son sooner.</p>
+
+                    <p>This tragic case raises a fundamental question about how we evaluate decisions. Was Franklin's decision to wait a bad decision? The answer depends on how we define "good" and "bad" decisions, and this distinction is crucial for decision science.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight: Decisions vs. Outcomes.</strong> A good decision is one made using a sound process—identifying available options, assessing probabilities and outcomes to the best of one's ability, and choosing the option with the highest expected value. A good outcome is a favorable result. These are not the same thing. A good decision can lead to a bad outcome (as when a well-reasoned gamble doesn't pay off), and a bad decision can lead to a good outcome (as when a reckless choice happens to work out). Decision science focuses on improving the <em>process</em> of decision-making, not on guaranteeing any particular result.
+                    </div>
+
+                    <p>Consider the numbers Franklin faced. Natural smallpox had a case fatality rate of roughly 14% (1 in 7). Inoculation carried a mortality risk of about 1–2%. If we frame this as a simple comparison: the risk of death from inoculation (≈2%) was far lower than the risk of death from natural smallpox (≈14%), assuming the child would eventually be exposed to smallpox—which, in 18th-century Boston, was virtually certain during periodic epidemics.</p>
+
+                    <p>From a decision-analytic perspective, inoculation was the better choice: it reduced the probability of death from smallpox. Franklin knew this and was a strong public advocate for inoculation. His delay was driven by a reasonable clinical concern—his son's concurrent illness—but the tragic outcome illustrates how uncertainty can conspire against even well-intentioned decisions. The lesson for decision science is not that Franklin made a bad decision, but that even good decisions cannot eliminate uncertainty. What decision analysis can do is ensure that we make the best possible choice given what we know at the time of the decision.</p>
+
+                    <div class="graph-container">
+                        <h3>Franklin's Inoculation Decision Tree</h3>
+                        <p>The tree below structures Franklin's decision. The square node represents his choice; circles represent chance events; triangles represent final outcomes. Probabilities are based on historical estimates of smallpox mortality and inoculation risk in 18th-century Boston.</p>
+                        <div id="franklin-tree-viz"></div>
+                    </div>
+                </section>
+
+                <!-- Structuring a Decision Problem -->
+                <section id="structuring-problem">
+                    <h2>Structuring a Decision Problem</h2>
+                    <p>Moving from a narrative problem to a formal decision tree requires a systematic process. Before drawing any tree, you must answer several foundational questions that define the scope and perspective of your analysis.</p>
+
+                    <h3>Defining the Decision</h3>
+                    <p>The first step is to clearly articulate what decision is being made and by whom. This sounds obvious, but in practice it is often the most difficult part. Consider a scenario: "A virus threatens a city, and public health officials must decide how to respond." This is too vague for analysis. A structured formulation would be: "The city's public health director must decide whether to implement a mass vaccination campaign, recommend individual vaccination through healthcare providers, or take no action, given a novel virus with an estimated case fatality rate of 5% and an estimated attack rate of 30%."</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Decision Problem Scope</h3>
+                        <p>The scope of a decision problem includes: (1) the <strong>decision-maker</strong>—whose perspective drives the analysis; (2) the <strong>time horizon</strong>—how far into the future consequences are tracked; (3) the <strong>alternatives</strong>—the set of options being compared; (4) the <strong>outcomes</strong>—the events and consequences that matter; and (5) the <strong>measure of value</strong>—the metric used to compare outcomes (e.g., lives saved, QALYs, costs). Each of these must be explicitly defined before constructing a decision tree.</p>
+                    </div>
+
+                    <h3>Identifying Alternatives</h3>
+                    <p>Decision analysis requires at least two alternatives to compare. In health contexts, these typically include a "do nothing" or "status quo" option as a baseline, plus one or more active interventions. The alternatives should be mutually exclusive (you choose one) and collectively exhaustive (all reasonable options are included). Omitting a viable alternative from the analysis can lead to suboptimal conclusions, since the best option might be one you never considered.</p>
+
+                    <h3>Identifying Key Uncertainties</h3>
+                    <p>Once the decision alternatives are defined, you identify the key uncertainties—the chance events whose resolution determines the outcomes. These become the chance nodes in the decision tree. Not every uncertainty matters equally; the art of modeling is to include uncertainties that materially affect the comparison between alternatives while omitting those that do not. For example, in a vaccination decision, whether the virus mutates to become more transmissible might be a key uncertainty, while the exact number of healthcare workers available on any given day probably is not.</p>
+
+                    <h3>Defining Outcomes and Values</h3>
+                    <p>At the end of each pathway through the tree, you reach a terminal node representing a specific outcome. Outcomes need to be valued on a common scale so that different pathways can be compared. In many public health analyses, the outcome is expressed in health terms (life years, quality-adjusted life years) or economic terms (costs), or both. The choice of outcome measure should reflect the decision-maker's perspective and the purpose of the analysis.</p>
+
+                    <h3>Choosing the Right Level of Detail</h3>
+                    <p>A decision tree can be expanded to include ever more detail—additional chance events, more finely differentiated outcomes, longer time horizons. But more detail is not always better. A tree that is too detailed becomes computationally complex and difficult to interpret. A tree that is too simple may miss important distinctions. The right level of detail depends on the purpose of the analysis, the available data, and the audience. A useful heuristic is to include a distinction in the tree only if it could plausibly change the optimal decision. If two outcomes are similar enough that distinguishing between them would not affect which alternative is preferred, they can be combined into a single branch.</p>
+
+                    <div class="callout callout-warning">
+                        <strong>Common Pitfall: Excessive Detail.</strong> Students often try to model every conceivable uncertainty and outcome in their decision trees. This creates trees with dozens of branches that are difficult to populate with data, hard to communicate, and no more informative than a simpler model. Remember: the goal is insight, not exhaustive realism. Start with a simple tree that captures the essential tradeoffs, and add complexity only when it changes the answer.
+                    </div>
+                </section>
+
+                <!-- Building a Decision Tree -->
+                <section id="building-decision-tree">
+                    <h2>Building a Decision Tree</h2>
+                    <p>A decision tree is a graphical representation of a decision problem that shows the sequence of decisions and chance events, along with their associated probabilities and outcomes. The tree is read from left to right, with time flowing forward along each branch.</p>
+
+                    <h3>Components of a Decision Tree</h3>
+                    <p>Every decision tree is constructed from three types of nodes:</p>
+
+                    <p><strong>Decision nodes</strong> (depicted as squares) represent points where the decision-maker chooses among alternatives. Each branch from a decision node represents one available option. The decision-maker controls which branch is taken.</p>
+
+                    <p><strong>Chance nodes</strong> (depicted as circles) represent points where an uncertain event occurs. The outcome is determined by nature, not by the decision-maker. Each branch from a chance node represents one possible outcome of the uncertain event, and each branch is labeled with its probability. The probabilities from any chance node must sum to 1.0 (they are mutually exclusive and collectively exhaustive).</p>
+
+                    <p><strong>Terminal nodes</strong> (depicted as triangles) represent the endpoints of the tree—the final outcomes of a sequence of decisions and chance events. Each terminal node is assigned a value (payoff, cost, utility, or other measure of consequence).</p>
+
+                    <h3>Tree Construction Rules</h3>
+                    <p>Several rules govern the construction of valid decision trees:</p>
+                    <p>First, branches from each chance node must be <strong>mutually exclusive</strong>—no two branches can occur simultaneously—and <strong>collectively exhaustive</strong>—one of the branches must occur. This means the probabilities must sum to 1.0. For a dichotomous event (like a test being positive or negative), if one branch has probability \(p\), the other must have probability \(1 - p\).</p>
+
+                    <p>Second, the tree should read <strong>chronologically from left to right</strong>. Events that happen first appear earlier (further left) in the tree. You cannot observe a test result before deciding to administer the test.</p>
+
+                    <p>Third, at each chance node, the probabilities assigned to branches should be <strong>conditional</strong> on everything that has happened previously along that path. The probability of a positive test result may differ depending on whether the patient has the disease (which is why the tree has separate branches for disease-present and disease-absent).</p>
+
+                    <p>Fourth, branches should be labeled clearly with both the <strong>event name</strong> (what happens) and the <strong>probability</strong> (how likely it is). This makes the tree self-documenting and allows others to understand and critique the analysis.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Pathway</h3>
+                        <p>A pathway is a unique route from the root of the decision tree (the initial decision node) to a terminal node, passing through a specific sequence of decisions and chance events. Each pathway corresponds to one possible "story" of what might happen. The probability of a pathway is the product of all branch probabilities along that path (the multiplication rule for joint probability). The sum of all pathway probabilities within any decision branch must equal 1.0.</p>
+                    </div>
+                </section>
+
+                <!-- Expected Value Calculations -->
+                <section id="expected-value">
+                    <h2>Expected Value Calculations</h2>
+                    <p>Once a decision tree is fully specified—with alternatives, chance events, probabilities, and outcome values—the next step is to determine which alternative is optimal. The standard method is to calculate the <strong>expected value</strong> of each alternative and choose the one with the highest expected value (or lowest expected cost, depending on the metric).</p>
+
+                    <h3>Averaging Out and Folding Back</h3>
+                    <p>The expected value is calculated using a process called "averaging out and folding back." This procedure works backward through the tree, from right to left:</p>
+
+                    <p><strong>Step 1: Assign values to terminal nodes.</strong> Each terminal node receives a value representing the consequence of that particular outcome (e.g., life years saved, cost incurred, quality-adjusted life years).</p>
+
+                    <p><strong>Step 2: Average out at chance nodes.</strong> For each chance node, calculate the expected value by summing the products of each branch's probability and the value at the end of that branch:</p>
+
+                    <p>\[ EV = \sum_{i=1}^{n} p_i \times V_i \]</p>
+
+                    <p>where \(p_i\) is the probability of branch \(i\) and \(V_i\) is the value at the end of branch \(i\). This is the "averaging out" step—it converts an uncertain prospect (multiple possible outcomes) into a single number representing its expected consequence.</p>
+
+                    <p><strong>Step 3: Fold back to decision nodes.</strong> At each decision node, compare the expected values of the branches and select the branch with the highest expected value (or lowest expected cost). This is the "folding back" step—it determines the optimal choice at each decision point.</p>
+
+                    <p><strong>Step 4: Continue to the root.</strong> Repeat steps 2 and 3, working from right to left, until you reach the initial decision node. The expected value at the root represents the best achievable expected outcome, and the choices at each decision node along the way define the optimal strategy.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight:</strong> The expected value of a strategy is not a prediction of what will happen. It is a probability-weighted average across all possible outcomes. In any single instance, the actual outcome may be better or worse than the expected value. The expected value criterion says: if you faced this decision many times, the strategy with the highest expected value would produce the best average outcome over the long run. For one-time decisions, the expected value is still useful as a summary measure, but decision-makers may also want to consider the range of possible outcomes and their risk tolerance.
+                    </div>
+
+                    <h3>A Worked Example: City Vaccination Decision</h3>
+                    <p>Consider a simplified public health scenario. A novel virus threatens a city of 1,000,000 people. The city's public health director must choose between two strategies:</p>
+
+                    <p><strong>Strategy A: Mass Vaccination.</strong> The vaccine costs $10 per person to administer. It prevents infection with probability 0.80 but causes a mild adverse reaction in 5% of recipients (costing $100 per reaction to treat). The total cost includes vaccination costs plus treatment of adverse reactions.</p>
+
+                    <p><strong>Strategy B: No Vaccination.</strong> Without vaccination, the virus will infect an estimated 30% of the population. Among those infected, 5% will require hospitalization at a cost of $10,000 per case.</p>
+
+                    <p>We can structure this as a decision tree and calculate the expected cost per person for each strategy:</p>
+
+                    <p><strong>Strategy A (Vaccinate):</strong></p>
+                    <p>\[ EV_A = \$10 + (0.05 \times \$100) + (0.20 \times 0.30 \times 0.05 \times \$10{,}000) \]</p>
+                    <p>\[ EV_A = \$10 + \$5 + \$30 = \$45 \text{ per person} \]</p>
+
+                    <p><strong>Strategy B (No Vaccination):</strong></p>
+                    <p>\[ EV_B = 0.30 \times 0.05 \times \$10{,}000 = \$150 \text{ per person} \]</p>
+
+                    <p>Under expected value analysis, Strategy A (mass vaccination at $45 per person) is preferred to Strategy B (no vaccination at $150 per person). But how confident should we be in this conclusion? That depends on how sensitive the result is to our assumptions—the subject of the next section.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive Decision Tree: Averaging Out and Folding Back</h3>
+                        <p>Use the sliders below to adjust the parameters of the city vaccination decision. The tree updates in real-time, showing how changes in probabilities and costs affect expected values at each node. Watch the expected values propagate backward through the tree as you adjust parameters.</p>
+                        <div id="ev-tree-controls" style="margin-bottom: 8px;">
+                            <div class="slider-group">
+                                <label>Attack rate (no vaccine):</label>
+                                <input type="range" id="sl-attack" min="0.05" max="0.60" step="0.01" value="0.30">
+                                <span class="val" id="v-attack">0.30</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Vaccine effectiveness:</label>
+                                <input type="range" id="sl-ve" min="0.30" max="0.99" step="0.01" value="0.80">
+                                <span class="val" id="v-ve">0.80</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Hospitalization rate (if infected):</label>
+                                <input type="range" id="sl-hosp" min="0.01" max="0.20" step="0.01" value="0.05">
+                                <span class="val" id="v-hosp">0.05</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Vaccine cost per person ($):</label>
+                                <input type="range" id="sl-vcost" min="1" max="50" step="1" value="10">
+                                <span class="val" id="v-vcost">$10</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Hospitalization cost ($):</label>
+                                <input type="range" id="sl-hcost" min="1000" max="50000" step="500" value="10000">
+                                <span class="val" id="v-hcost">$10,000</span>
+                            </div>
+                        </div>
+                        <div id="ev-tree-viz"></div>
+                        <div id="ev-results"></div>
+                    </div>
+                </section>
+
+                <!-- Sensitivity Analysis -->
+                <section id="sensitivity-analysis">
+                    <h2>Sensitivity Analysis</h2>
+                    <p>Every decision analysis rests on assumptions—about probabilities, costs, effectiveness, and other parameters. Some of these assumptions are based on strong evidence; others are educated guesses. Sensitivity analysis is the systematic process of asking: "How would my conclusion change if my assumptions were different?"</p>
+
+                    <h3>Why Sensitivity Analysis Matters</h3>
+                    <p>A decision that is optimal under one set of assumptions may not be optimal under another. If a small change in an uncertain parameter reverses the preferred strategy, we should be cautious about our recommendation and may want to invest in better data before acting. Conversely, if the optimal strategy remains the same across a wide range of plausible parameter values, we can be more confident in our recommendation.</p>
+
+                    <h3>One-Way Sensitivity Analysis</h3>
+                    <p>The simplest form of sensitivity analysis varies one parameter at a time while holding all others constant. For each value of the parameter being varied, we recalculate the expected value of each strategy and observe whether and where the preferred strategy changes. The result is typically displayed as a graph with the parameter value on the horizontal axis and the expected value of each strategy on the vertical axis. The point where two strategy lines cross is the <strong>threshold value</strong>—the parameter value at which the decision-maker would be indifferent between the two strategies.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Threshold Analysis</h3>
+                        <p>A form of sensitivity analysis that identifies the specific parameter value at which the optimal decision changes. At the threshold, the expected values of two strategies are equal. Below the threshold, one strategy is preferred; above it, the other is preferred. Threshold analysis answers the question: "How wrong would this parameter estimate need to be before my decision would change?"</p>
+                    </div>
+
+                    <h3>Interpreting Sensitivity Analysis</h3>
+                    <p>The key output of one-way sensitivity analysis is an understanding of which parameters the decision is most sensitive to—that is, which parameters, if changed within their plausible range, could change the optimal strategy. Parameters that the decision is highly sensitive to deserve the most careful estimation and may warrant additional data collection. Parameters that the decision is insensitive to—even large changes do not affect the conclusion—can be estimated more roughly without concern.</p>
+
+                    <p>Sensitivity analysis also helps communicate results to decision-makers. Rather than presenting a single number ("Vaccination saves $105 per person"), you can present a conditional recommendation: "Vaccination is cost-saving as long as the attack rate exceeds approximately 10%. At the current estimated attack rate of 30%, vaccination is strongly preferred. Even if the attack rate were only half of what we estimate, vaccination would still be cost-saving."</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive One-Way Sensitivity Analysis</h3>
+                        <p>This chart shows how the expected cost of each strategy changes as the attack rate varies. The vertical dashed line marks the threshold—the attack rate at which the decision-maker is indifferent between vaccination and no vaccination. Drag the slider to explore how changing the baseline attack rate affects where the threshold falls relative to your estimate.</p>
+                        <div id="sa-controls" style="margin-bottom: 8px;">
+                            <div class="slider-group">
+                                <label>Vaccine cost per person ($):</label>
+                                <input type="range" id="sl-sa-vcost" min="1" max="50" step="1" value="10">
+                                <span class="val" id="v-sa-vcost">$10</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Hospitalization cost ($):</label>
+                                <input type="range" id="sl-sa-hcost" min="1000" max="50000" step="500" value="10000">
+                                <span class="val" id="v-sa-hcost">$10,000</span>
+                            </div>
+                        </div>
+                        <div id="sa-chart-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight:</strong> Sensitivity analysis does not tell you what the "correct" parameter values are. Instead, it tells you how much the answer depends on each parameter. This is valuable because it directs your attention—and your data collection efforts—to the parameters that matter most for the decision at hand. A parameter that the decision is insensitive to can be estimated roughly without concern. A parameter that the decision is highly sensitive to deserves careful estimation and may warrant additional research before a recommendation is made.
+                    </div>
+                </section>
+
+                <!-- Case Study Switcher -->
+                <section id="case-studies" class="case-study-section">
+                    <h2>Case Studies Across Health Domains</h2>
+                    <div class="case-study-tabs">
+                        <button class="tab-button active" data-panel-id="cancer-screening">Cancer Screening</button>
+                        <button class="tab-button" data-panel-id="infectious-disease">Infectious Disease</button>
+                        <button class="tab-button" data-panel-id="maternal-health">Maternal Health</button>
+                        <button class="tab-button" data-panel-id="mental-health">Mental Health</button>
+                    </div>
+
+                    <div data-panel="cancer-screening" class="case-study-panel active">
+                        <h3>Cancer Screening: Structuring the Decision Tree</h3>
+                        <p>A health ministry must decide whether to implement a population-wide cervical cancer screening program using HPV testing. The decision can be structured as a tree with a decision node (screen vs. no screen) followed by chance nodes for test results (positive/negative), disease status (HPV present/absent), and downstream outcomes (treatment success, cancer progression). The tree reveals that the value of screening depends critically on several parameters: the prevalence of HPV in the target population, the sensitivity and specificity of the HPV test, and the effectiveness and cost of treatment for screen-detected precancerous lesions.</p>
+
+                        <p>Expected value analysis shows that screening is cost-effective when HPV prevalence exceeds a threshold that depends on test accuracy and treatment cost. One-way sensitivity analysis on prevalence reveals the threshold prevalence below which the screening program costs more per QALY gained than the accepted willingness-to-pay threshold. This type of analysis directly informs policy decisions about which populations to prioritize for screening.</p>
+
+                        <p><strong>Key modeling decision:</strong> Should the tree include a branch for "patient does not attend screening"? This depends on whether the analysis is intended to evaluate the screening test itself or the screening program (which includes uptake). If program-level analysis, a compliance branch should be added early in the tree, with an estimated probability of attendance. If the question is purely about the test's clinical value, compliance can be excluded.</p>
+                    </div>
+
+                    <div data-panel="infectious-disease" class="case-study-panel">
+                        <h3>Infectious Disease: Tree Structure and Expected Values</h3>
+                        <p>During the early weeks of a respiratory virus outbreak, a city health department must choose between three strategies: (A) recommend voluntary social distancing, (B) mandate business closures for two weeks, or (C) implement targeted quarantine of exposed individuals. Each strategy has different costs, compliance rates, and effects on transmission.</p>
+
+                        <p>The decision tree begins with a three-branched decision node. Each branch leads to a chance node representing the reproduction number achieved under that strategy (which depends on compliance and effectiveness). From there, chance nodes model the resulting number of infections, hospitalizations, and deaths over a defined time horizon. Terminal values combine health outcomes (deaths averted) and economic costs (lost productivity, healthcare costs).</p>
+
+                        <p>Sensitivity analysis on the reproduction number shows that if the virus is highly transmissible (\(R_0 > 3\)), mandatory closures are preferred despite their high economic cost. If \(R_0\) is moderate (1.5–2.5), targeted quarantine may be sufficient. If \(R_0\) is low (\(< 1.5\)), voluntary distancing achieves nearly the same health outcomes at much lower cost. The threshold analysis identifies the \(R_0\) values at which the preferred strategy changes—information that is directly actionable for public health officials who may have real-time estimates of transmission.</p>
+                    </div>
+
+                    <div data-panel="maternal-health" class="case-study-panel">
+                        <h3>Maternal Health: Problem Formulation</h3>
+                        <p>An obstetrician must decide how to manage a pregnancy complicated by gestational diabetes. Three strategies are considered: (A) dietary management alone, (B) dietary management plus insulin therapy, or (C) dietary management plus oral hypoglycemic agents. The key outcomes are maternal and neonatal complications, including macrosomia (large birth weight), birth injury, cesarean delivery, and neonatal hypoglycemia.</p>
+
+                        <p>Structuring this problem requires careful attention to the time horizon. Short-term outcomes (neonatal complications at delivery) differ from long-term outcomes (maternal type 2 diabetes risk, childhood obesity in offspring). A tree that considers only delivery outcomes may favor a less aggressive strategy, while a tree that includes long-term outcomes may favor tighter glycemic control. The appropriate time horizon depends on the decision-maker's perspective and the purpose of the analysis.</p>
+
+                        <p><strong>Modeling insight:</strong> The probabilities at the chance nodes are conditional on treatment adherence. A patient who is prescribed insulin but does not adhere to the regimen has outcomes similar to dietary management alone. The tree can model this by including an adherence chance node immediately after each treatment decision, with branch probabilities reflecting empirical adherence rates. This makes explicit the role that adherence plays in determining the effectiveness of each strategy—a factor that clinicians often discuss informally but rarely quantify.</p>
+                    </div>
+
+                    <div data-panel="mental-health" class="case-study-panel">
+                        <h3>Mental Health: Expected Value Analysis</h3>
+                        <p>A community health center must decide how to allocate its behavioral health budget between two programs: (A) expanding access to cognitive-behavioral therapy (CBT) for depression, or (B) implementing a new screening-and-referral program for substance use disorders. Both programs compete for the same limited funding.</p>
+
+                        <p>The decision tree for each program models the pathway from intervention to outcome. For CBT expansion, the chance nodes include: patient engagement (will the patient attend enough sessions?), treatment response (will symptoms improve?), and sustained remission (will improvement last?). For the screening program, chance nodes include: screening uptake, positive screening rate, referral acceptance, and treatment engagement.</p>
+
+                        <p>Expected value analysis using QALYs as the outcome metric reveals that the optimal allocation depends heavily on two parameters: the engagement rate for CBT (what proportion of referred patients complete treatment) and the referral-to-treatment conversion rate for the screening program. Threshold analysis shows that if the CBT engagement rate exceeds 60%, expanding CBT is preferred; if it falls below 40%, the screening program generates more QALYs per dollar. Between 40% and 60%, the programs are roughly equivalent, and the decision may turn on other considerations (equity, feasibility, stakeholder preferences) not captured in the expected value analysis.</p>
+                    </div>
+                </section>
+
+                <!-- Chapter Summary -->
+                <section id="chapter-summary" class="chapter-summary">
+                    <h2>Chapter Summary</h2>
+                    <p>This chapter introduced the practical skills needed to structure and analyze decision problems using decision trees. We began with Benjamin Franklin's tragic experience with smallpox inoculation to illustrate the distinction between good decisions and good outcomes—a foundational principle of decision science. We then developed the formal components of decision trees: decision nodes (squares) where the decision-maker chooses, chance nodes (circles) where uncertain events occur, and terminal nodes (triangles) where outcomes are valued.</p>
+
+                    <p>The "averaging out and folding back" procedure provides a systematic method for calculating the expected value of each strategy by working backward through the tree from terminal nodes to the root. This procedure combines probabilities and values to identify the strategy with the highest expected value—the probability-weighted average across all possible outcomes.</p>
+
+                    <p>Sensitivity analysis—particularly one-way sensitivity analysis and threshold analysis—reveals how robust the optimal decision is to changes in key parameters. By varying one parameter at a time and identifying threshold values where the optimal strategy changes, we learn which assumptions matter most for the decision at hand. Parameters that the decision is sensitive to deserve careful estimation; parameters that the decision is insensitive to can be estimated roughly.</p>
+
+                    <p>Together, these tools—problem structuring, tree construction, expected value calculation, and sensitivity analysis—form the core analytical toolkit for decision analysis. In Chapter 3, we will extend this toolkit by introducing Bayes' theorem, which provides a principled method for updating probabilities when new information (such as a test result) becomes available.</p>
+                </section>
+
+                <!-- Key Terms -->
+                <section id="key-terms">
+                    <h2>Key Terms</h2>
+                    <table class="glossary-table">
+                        <thead>
+                            <tr><th>Term</th><th>Definition</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Averaging out and folding back</td><td>The procedure for solving a decision tree by working backward from terminal nodes: "averaging out" calculates expected values at chance nodes by summing probability-weighted outcomes; "folding back" selects the optimal branch at decision nodes.</td></tr>
+                            <tr><td>Baseline</td><td>A reference strategy (often the status quo or "do nothing" option) against which other strategies are compared in a decision analysis.</td></tr>
+                            <tr><td>Chance node</td><td>A point in a decision tree where an uncertain event occurs (depicted as a circle). Each branch represents a possible outcome, labeled with its probability. Probabilities from a chance node must sum to 1.0.</td></tr>
+                            <tr><td>Collectively exhaustive</td><td>A set of outcomes is collectively exhaustive if it includes all possible results—at least one must occur. Combined with mutual exclusivity, this ensures probabilities sum to 1.0.</td></tr>
+                            <tr><td>Conditional probability</td><td>The probability of event A given that event B has occurred, written \(P(A|B)\). In decision trees, branch probabilities are conditional on all preceding events along that pathway.</td></tr>
+                            <tr><td>Decision node</td><td>A point in a decision tree where the decision-maker chooses among alternatives (depicted as a square). Each branch represents an available option.</td></tr>
+                            <tr><td>Decision tree</td><td>A graphical representation of a decision problem showing the sequence of decisions and chance events, along with their associated probabilities and outcome values. Read from left to right.</td></tr>
+                            <tr><td>Expected value (EV)</td><td>The probability-weighted average of all possible outcomes following a particular choice: \(EV = \sum p_i \times V_i\). The strategy with the highest expected value is preferred under expected value maximization.</td></tr>
+                            <tr><td>EVCI (gross)</td><td>Expected Value of Clinical Information—the expected gain in outcome from having access to additional clinical information (e.g., a diagnostic test) before making a decision.</td></tr>
+                            <tr><td>EVCI (net)</td><td>The gross EVCI minus the cost of obtaining the information. If net EVCI is positive, acquiring the additional information is worthwhile.</td></tr>
+                            <tr><td>Independent events</td><td>Two events are independent if the occurrence of one does not affect the probability of the other: \(P(A|B) = P(A)\). In decision trees, independence simplifies probability calculations.</td></tr>
+                            <tr><td>Joint probability</td><td>The probability that two events both occur: \(P(A \cap B) = P(A|B) \times P(B)\). In a decision tree, the probability of reaching a terminal node is the product of all branch probabilities along that pathway.</td></tr>
+                            <tr><td>Multiplication rule</td><td>The rule for calculating joint probabilities: \(P(A \cap B) = P(A|B) \times P(B)\). Applied sequentially along a tree pathway to compute the probability of reaching each terminal node.</td></tr>
+                            <tr><td>Mutually exclusive</td><td>Events are mutually exclusive if they cannot occur simultaneously. Branches from a single chance node must be mutually exclusive.</td></tr>
+                            <tr><td>Outcome</td><td>The consequence at a terminal node, valued in the metric chosen for the analysis (lives saved, QALYs, cost, etc.).</td></tr>
+                            <tr><td>Parameter uncertainty</td><td>Uncertainty about the true value of a model input (probability, cost, effectiveness). Addressed through sensitivity analysis.</td></tr>
+                            <tr><td>Pathway</td><td>A unique route from the initial decision node to a terminal node, passing through a specific sequence of decisions and chance events.</td></tr>
+                            <tr><td>Posterior probability</td><td>The updated probability of an event after incorporating new information (e.g., a test result), calculated using Bayes' theorem.</td></tr>
+                            <tr><td>Prior probability</td><td>The initial probability of an event before new information is obtained, typically based on prevalence or baseline data.</td></tr>
+                            <tr><td>Prevalence</td><td>The proportion of a population that has a particular condition at a given time. Often used as the prior probability in diagnostic decision analyses.</td></tr>
+                            <tr><td>Sensitivity analysis</td><td>A systematic examination of how changes in model parameters affect the results of a decision analysis. Identifies which assumptions matter most for the optimal decision.</td></tr>
+                            <tr><td>Subjective probability</td><td>A probability based on expert judgment rather than empirical data. Used when data are unavailable or insufficient, with the understanding that the estimate should be tested in sensitivity analysis.</td></tr>
+                            <tr><td>Terminal node</td><td>An endpoint of a decision tree (depicted as a triangle) representing a final outcome. Each terminal node is assigned a value reflecting the desirability of that outcome.</td></tr>
+                            <tr><td>Threshold analysis</td><td>A form of sensitivity analysis that identifies the specific parameter value at which the optimal decision changes. At the threshold, the expected values of two strategies are equal.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Chapter Navigation -->
+                <nav class="chapter-nav">
+                    <div class="nav-prev">
+                        <span class="nav-label">Previous:</span>
+                        <a href="ch01-intro-decision-analysis.html" class="nav-link">Chapter 1: Introduction to Decision Analysis</a>
+                    </div>
+                    <div class="nav-next">
+                        <span class="nav-label">Next:</span>
+                        <a href="ch03-bayes-probability-revision.html" class="nav-link">Chapter 3: Bayes' Theorem and Probability Revision</a>
+                    </div>
+                </nav>
+            </main>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // ═══════════════════════════════════════════════════
+        // 1. FRANKLIN INOCULATION DECISION TREE
+        // ═══════════════════════════════════════════════════
+        (function() {
+            const container = document.getElementById('franklin-tree-viz');
+            if (!container) return;
+
+            const W = 780, H = 380;
+            const svg = d3.select(container).append('svg')
+                .attr('viewBox', `0 0 ${W} ${H}`)
+                .attr('width', '100%')
+                .style('max-width', W + 'px')
+                .style('font-family', 'var(--font-sans)');
+
+            const g = svg.append('g');
+
+            // Layout columns
+            const col = [40, 190, 390, 580];
+            // Decision node
+            const decY = H / 2;
+            // Inoculate subtree
+            const inocDieY = 100, inocSurvY = 200;
+            const inocChanceY = (inocDieY + inocSurvY) / 2;
+            // Don't inoculate subtree
+            const natDieY = 250, natSurvY = 340;
+            const natChanceY = (natDieY + natSurvY) / 2;
+
+            const edges = [
+                // Decision branches
+                {x1:col[0]+10, y1:decY, x2:col[1], y2:inocChanceY, label:'Inoculate', above:true},
+                {x1:col[0]+10, y1:decY, x2:col[1], y2:natChanceY, label:"Don't inoculate", above:false},
+                // Inoculate chance branches
+                {x1:col[1]+8, y1:inocChanceY, x2:col[2], y2:inocDieY, label:'Die from inoculation (0.02)', above:true},
+                {x1:col[1]+8, y1:inocChanceY, x2:col[2], y2:inocSurvY, label:'Survive inoculation (0.98)', above:false},
+                // Don't inoculate chance branches
+                {x1:col[1]+8, y1:natChanceY, x2:col[2], y2:natDieY, label:'Die from smallpox (0.14)', above:true},
+                {x1:col[1]+8, y1:natChanceY, x2:col[2], y2:natSurvY, label:'Survive smallpox (0.86)', above:false}
+            ];
+
+            // Draw edges
+            edges.forEach(function(e) {
+                g.append('line')
+                    .attr('x1',e.x1).attr('y1',e.y1).attr('x2',e.x2).attr('y2',e.y2)
+                    .attr('class','tree-edge');
+            });
+
+            // Branch labels with white background
+            function bLabel(x1,y1,x2,y2,txt,above) {
+                const mx = x1 + (x2-x1)*0.5;
+                const my = y1 + (y2-y1)*0.5;
+                const ty = my + (above ? -9 : 15);
+                const t = g.append('text').attr('x',mx).attr('y',ty)
+                    .attr('font-size','11px').attr('fill','#4b5563').attr('font-weight','500')
+                    .attr('text-anchor','middle').text(txt);
+                const bb = t.node().getBBox();
+                g.insert('rect','text:last-of-type')
+                    .attr('x',bb.x-3).attr('y',bb.y-1)
+                    .attr('width',bb.width+6).attr('height',bb.height+2)
+                    .attr('fill','white').attr('rx',2).attr('opacity',0.92);
+            }
+            edges.forEach(function(e){ bLabel(e.x1,e.y1,e.x2,e.y2,e.label,e.above); });
+
+            // Decision node (square)
+            const ns = 12;
+            g.append('rect')
+                .attr('x',col[0]-ns).attr('y',decY-ns).attr('width',ns*2).attr('height',ns*2)
+                .attr('fill','#38a169').attr('stroke','#1B4332').attr('stroke-width',2).attr('rx',2);
+
+            // Chance nodes (circles)
+            [{x:col[1], y:inocChanceY}, {x:col[1], y:natChanceY}].forEach(function(n) {
+                g.append('circle').attr('cx',n.x).attr('cy',n.y).attr('r',9)
+                    .attr('fill','#d69e2e').attr('stroke','#1B4332').attr('stroke-width',2);
+            });
+
+            // Terminal nodes (triangles)
+            const triSize = 9;
+            function drawTri(cx, cy, color) {
+                const pts = [[cx+triSize, cy], [cx-triSize*0.6, cy-triSize*0.7], [cx-triSize*0.6, cy+triSize*0.7]];
+                g.append('polygon')
+                    .attr('points', pts.map(function(p){return p.join(',')}).join(' '))
+                    .attr('fill', color || '#3182ce').attr('stroke','#1B4332').attr('stroke-width',2);
+            }
+            var terminals = [
+                {x:col[2]+12,y:inocDieY, label:'Death', val:'0.00 life years', color:'#e53e3e'},
+                {x:col[2]+12,y:inocSurvY, label:'Immune, alive', val:'~40 life years', color:'#3182ce'},
+                {x:col[2]+12,y:natDieY, label:'Death', val:'0.00 life years', color:'#e53e3e'},
+                {x:col[2]+12,y:natSurvY, label:'Immune, alive', val:'~40 life years', color:'#3182ce'}
+            ];
+            terminals.forEach(function(t) {
+                drawTri(t.x, t.y, t.color);
+                g.append('text').attr('x',t.x+20).attr('y',t.y-4)
+                    .attr('font-size','12px').attr('font-weight','600').attr('fill','#1a202c').text(t.label);
+                g.append('text').attr('x',t.x+20).attr('y',t.y+13)
+                    .attr('font-size','11px').attr('fill','#718096').text(t.val);
+            });
+
+            // EV annotations
+            g.append('text').attr('x',col[1]).attr('y',inocChanceY-22)
+                .attr('font-size','12px').attr('font-weight','700').attr('fill','#d69e2e')
+                .attr('text-anchor','middle').text('EV = 0.98 × 40 = 39.2 yrs');
+            g.append('text').attr('x',col[1]).attr('y',natChanceY+30)
+                .attr('font-size','12px').attr('font-weight','700').attr('fill','#d69e2e')
+                .attr('text-anchor','middle').text('EV = 0.86 × 40 = 34.4 yrs');
+
+            // Legend
+            var leg = svg.append('g').attr('transform','translate(20,20)');
+            leg.append('rect').attr('width',10).attr('height',10).attr('fill','#38a169').attr('rx',1);
+            leg.append('text').attr('x',14).attr('y',9).attr('font-size','11px').attr('fill','#4b5563').text('Decision');
+            leg.append('circle').attr('cx',105).attr('cy',5).attr('r',5).attr('fill','#d69e2e');
+            leg.append('text').attr('x',114).attr('y',9).attr('font-size','11px').attr('fill','#4b5563').text('Chance');
+            var lp = [[202,5],[195,1],[195,9]];
+            leg.append('polygon').attr('points',lp.map(function(p){return p.join(',')}).join(' ')).attr('fill','#3182ce');
+            leg.append('text').attr('x',208).attr('y',9).attr('font-size','11px').attr('fill','#4b5563').text('Terminal');
+        })();
+
+
+        // ═══════════════════════════════════════════════════
+        // 2. INTERACTIVE EV TREE (Vaccination Decision)
+        // ═══════════════════════════════════════════════════
+        (function() {
+            var container = document.getElementById('ev-tree-viz');
+            if (!container) return;
+
+            var W = 800, H = 440;
+            var svg = d3.select(container).append('svg')
+                .attr('viewBox', '0 0 ' + W + ' ' + H)
+                .attr('width', '100%').style('max-width', W + 'px')
+                .style('font-family','var(--font-sans)');
+
+            // Sliders
+            var slAttack  = document.getElementById('sl-attack');
+            var slVE      = document.getElementById('sl-ve');
+            var slHosp    = document.getElementById('sl-hosp');
+            var slVcost   = document.getElementById('sl-vcost');
+            var slHcost   = document.getElementById('sl-hcost');
+
+            function getParams() {
+                return {
+                    attack: +slAttack.value,
+                    ve: +slVE.value,
+                    hosp: +slHosp.value,
+                    vcost: +slVcost.value,
+                    hcost: +slHcost.value
+                };
+            }
+
+            function fmt(v) { return '$' + v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+            function draw() {
+                svg.selectAll('*').remove();
+                var p = getParams();
+                // Update display values
+                document.getElementById('v-attack').textContent = p.attack.toFixed(2);
+                document.getElementById('v-ve').textContent = p.ve.toFixed(2);
+                document.getElementById('v-hosp').textContent = p.hosp.toFixed(2);
+                document.getElementById('v-vcost').textContent = '$' + p.vcost;
+                document.getElementById('v-hcost').textContent = '$' + p.hcost.toLocaleString();
+
+                var g = svg.append('g');
+                var col = [30, 170, 340, 520, 680];
+                var decY = H / 2;
+
+                // Strategy A: Vaccinate
+                var vaccTopY = 80;     // Infected despite vaccine
+                var vaccBotY = 180;    // Protected
+                var vaccChanceY = (vaccTopY + vaccBotY) / 2;
+                // Infected → hospitalized or not
+                var vaccHospY = 50;
+                var vaccNoHospY = 110;
+                var vaccInfChanceY = (vaccHospY + vaccNoHospY) / 2;
+
+                // Strategy B: No vaccine
+                var noVaccInfY = 290;
+                var noVaccNoInfY = 390;
+                var noVaccChanceY = (noVaccInfY + noVaccNoInfY) / 2;
+                // Infected → hospitalized or not
+                var noVaccHospY = 260;
+                var noVaccNoHospY = 320;
+                var noVaccInfChanceY = (noVaccHospY + noVaccNoHospY) / 2;
+
+                // Calculate expected values
+                var residualAttack = p.attack * (1 - p.ve);
+                var advReactionCost = 0.05 * 100; // 5% chance of $100 reaction
+                var evVaccHosp = p.vcost + advReactionCost + p.hcost;
+                var evVaccNoHosp = p.vcost + advReactionCost;
+                var evVaccInf = p.hosp * evVaccHosp + (1-p.hosp) * evVaccNoHosp;
+                var evVaccProtected = p.vcost + advReactionCost;
+                var evA = residualAttack * evVaccInf + (1-residualAttack) * evVaccProtected;
+
+                var evNoVaccHosp = p.hcost;
+                var evNoVaccNoHosp = 0;
+                var evNoVaccInf = p.hosp * evNoVaccHosp + (1-p.hosp) * evNoVaccNoHosp;
+                var evNoVaccNoInf = 0;
+                var evB = p.attack * evNoVaccInf + (1-p.attack) * evNoVaccNoInf;
+
+                var bestIsA = evA <= evB;
+
+                // Draw edges (all at once, labels after)
+                var edges = [
+                    {x1:col[0]+12,y1:decY,x2:col[1],y2:vaccChanceY, lbl:'Vaccinate', above:true},
+                    {x1:col[0]+12,y1:decY,x2:col[1],y2:noVaccChanceY, lbl:'No vaccine', above:false},
+                    // Vacc chance
+                    {x1:col[1]+8,y1:vaccChanceY,x2:col[2],y2:vaccInfChanceY, lbl:'Infected ('+residualAttack.toFixed(3)+')', above:true},
+                    {x1:col[1]+8,y1:vaccChanceY,x2:col[2],y2:vaccBotY, lbl:'Protected ('+(1-residualAttack).toFixed(3)+')', above:false},
+                    // Vacc inf → hosp
+                    {x1:col[2]+8,y1:vaccInfChanceY,x2:col[3],y2:vaccHospY, lbl:'Hospitalized ('+p.hosp.toFixed(2)+')', above:true},
+                    {x1:col[2]+8,y1:vaccInfChanceY,x2:col[3],y2:vaccNoHospY, lbl:'Not hosp. ('+(1-p.hosp).toFixed(2)+')', above:false},
+                    // No vacc chance
+                    {x1:col[1]+8,y1:noVaccChanceY,x2:col[2],y2:noVaccInfChanceY, lbl:'Infected ('+p.attack.toFixed(2)+')', above:true},
+                    {x1:col[1]+8,y1:noVaccChanceY,x2:col[2],y2:noVaccNoInfY, lbl:'Not infected ('+(1-p.attack).toFixed(2)+')', above:false},
+                    // No vacc inf → hosp
+                    {x1:col[2]+8,y1:noVaccInfChanceY,x2:col[3],y2:noVaccHospY, lbl:'Hospitalized ('+p.hosp.toFixed(2)+')', above:true},
+                    {x1:col[2]+8,y1:noVaccInfChanceY,x2:col[3],y2:noVaccNoHospY, lbl:'Not hosp. ('+(1-p.hosp).toFixed(2)+')', above:false},
+                ];
+                edges.forEach(function(e) {
+                    g.append('line').attr('x1',e.x1).attr('y1',e.y1).attr('x2',e.x2).attr('y2',e.y2)
+                        .attr('class','tree-edge');
+                });
+
+                // Branch labels
+                function bLabel(x1,y1,x2,y2,txt,above) {
+                    var mx = x1+(x2-x1)*0.48, my = y1+(y2-y1)*0.48;
+                    var ty = my + (above ? -8 : 14);
+                    var t = g.append('text').attr('x',mx).attr('y',ty)
+                        .attr('font-size','10px').attr('fill','#4b5563').attr('font-weight','500')
+                        .attr('text-anchor','middle').text(txt);
+                    var bb = t.node().getBBox();
+                    g.insert('rect','text:last-of-type')
+                        .attr('x',bb.x-3).attr('y',bb.y-1)
+                        .attr('width',bb.width+6).attr('height',bb.height+2)
+                        .attr('fill','white').attr('rx',2).attr('opacity',0.92);
+                }
+                edges.forEach(function(e){ bLabel(e.x1,e.y1,e.x2,e.y2,e.lbl,e.above); });
+
+                // Decision node
+                var ns = 12;
+                g.append('rect').attr('x',col[0]-ns).attr('y',decY-ns)
+                    .attr('width',ns*2).attr('height',ns*2)
+                    .attr('fill','#38a169').attr('stroke','#1B4332').attr('stroke-width',2).attr('rx',2);
+
+                // Chance nodes
+                var chanceNodes = [
+                    {x:col[1],y:vaccChanceY},{x:col[1],y:noVaccChanceY},
+                    {x:col[2],y:vaccInfChanceY},{x:col[2],y:noVaccInfChanceY}
+                ];
+                chanceNodes.forEach(function(n){
+                    g.append('circle').attr('cx',n.x).attr('cy',n.y).attr('r',8)
+                        .attr('fill','#d69e2e').attr('stroke','#1B4332').attr('stroke-width',2);
+                });
+
+                // Terminal nodes
+                var triS = 8;
+                function drawTri(cx,cy){
+                    var pts=[[cx+triS,cy],[cx-triS*0.6,cy-triS*0.7],[cx-triS*0.6,cy+triS*0.7]];
+                    g.append('polygon').attr('points',pts.map(function(p){return p.join(',')}).join(' '))
+                        .attr('fill','#3182ce').attr('stroke','#1B4332').attr('stroke-width',1.5);
+                }
+                var terms = [
+                    {x:col[3]+10, y:vaccHospY, val: fmt(evVaccHosp)},
+                    {x:col[3]+10, y:vaccNoHospY, val: fmt(evVaccNoHosp)},
+                    {x:col[3]+10, y:vaccBotY, val: fmt(evVaccProtected)},
+                    {x:col[3]+10, y:noVaccHospY, val: fmt(evNoVaccHosp)},
+                    {x:col[3]+10, y:noVaccNoHospY, val: fmt(evNoVaccNoHosp)},
+                    {x:col[3]+10, y:noVaccNoInfY, val: fmt(evNoVaccNoInf)}
+                ];
+                terms.forEach(function(t){
+                    drawTri(t.x, t.y);
+                    g.append('text').attr('x',t.x+16).attr('y',t.y+4)
+                        .attr('font-size','11px').attr('fill','#1a202c').attr('font-weight','600').text(t.val);
+                });
+
+                // EV annotations at chance nodes
+                function evAnnot(x,y,val,yOff) {
+                    var txt = 'EV = ' + fmt(val);
+                    var t = g.append('text').attr('x',x).attr('y',y+yOff)
+                        .attr('font-size','11px').attr('font-weight','700').attr('fill','#b7791f')
+                        .attr('text-anchor','middle').text(txt);
+                    var bb = t.node().getBBox();
+                    g.insert('rect','text:last-of-type')
+                        .attr('x',bb.x-3).attr('y',bb.y-1).attr('width',bb.width+6).attr('height',bb.height+2)
+                        .attr('fill','#fffff0').attr('rx',2).attr('opacity',0.95);
+                }
+                evAnnot(col[2], vaccInfChanceY, evVaccInf, -18);
+                evAnnot(col[1], vaccChanceY, evA, -20);
+                evAnnot(col[2], noVaccInfChanceY, evNoVaccInf, -18);
+                evAnnot(col[1], noVaccChanceY, evB, 24);
+
+                // Results display
+                var resDiv = document.getElementById('ev-results');
+                resDiv.innerHTML =
+                    '<div class="ev-result '+(bestIsA?'best':'other')+'">Strategy A (Vaccinate): Expected cost = '+fmt(evA)+' per person'+(bestIsA?' ✓ Preferred':'')+'</div>' +
+                    '<div class="ev-result '+(bestIsA?'other':'best')+'">Strategy B (No vaccine): Expected cost = '+fmt(evB)+' per person'+(!bestIsA?' ✓ Preferred':'')+'</div>';
+            }
+
+            draw();
+            [slAttack,slVE,slHosp,slVcost,slHcost].forEach(function(s){
+                s.addEventListener('input', draw);
+            });
+        })();
+
+
+        // ═══════════════════════════════════════════════════
+        // 3. SENSITIVITY ANALYSIS CHART
+        // ═══════════════════════════════════════════════════
+        (function() {
+            var container = document.getElementById('sa-chart-viz');
+            if (!container) return;
+
+            var margin = {top:30, right:30, bottom:50, left:70};
+            var W = 720, H = 380;
+            var w = W - margin.left - margin.right;
+            var h = H - margin.top - margin.bottom;
+
+            var svg = d3.select(container).append('svg')
+                .attr('viewBox','0 0 '+W+' '+H)
+                .attr('width','100%').style('max-width',W+'px')
+                .style('font-family','var(--font-sans)');
+
+            var chart = svg.append('g').attr('transform','translate('+margin.left+','+margin.top+')');
+
+            var slSAVcost = document.getElementById('sl-sa-vcost');
+            var slSAHcost = document.getElementById('sl-sa-hcost');
+
+            function drawSA() {
+                chart.selectAll('*').remove();
+                var vcost = +slSAVcost.value;
+                var hcost = +slSAHcost.value;
+                document.getElementById('v-sa-vcost').textContent = '$' + vcost;
+                document.getElementById('v-sa-hcost').textContent = '$' + hcost.toLocaleString();
+
+                var hospRate = 0.05;
+                var ve = 0.80;
+                var advCost = 0.05 * 100;
+
+                // Generate data: attack rate from 0.01 to 0.60
+                var data = [];
+                for (var a = 0.01; a <= 0.61; a += 0.01) {
+                    var residual = a * (1 - ve);
+                    var evA = vcost + advCost + residual * hospRate * hcost;
+                    var evB = a * hospRate * hcost;
+                    data.push({attack: +a.toFixed(2), evA: evA, evB: evB});
+                }
+
+                // Find threshold
+                var threshold = null;
+                for (var i = 1; i < data.length; i++) {
+                    var diffPrev = data[i-1].evA - data[i-1].evB;
+                    var diffCurr = data[i].evA - data[i].evB;
+                    if (diffPrev * diffCurr <= 0) {
+                        // Linear interpolation
+                        var t = diffPrev / (diffPrev - diffCurr);
+                        threshold = data[i-1].attack + t * (data[i].attack - data[i-1].attack);
+                        break;
+                    }
+                }
+
+                var x = d3.scaleLinear().domain([0, 0.60]).range([0, w]);
+                var maxY = d3.max(data, function(d){ return Math.max(d.evA, d.evB); }) * 1.15;
+                var y = d3.scaleLinear().domain([0, maxY]).range([h, 0]);
+
+                // Axes
+                chart.append('g').attr('class','sa-axis')
+                    .attr('transform','translate(0,'+h+')')
+                    .call(d3.axisBottom(x).ticks(8).tickFormat(function(d){return (d*100).toFixed(0)+'%';}));
+                chart.append('g').attr('class','sa-axis')
+                    .call(d3.axisLeft(y).ticks(6).tickFormat(function(d){return '$'+d.toFixed(0);}));
+
+                // Axis labels
+                chart.append('text').attr('x',w/2).attr('y',h+42)
+                    .attr('text-anchor','middle').attr('font-size','13px').attr('fill','#4b5563')
+                    .text('Attack Rate');
+                chart.append('text').attr('transform','rotate(-90)')
+                    .attr('x',-h/2).attr('y',-55)
+                    .attr('text-anchor','middle').attr('font-size','13px').attr('fill','#4b5563')
+                    .text('Expected Cost per Person');
+
+                // Lines
+                var lineA = d3.line().x(function(d){return x(d.attack);}).y(function(d){return y(d.evA);});
+                var lineB = d3.line().x(function(d){return x(d.attack);}).y(function(d){return y(d.evB);});
+
+                chart.append('path').datum(data).attr('d',lineA)
+                    .attr('fill','none').attr('stroke','#38a169').attr('stroke-width',2.5);
+                chart.append('path').datum(data).attr('d',lineB)
+                    .attr('fill','none').attr('stroke','#e53e3e').attr('stroke-width',2.5);
+
+                // Threshold line
+                if (threshold !== null && threshold >= 0 && threshold <= 0.60) {
+                    var tx = x(threshold);
+                    chart.append('line').attr('x1',tx).attr('y1',0).attr('x2',tx).attr('y2',h)
+                        .attr('class','threshold-line').attr('stroke','#805ad5');
+                    chart.append('text').attr('x',tx).attr('y',-8)
+                        .attr('text-anchor','middle').attr('font-size','12px').attr('font-weight','700')
+                        .attr('fill','#805ad5').text('Threshold: '+(threshold*100).toFixed(1)+'%');
+
+                    // Region labels
+                    if (tx > 80) {
+                        chart.append('text').attr('x',tx/2).attr('y',20)
+                            .attr('text-anchor','middle').attr('font-size','11px').attr('fill','#e53e3e')
+                            .attr('font-weight','600').text('No vaccine preferred');
+                    }
+                    if (tx < w - 80) {
+                        chart.append('text').attr('x',(tx+w)/2).attr('y',20)
+                            .attr('text-anchor','middle').attr('font-size','11px').attr('fill','#38a169')
+                            .attr('font-weight','600').text('Vaccinate preferred');
+                    }
+                }
+
+                // Legend
+                var lg = chart.append('g').attr('transform','translate('+(w-180)+','+(h-60)+')');
+                lg.append('line').attr('x1',0).attr('y1',0).attr('x2',20).attr('y2',0)
+                    .attr('stroke','#38a169').attr('stroke-width',2.5);
+                lg.append('text').attr('x',25).attr('y',4).attr('font-size','12px').attr('fill','#4b5563').text('Vaccinate (A)');
+                lg.append('line').attr('x1',0).attr('y1',22).attr('x2',20).attr('y2',22)
+                    .attr('stroke','#e53e3e').attr('stroke-width',2.5);
+                lg.append('text').attr('x',25).attr('y',26).attr('font-size','12px').attr('fill','#4b5563').text('No vaccine (B)');
+            }
+
+            drawSA();
+            slSAVcost.addEventListener('input', drawSA);
+            slSAHcost.addEventListener('input', drawSA);
+        })();
+
+    });
+    </script>
+
+    <!-- KaTeX auto-render: Must come AFTER all other scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "\\[", right: "\\]", display: true},
+                    {left: "\\(", right: "\\)", display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+
+    <script src="../js/textbook.js"></script>
+</body>
+</html>

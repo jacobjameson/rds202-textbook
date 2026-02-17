@@ -1,0 +1,13 @@
+# Source materials (course exports, not for public distribution)
+source-materials/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

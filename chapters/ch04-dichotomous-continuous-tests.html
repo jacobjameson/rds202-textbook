@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 4: Tests with Dichotomous and Continuous Results - Decision Science for Public Health</title>
+    <link rel="stylesheet" href="../css/theme.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .svg-tree { font-family: var(--font-sans); }
+        .tree-edge { stroke: #64748b; stroke-width: 1.5px; fill: none; }
+        .slider-group { margin: 10px 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .slider-group label { min-width: 200px; font-size: 14px; color: var(--color-neutral-700); font-weight: 500; }
+        .slider-group input[type=range] { flex: 1; min-width: 120px; accent-color: var(--color-primary); }
+        .slider-group .val { min-width: 55px; text-align: right; font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--color-primary-dark); }
+        .two-by-two { border-collapse: collapse; margin: 1em auto; text-align: center; }
+        .two-by-two th, .two-by-two td { border: 2px solid #94a3b8; padding: 14px 22px; font-size: 14px; min-width: 100px; }
+        .two-by-two th { background: var(--color-primary); color: white; font-weight: 600; }
+        .two-by-two .cell-tp { background: #c6f6d5; font-weight: 700; color: #22543d; }
+        .two-by-two .cell-fp { background: #fed7d7; font-weight: 700; color: #742a2a; }
+        .two-by-two .cell-fn { background: #fefcbf; font-weight: 700; color: #744210; }
+        .two-by-two .cell-tn { background: #bee3f8; font-weight: 700; color: #2a4365; }
+        .two-by-two .row-label { background: #f7fafc; font-weight: 600; color: var(--color-neutral-700); text-align: right; }
+        .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+        .metric-card { padding: 14px 18px; border-radius: var(--radius-sm); border-left: 4px solid var(--color-primary); background: var(--color-primary-lighter); }
+        .metric-card .metric-name { font-weight: 600; font-size: 13px; color: var(--color-primary-dark); margin-bottom: 4px; }
+        .metric-card .metric-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--color-primary-dark); }
+        .metric-card .metric-formula { font-size: 12px; color: var(--color-neutral-600); margin-top: 2px; }
+        .glossary-table { width: 100%; border-collapse: collapse; margin: 1.2em 0; }
+        .glossary-table th { background: var(--color-primary); color: #fff; padding: 10px 14px; text-align: left; font-size: 14px; }
+        .glossary-table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 14px; vertical-align: top; }
+        .glossary-table tr:nth-child(even) { background: #f8faf9; }
+        .glossary-table td:first-child { font-weight: 600; white-space: nowrap; min-width: 180px; color: var(--color-primary-dark); }
+        .odds-converter { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px; background: #f7fafc; border-radius: var(--radius-sm); margin: 14px 0; }
+        .odds-converter label { font-weight: 600; font-size: 13px; color: var(--color-neutral-700); }
+        .odds-converter input { width: 80px; padding: 6px 10px; border: 2px solid #cbd5e0; border-radius: 4px; font-family: var(--font-mono); font-size: 14px; text-align: center; }
+        .odds-converter .arrow { font-size: 20px; color: var(--color-primary); font-weight: 700; }
+        .odds-converter .result { font-family: var(--font-mono); font-weight: 700; font-size: 16px; color: var(--color-primary-dark); min-width: 80px; }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">Decision Science <span>for Public Health</span></div>
+        <a href="../index.html" class="navbar-home">Home</a>
+    </nav>
+
+    <!-- Main Content Container -->
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Chapter 4: Tests with Dichotomous and Continuous Results</h3>
+                    <ul class="section-links">
+                        <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#diagnostic-warmup">Diagnostic Information Warm-up</a></li>
+                        <li><a href="#likelihood-ratios">Likelihood Ratios</a></li>
+                        <li><a href="#odds-lr-bayes">The Odds-LR Form of Bayes</a></li>
+                        <li><a href="#continuous-tests">Continuous Test Results</a></li>
+                        <li><a href="#cutoff-points">Changing Cutoff Points</a></li>
+                        <li><a href="#optimal-criterion">The Optimal Positivity Criterion</a></li>
+                        <li><a href="#case-studies">Case Studies</a></li>
+                        <li><a href="#chapter-summary">Chapter Summary</a></li>
+                        <li><a href="#key-terms">Key Terms</a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Other Chapters</h3>
+                    <ul class="chapter-links">
+                        <li><a href="ch03-bayes-probability-revision.html">Chapter 3: Bayes' Theorem and Probability Revision</a></li>
+                        <li><a href="ch05-continuous-categorical-tests.html">Chapter 5: Tests with Continuous and Categorical Results</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Chapter Header -->
+                <header class="chapter-header">
+                    <div class="part-label">Part II: Diagnostic Testing and Information</div>
+                    <h1>Chapter 4: Tests with Dichotomous and Continuous Results</h1>
+                    <p class="chapter-subtitle">Many health tests produce continuous measurements rather than simple positive/negative results. Public health practitioners must understand how to evaluate continuous test results and choose optimal cutoff points that balance sensitivity and specificity for specific decision contexts.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="learning-objectives">
+                    <h2>Learning Objectives</h2>
+                    <ul>
+                        <li>Calculate the true positive rate (TPR), false positive rate (FPR), true negative rate (TNR), and false negative rate (FNR) from a 2×2 table</li>
+                        <li>Define likelihood ratios and explain their advantages over sensitivity/specificity</li>
+                        <li>Calculate likelihood ratios for positive and negative test results</li>
+                        <li>Convert between probabilities and odds</li>
+                        <li>Apply the odds-likelihood ratio form of Bayes' Theorem</li>
+                        <li>Explain how continuous test results relate to dichotomous interpretations</li>
+                        <li>Evaluate how changing cutoff points affects test characteristics</li>
+                        <li>Apply receiver operating characteristic (ROC) curves to assess test performance</li>
+                        <li>Determine optimal cutoff points for specific decision contexts</li>
+                    </ul>
+                </section>
+
+                <!-- Introduction Section -->
+                <section id="introduction">
+                    <h2>Introduction</h2>
+                    <p>In Chapter 3, we used Bayes' theorem to update the probability of disease given a test result. We worked with tests that produced dichotomous (binary) results—positive or negative—and characterized them by their sensitivity (true positive rate) and specificity (true negative rate). This framework is powerful but incomplete. In clinical practice, many important diagnostic tests do not naturally produce binary results. A blood glucose level, a PSA measurement, a blood pressure reading, a depression screening score—these are all continuous measurements that must be interpreted.</p>
+
+                    <p>When a test produces a continuous result, the question becomes: at what value do we call the result "positive" versus "negative"? This cutoff point (also called the positivity criterion) determines the test's sensitivity and specificity. Move the cutoff in one direction and sensitivity increases but specificity decreases; move it the other way and the tradeoff reverses. The choice of cutoff is not a purely technical matter—it depends on the clinical context, the consequences of false positives versus false negatives, and the decision that will be made based on the test result.</p>
+
+                    <p>This chapter introduces two important extensions. First, we develop likelihood ratios as an alternative to sensitivity and specificity—one that is often more intuitive and easier to work with in clinical settings. Second, we examine how continuous test results are transformed into dichotomous decisions through cutoff points, how the receiver operating characteristic (ROC) curve captures the tradeoff between sensitivity and specificity, and how decision analysis can identify the optimal cutoff for a given clinical context.</p>
+                </section>
+
+                <!-- Diagnostic Information Warm-up -->
+                <section id="diagnostic-warmup">
+                    <h2>Diagnostic Information Warm-up</h2>
+                    <p>Before introducing new concepts, let us review and consolidate the diagnostic testing framework from Chapter 3. The foundation of diagnostic test evaluation is the 2×2 table, which cross-classifies test results against true disease status.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive 2×2 Diagnostic Table</h3>
+                        <p>Adjust the prevalence, sensitivity, and specificity below to see how the 2×2 table changes. The table shows results for a hypothetical population of 10,000 people. Watch how the numbers in each cell shift as you change parameters.</p>
+                        <div id="twoxtwo-controls" style="margin-bottom: 12px;">
+                            <div class="slider-group">
+                                <label>Prevalence:</label>
+                                <input type="range" id="sl-prev" min="0.01" max="0.50" step="0.01" value="0.10">
+                                <span class="val" id="v-prev">0.10</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Sensitivity (TPR):</label>
+                                <input type="range" id="sl-sens" min="0.50" max="0.99" step="0.01" value="0.90">
+                                <span class="val" id="v-sens">0.90</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Specificity (TNR):</label>
+                                <input type="range" id="sl-spec" min="0.50" max="0.99" step="0.01" value="0.85">
+                                <span class="val" id="v-spec">0.85</span>
+                            </div>
+                        </div>
+                        <div id="twoxtwo-table-viz"></div>
+                        <div id="twoxtwo-metrics"></div>
+                    </div>
+
+                    <p>The four cells of the 2×2 table define four important conditional probabilities. The <strong>true positive rate</strong> (TPR, sensitivity) is the probability of a positive test given disease: \(P(T^+|D^+)\). The <strong>false positive rate</strong> (FPR) is the probability of a positive test given no disease: \(P(T^+|D^-) = 1 - \text{specificity}\). The <strong>true negative rate</strong> (TNR, specificity) is the probability of a negative test given no disease: \(P(T^-|D^-)\). The <strong>false negative rate</strong> (FNR) is the probability of a negative test given disease: \(P(T^-|D^+) = 1 - \text{sensitivity}\).</p>
+
+                    <p>Two additional quantities are clinically important. The <strong>positive predictive value</strong> (PPV) is the probability of disease given a positive test: \(P(D^+|T^+)\). The <strong>negative predictive value</strong> (NPV) is the probability of no disease given a negative test: \(P(D^-|T^-)\). Unlike sensitivity and specificity, PPV and NPV depend on disease prevalence—a crucial point for public health practitioners interpreting test results in populations with different baseline disease rates.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Positive and Negative Predictive Values</h3>
+                        <p>The <strong>positive predictive value</strong> (PPV) is the proportion of people with a positive test who truly have the disease. The <strong>negative predictive value</strong> (NPV) is the proportion of people with a negative test who truly do not have the disease. Both depend on prevalence: as prevalence increases, PPV increases and NPV decreases; as prevalence decreases, PPV decreases and NPV increases. This is why the same test performs very differently in high-prevalence and low-prevalence settings.</p>
+                    </div>
+                </section>
+
+                <!-- Likelihood Ratios -->
+                <section id="likelihood-ratios">
+                    <h2>Likelihood Ratios</h2>
+                    <p>Sensitivity and specificity are useful properties of a test, but they have a practical limitation: to calculate PPV and NPV, you need to combine them with prevalence using Bayes' theorem, which involves a somewhat complex calculation. <strong>Likelihood ratios</strong> offer an elegant alternative that simplifies this process considerably.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Likelihood Ratio</h3>
+                        <p>A <strong>likelihood ratio</strong> compares the probability of a test result in people with the disease to the probability of the same result in people without the disease. The <strong>positive likelihood ratio</strong> (LR+) is the ratio of the true positive rate to the false positive rate: \(LR^+ = \frac{TPR}{FPR} = \frac{\text{sensitivity}}{1 - \text{specificity}}\). The <strong>negative likelihood ratio</strong> (LR−) is the ratio of the false negative rate to the true negative rate: \(LR^- = \frac{FNR}{TNR} = \frac{1 - \text{sensitivity}}{\text{specificity}}\). A good test has LR+ much greater than 1 (a positive result is much more likely in disease than no disease) and LR− close to 0 (a negative result is much less likely in disease than no disease).</p>
+                    </div>
+
+                    <h3>Interpreting Likelihood Ratios</h3>
+                    <p>Likelihood ratios have an intuitive interpretation: they tell you how much a test result should change your belief about the presence of disease. An LR+ of 10 means that a positive test result is 10 times more likely in someone with the disease than in someone without. An LR− of 0.1 means that a negative result is only one-tenth as likely in someone with the disease as in someone without (making disease much less likely after a negative test).</p>
+
+                    <p>As a rough guide: an LR+ above 10 or an LR− below 0.1 represents a strong test result that substantially shifts the probability of disease. An LR+ between 5 and 10, or an LR− between 0.1 and 0.2, represents a moderate shift. An LR+ between 2 and 5 or an LR− between 0.2 and 0.5 represents a small shift. An LR+ near 1 or an LR− near 1 provides essentially no diagnostic information—the test result does not meaningfully change the probability of disease.</p>
+
+                    <h3>Why Likelihood Ratios Are Useful</h3>
+                    <p>Likelihood ratios have three key advantages over sensitivity and specificity. First, they combine sensitivity and specificity into a single number that directly quantifies the diagnostic power of a test result. Second, they do not depend on disease prevalence—the same likelihood ratio applies regardless of the baseline probability of disease. Third, they integrate seamlessly with the odds form of Bayes' theorem, making it easy to update probabilities without the complex algebra required by the standard form. This last advantage is the subject of the next section.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight:</strong> Sensitivity and specificity tell you about the test in isolation—how well it performs in people with and without disease. Likelihood ratios tell you about the <em>impact</em> of a test result—how much it should change your belief about disease. For clinical decision-making, the impact is usually what matters most.
+                    </div>
+                </section>
+
+                <!-- The Odds-Likelihood Ratio Form of Bayes -->
+                <section id="odds-lr-bayes">
+                    <h2>The Odds-Likelihood Ratio Form of Bayes' Theorem</h2>
+                    <p>The standard form of Bayes' theorem, while mathematically precise, can be cumbersome to apply in clinical settings. The <strong>odds-likelihood ratio form</strong> provides an equivalent but much simpler computational approach.</p>
+
+                    <h3>Odds: An Alternative Way to Express Probability</h3>
+                    <p>Most people are familiar with probability as a number between 0 and 1. An alternative representation is <strong>odds</strong>: the ratio of the probability that an event occurs to the probability that it does not. If the probability of disease is \(p\), then the odds of disease are:</p>
+
+                    <p>\[ \text{Odds} = \frac{p}{1 - p} \]</p>
+
+                    <p>Conversely, to convert odds back to probability:</p>
+
+                    <p>\[ p = \frac{\text{Odds}}{1 + \text{Odds}} \]</p>
+
+                    <p>For example, a probability of 0.20 (20%) corresponds to odds of \(\frac{0.20}{0.80} = 0.25\), or equivalently "1 to 4" (one case of disease for every four without). A probability of 0.50 corresponds to odds of 1.0 ("even odds").</p>
+
+                    <div class="graph-container">
+                        <h3>Probability-Odds Converter</h3>
+                        <p>Use this tool to convert between probability and odds. Enter a value in either field and the other updates automatically.</p>
+                        <div class="odds-converter">
+                            <label>Probability:</label>
+                            <input type="number" id="inp-prob" min="0.001" max="0.999" step="0.01" value="0.20">
+                            <span class="arrow">&harr;</span>
+                            <label>Odds:</label>
+                            <span class="result" id="out-odds">0.25</span>
+                        </div>
+                    </div>
+
+                    <h3>The Formula</h3>
+                    <p>The odds-likelihood ratio form of Bayes' theorem states:</p>
+
+                    <p>\[ \text{Posterior odds} = \text{Prior odds} \times \text{Likelihood ratio} \]</p>
+
+                    <p>This remarkably simple formula says: to update your belief about disease after a test result, convert your prior probability to odds, multiply by the appropriate likelihood ratio (LR+ for a positive test, LR− for a negative test), and convert the result back to probability.</p>
+
+                    <h3>A Worked Example</h3>
+                    <p>Suppose a patient has a prior probability of disease of 0.10 (10%). A diagnostic test with sensitivity 0.90 and specificity 0.85 is performed and comes back positive. What is the posterior probability of disease?</p>
+
+                    <p>First, calculate the likelihood ratios:</p>
+                    <p>\[ LR^+ = \frac{0.90}{1 - 0.85} = \frac{0.90}{0.15} = 6.0 \]</p>
+
+                    <p>Next, convert the prior probability to odds:</p>
+                    <p>\[ \text{Prior odds} = \frac{0.10}{1 - 0.10} = \frac{0.10}{0.90} = 0.111 \]</p>
+
+                    <p>Apply the formula:</p>
+                    <p>\[ \text{Posterior odds} = 0.111 \times 6.0 = 0.667 \]</p>
+
+                    <p>Convert back to probability:</p>
+                    <p>\[ P(D^+|T^+) = \frac{0.667}{1 + 0.667} = \frac{0.667}{1.667} = 0.40 \]</p>
+
+                    <p>The posterior probability of disease, given the positive test, is 40%. This matches the result you would obtain using the standard form of Bayes' theorem, but the calculation is much more straightforward—especially when updating sequentially with multiple test results.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive Odds-LR Bayesian Updater</h3>
+                        <p>Adjust the prior probability and test characteristics to see the step-by-step Bayesian update using the odds-LR method. The visualization shows how prior odds are multiplied by the likelihood ratio to produce posterior odds, which are then converted back to probability.</p>
+                        <div id="olr-controls" style="margin-bottom: 8px;">
+                            <div class="slider-group">
+                                <label>Prior probability of disease:</label>
+                                <input type="range" id="sl-olr-prior" min="0.01" max="0.50" step="0.01" value="0.10">
+                                <span class="val" id="v-olr-prior">0.10</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Sensitivity:</label>
+                                <input type="range" id="sl-olr-sens" min="0.50" max="0.99" step="0.01" value="0.90">
+                                <span class="val" id="v-olr-sens">0.90</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Specificity:</label>
+                                <input type="range" id="sl-olr-spec" min="0.50" max="0.99" step="0.01" value="0.85">
+                                <span class="val" id="v-olr-spec">0.85</span>
+                            </div>
+                        </div>
+                        <div id="olr-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight: Sequential Testing.</strong> One of the greatest advantages of the odds-LR form is that it naturally handles sequential test results. If you perform a second test after the first, simply use the posterior odds from the first test as the prior odds for the second, and multiply by the second test's likelihood ratio. This assumes conditional independence of the tests (given disease status), which is often approximately true for tests that measure different aspects of a disease.
+                    </div>
+                </section>
+
+                <!-- Continuous Test Results -->
+                <section id="continuous-tests">
+                    <h2>Continuous Test Results</h2>
+                    <p>So far, we have treated test results as dichotomous: positive or negative. But many clinical tests produce continuous measurements. Blood glucose, PSA (prostate-specific antigen), blood pressure, hemoglobin A1c, serum creatinine, depression screening scores—these are all numbers on a continuous scale. To use these results in the Bayesian framework, we must first convert them to a dichotomous interpretation by choosing a <strong>cutoff point</strong> (also called the positivity criterion).</p>
+
+                    <h3>The Distribution of Test Results</h3>
+                    <p>When a continuous test is applied to a population, the distribution of results typically differs between people with the disease and people without. Consider a hypothetical biomarker test for a disease. People without the disease tend to have lower values (centered around some mean), while people with the disease tend to have higher values (centered around a higher mean). However, the two distributions overlap—some healthy people have high values, and some diseased people have low values.</p>
+
+                    <p>This overlap is the fundamental source of diagnostic error. No matter where you place the cutoff, some people will be misclassified. People with the disease whose values fall below the cutoff will be false negatives. People without the disease whose values fall above the cutoff will be false positives. The cutoff determines the tradeoff between these two types of error.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive Distribution and Cutoff Explorer</h3>
+                        <p>The two overlapping distributions show test values for people without disease (blue) and with disease (red). Drag the cutoff slider to see how sensitivity and specificity change. Notice the tradeoff: moving the cutoff left increases sensitivity (catching more true cases) but decreases specificity (creating more false positives).</p>
+                        <div id="dist-controls" style="margin-bottom: 8px;">
+                            <div class="slider-group">
+                                <label>Cutoff value:</label>
+                                <input type="range" id="sl-cutoff" min="20" max="80" step="1" value="50">
+                                <span class="val" id="v-cutoff">50</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Separation between distributions:</label>
+                                <input type="range" id="sl-sep" min="10" max="40" step="1" value="25">
+                                <span class="val" id="v-sep">25</span>
+                            </div>
+                        </div>
+                        <div id="dist-viz"></div>
+                        <div id="dist-metrics"></div>
+                    </div>
+                </section>
+
+                <!-- Changing Cutoff Points -->
+                <section id="cutoff-points">
+                    <h2>Changing Cutoff Points</h2>
+                    <p>The choice of cutoff point involves a fundamental tradeoff. Lowering the cutoff (making it easier to test positive) increases sensitivity—more diseased people are correctly identified—but decreases specificity—more healthy people are incorrectly flagged. Raising the cutoff has the opposite effect: fewer false positives but more false negatives.</p>
+
+                    <p>Which direction should you move the cutoff? The answer depends on the clinical context. If missing a disease has catastrophic consequences (such as a rapidly fatal cancer that is curable when caught early), you want high sensitivity, even at the cost of lower specificity and more false positives. The false positives will undergo further testing, but missing a true case could be fatal. Conversely, if the consequences of a false positive are severe (such as an invasive biopsy with significant complications), you may prefer high specificity to minimize unnecessary procedures, accepting that some cases will be missed.</p>
+
+                    <p>This tradeoff is captured by the <strong>receiver operating characteristic (ROC) curve</strong>, one of the most important tools in diagnostic test evaluation.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: ROC Curve</h3>
+                        <p>A receiver operating characteristic (ROC) curve is a plot of sensitivity (true positive rate) on the vertical axis against 1 − specificity (false positive rate) on the horizontal axis, for all possible cutoff values. Each point on the curve corresponds to a different cutoff. The curve traces out the complete set of sensitivity/specificity tradeoffs available for a given test. A perfect test would pass through the upper-left corner (sensitivity = 1, FPR = 0). A useless test (one that provides no diagnostic information) would fall along the diagonal line from (0,0) to (1,1).</p>
+                    </div>
+
+                    <h3>Area Under the ROC Curve (AUC)</h3>
+                    <p>The area under the ROC curve (AUC) provides a single summary measure of a test's discriminatory ability across all possible cutoffs. The AUC ranges from 0.5 (no discrimination—equivalent to a coin flip) to 1.0 (perfect discrimination). An AUC of 0.5 means the test is no better than random guessing. An AUC of 0.8 means that if you randomly select one person with the disease and one without, the test will correctly assign a higher value to the diseased person 80% of the time.</p>
+
+                    <p>While AUC is a useful summary, it does not tell you which cutoff to use. Two tests with the same AUC may have very different sensitivity/specificity profiles at clinically relevant cutoffs. For this reason, decision analysis often focuses on specific operating points rather than overall AUC.</p>
+                </section>
+
+                <!-- The Optimal Positivity Criterion -->
+                <section id="optimal-criterion">
+                    <h2>The Optimal Positivity Criterion</h2>
+                    <p>Given that different cutoffs produce different sensitivity/specificity tradeoffs, how should you choose the optimal cutoff? Decision analysis provides a principled answer: the optimal cutoff depends on the prevalence of disease, the consequences of each type of error (false positive and false negative), and the values of the decision-maker.</p>
+
+                    <h3>The Decision-Analytic Approach</h3>
+                    <p>To find the optimal cutoff, you can build a decision tree for each possible cutoff value. At each cutoff, the tree has specific sensitivity and specificity values, which determine the probabilities of true positives, false positives, true negatives, and false negatives. Each of these outcomes has an associated value (or cost). The optimal cutoff is the one that maximizes expected value (or minimizes expected cost) across all possible outcomes.</p>
+
+                    <p>Formally, the expected value at any cutoff depends on:</p>
+                    <p>\[ EV = \text{Prev} \times [\text{Sens} \times V_{TP} + (1-\text{Sens}) \times V_{FN}] + (1-\text{Prev}) \times [(1-\text{Spec}) \times V_{FP} + \text{Spec} \times V_{TN}] \]</p>
+
+                    <p>where \(V_{TP}\), \(V_{FN}\), \(V_{FP}\), and \(V_{TN}\) are the values (or costs) associated with each outcome. The optimal cutoff maximizes this expected value.</p>
+
+                    <h3>The Slope of the ROC Curve</h3>
+                    <p>There is an elegant mathematical result connecting the optimal cutoff to the ROC curve. The optimal operating point on the ROC curve is the point where the slope of the curve equals a threshold that depends on prevalence and the relative costs of errors:</p>
+
+                    <p>\[ \text{Optimal slope} = \frac{1 - \text{Prev}}{\text{Prev}} \times \frac{C_{FP}}{C_{FN}} \]</p>
+
+                    <p>where \(C_{FP}\) is the cost of a false positive and \(C_{FN}\) is the cost of a false negative. When disease is rare and false positives are costly, the optimal slope is steep—you need a very high cutoff (prioritizing specificity). When disease is common and false negatives are costly, the optimal slope is gentle—you use a lower cutoff (prioritizing sensitivity).</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive ROC Curve with Adjustable Threshold</h3>
+                        <p>This visualization shows the ROC curve for a test. The dot on the curve shows the current operating point determined by the cutoff value. Adjust the cutoff to move along the curve and observe how sensitivity and specificity change. The shaded area under the curve represents the AUC.</p>
+                        <div id="roc-controls" style="margin-bottom: 8px;">
+                            <div class="slider-group">
+                                <label>Cutoff (move along ROC):</label>
+                                <input type="range" id="sl-roc-cutoff" min="0" max="100" step="1" value="50">
+                                <span class="val" id="v-roc-cutoff">50</span>
+                            </div>
+                            <div class="slider-group">
+                                <label>Test quality (AUC):</label>
+                                <input type="range" id="sl-roc-auc" min="0.55" max="0.98" step="0.01" value="0.85">
+                                <span class="val" id="v-roc-auc">0.85</span>
+                            </div>
+                        </div>
+                        <div id="roc-curve-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight:</strong> There is no universally "correct" cutoff for a diagnostic test. The optimal cutoff depends on the clinical context: the prevalence of disease, the consequences of false positives versus false negatives, and the values of the decision-maker. A screening test in a healthy population may use a different cutoff than the same test used for confirmatory diagnosis in a symptomatic patient. Decision analysis makes this context-dependence explicit and provides a principled method for choosing the cutoff that best serves the specific decision at hand.
+                    </div>
+                </section>
+
+                <!-- Case Study Switcher -->
+                <section id="case-studies" class="case-study-section">
+                    <h2>Case Studies Across Health Domains</h2>
+                    <div class="case-study-tabs">
+                        <button class="tab-button active" data-panel-id="cancer-screening">Cancer Screening</button>
+                        <button class="tab-button" data-panel-id="infectious-disease">Infectious Disease</button>
+                        <button class="tab-button" data-panel-id="maternal-health">Maternal Health</button>
+                        <button class="tab-button" data-panel-id="mental-health">Mental Health</button>
+                    </div>
+
+                    <div data-panel="cancer-screening" class="case-study-panel active">
+                        <h3>Cancer Screening: PSA Testing and Cutoff Selection</h3>
+                        <p>Prostate-specific antigen (PSA) is a continuous biomarker used in prostate cancer screening. Higher PSA levels are associated with greater likelihood of cancer, but the distributions for men with and without cancer overlap substantially. The traditional cutoff of 4.0 ng/mL has been widely used, but this choice reflects a particular tradeoff between sensitivity and specificity.</p>
+
+                        <p>At a cutoff of 4.0 ng/mL, the test has approximately 21% sensitivity and 91% specificity for prostate cancer. This means that most men with prostate cancer (79%) will have a PSA below 4.0 and will be missed. However, most men without cancer (91%) will correctly test negative. Lowering the cutoff to 2.5 ng/mL increases sensitivity to approximately 40% but decreases specificity to about 81%, leading to many more false positives and unnecessary biopsies.</p>
+
+                        <p>The optimal cutoff depends on the decision context. For population screening of asymptomatic men, where the harm of unnecessary biopsies (false positives) is significant and many detected cancers may be slow-growing and clinically insignificant, a higher cutoff may be appropriate. For a man with a family history of aggressive prostate cancer, where missing an early cancer could be fatal, a lower cutoff may be justified despite the higher false positive rate.</p>
+                    </div>
+
+                    <div data-panel="infectious-disease" class="case-study-panel">
+                        <h3>Infectious Disease: Rapid Antigen Test Thresholds</h3>
+                        <p>During respiratory virus outbreaks, rapid antigen tests provide results in minutes but have lower sensitivity than PCR tests—particularly early in infection when viral loads are low. The test's internal threshold determines its reported sensitivity and specificity.</p>
+
+                        <p>Consider a rapid antigen test with sensitivity 0.70 and specificity 0.99. The positive likelihood ratio is \(LR^+ = 0.70/0.01 = 70\), indicating that a positive result is very strong evidence of infection. However, the negative likelihood ratio is \(LR^- = 0.30/0.99 = 0.30\), meaning a negative result provides only moderate reassurance.</p>
+
+                        <p>In a high-prevalence setting (e.g., a household contact of a confirmed case, prior probability 0.40), a negative rapid test still leaves a substantial posterior probability of infection: prior odds = 0.667, posterior odds = 0.667 × 0.30 = 0.20, posterior probability = 0.17 (17%). This is why public health guidelines often recommend confirmatory PCR testing after a negative rapid test in high-risk contacts—the rapid test's negative likelihood ratio is not small enough to adequately rule out infection when the prior probability is high.</p>
+                    </div>
+
+                    <div data-panel="maternal-health" class="case-study-panel">
+                        <h3>Maternal Health: Gestational Diabetes Screening Thresholds</h3>
+                        <p>Gestational diabetes mellitus (GDM) screening uses the oral glucose tolerance test (OGTT), which produces a continuous blood glucose measurement. Different professional organizations recommend different diagnostic thresholds, reflecting different tradeoffs between identifying women at risk and avoiding overdiagnosis.</p>
+
+                        <p>The International Association of Diabetes and Pregnancy Study Groups (IADPSG) recommends a lower fasting glucose threshold (92 mg/dL) compared to the older Carpenter-Coustan criteria (95 mg/dL). The lower threshold increases sensitivity—more women with glucose intolerance are identified—but also increases the prevalence of GDM diagnosis from approximately 5–7% to 15–20% of pregnancies. This means substantially more women would receive treatment, with associated costs and potential psychological burden.</p>
+
+                        <p>Decision analysis can help resolve this debate by quantifying the expected health outcomes and costs under each threshold. The analysis requires estimating the probability of adverse outcomes (macrosomia, birth injury, cesarean delivery) at different glucose levels, the effectiveness of treatment in reducing these risks, and the costs and harms of treatment itself. The optimal threshold depends on these clinical parameters and on how society values preventing adverse birth outcomes relative to the costs and burdens of treating a much larger number of women.</p>
+                    </div>
+
+                    <div data-panel="mental-health" class="case-study-panel">
+                        <h3>Mental Health: Depression Screening Cutoff Points</h3>
+                        <p>The Patient Health Questionnaire-9 (PHQ-9) is a widely used depression screening tool that produces scores from 0 to 27. A cutoff of 10 is commonly used to identify "positive" screens warranting clinical evaluation, but the ROC curve for the PHQ-9 shows that different cutoffs may be appropriate in different settings.</p>
+
+                        <p>At a cutoff of 10, the PHQ-9 has approximately 88% sensitivity and 88% specificity for major depressive disorder. The positive likelihood ratio is \(LR^+ = 0.88/0.12 = 7.3\), and the negative likelihood ratio is \(LR^- = 0.12/0.88 = 0.14\). In a primary care setting where the prevalence of major depression is approximately 10%, a positive PHQ-9 gives a posterior probability of about 45%, and a negative PHQ-9 reduces the probability to about 1.5%.</p>
+
+                        <p>In a psychiatric emergency setting where the prevalence is much higher (say 40%), the same test with the same cutoff produces a posterior probability of 83% for a positive screen and 8.5% for a negative screen. The relatively high residual probability after a negative test (8.5%) suggests that clinical judgment should supplement the screening tool in high-prevalence settings. Alternatively, a lower cutoff (e.g., PHQ-9 ≥ 5) could be used to increase sensitivity in high-prevalence, high-consequence settings, accepting the tradeoff of more false positives.</p>
+                    </div>
+                </section>
+
+                <!-- Chapter Summary -->
+                <section id="chapter-summary" class="chapter-summary">
+                    <h2>Chapter Summary</h2>
+                    <p>This chapter extended the diagnostic testing framework from Chapter 3 in two important directions. First, we introduced likelihood ratios as an alternative to sensitivity and specificity. The positive likelihood ratio (\(LR^+ = \text{sensitivity} / (1 - \text{specificity})\)) and negative likelihood ratio (\(LR^- = (1 - \text{sensitivity}) / \text{specificity}\)) directly quantify how much a test result should change the probability of disease. Combined with the odds form of Bayes' theorem—posterior odds = prior odds × likelihood ratio—they provide an efficient method for Bayesian updating that is particularly useful for sequential testing.</p>
+
+                    <p>Second, we examined how continuous test results are transformed into dichotomous decisions through cutoff points, and how the ROC curve captures the complete tradeoff between sensitivity and specificity across all possible cutoffs. The area under the ROC curve (AUC) summarizes overall test discrimination, but the choice of a specific operating point requires a decision-analytic approach that accounts for disease prevalence and the relative costs of false positive and false negative errors.</p>
+
+                    <p>The optimal positivity criterion is not a fixed property of a test—it depends on the clinical context. Decision analysis provides a principled framework for choosing cutoffs that maximize expected value in specific settings, making explicit the tradeoffs that are often left implicit in clinical guidelines. In Chapter 5, we will extend these concepts to tests with multiple categories and to situations where continuous test results are used without dichotomization.</p>
+                </section>
+
+                <!-- Key Terms -->
+                <section id="key-terms">
+                    <h2>Key Terms</h2>
+                    <table class="glossary-table">
+                        <thead>
+                            <tr><th>Term</th><th>Definition</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Accuracy</td><td>The proportion of all test results that are correct (true positives + true negatives divided by total). While intuitive, accuracy can be misleading when prevalence is very high or very low.</td></tr>
+                            <tr><td>Conditional probability</td><td>The probability of one event given that another has occurred. Sensitivity, specificity, PPV, and NPV are all conditional probabilities.</td></tr>
+                            <tr><td>Cutoff point (positivity criterion)</td><td>The value of a continuous test result above which the result is classified as "positive" and below which it is classified as "negative." The choice of cutoff determines the test's sensitivity and specificity.</td></tr>
+                            <tr><td>Detection bias (workup bias)</td><td>Bias that occurs when the decision to perform the reference standard test depends on the result of the index test, leading to distorted estimates of sensitivity and specificity.</td></tr>
+                            <tr><td>False negative (FN)</td><td>A test result that is negative when the person truly has the disease. The false negative rate is \(FNR = 1 - \text{sensitivity}\).</td></tr>
+                            <tr><td>False positive (FP)</td><td>A test result that is positive when the person does not have the disease. The false positive rate is \(FPR = 1 - \text{specificity}\).</td></tr>
+                            <tr><td>Gold standard</td><td>The reference test or procedure accepted as the definitive method for determining true disease status. All other tests are evaluated against it.</td></tr>
+                            <tr><td>Index test</td><td>The diagnostic test being evaluated, whose performance is compared against the gold standard.</td></tr>
+                            <tr><td>Likelihood ratio (positive, LR+)</td><td>The ratio of the probability of a positive test in disease to the probability of a positive test in no disease: \(LR^+ = \text{sensitivity} / (1 - \text{specificity})\).</td></tr>
+                            <tr><td>Likelihood ratio (negative, LR−)</td><td>The ratio of the probability of a negative test in disease to the probability of a negative test in no disease: \(LR^- = (1 - \text{sensitivity}) / \text{specificity}\).</td></tr>
+                            <tr><td>Negative predictive value (NPV)</td><td>The probability of not having the disease given a negative test result: \(P(D^-|T^-)\). Depends on prevalence.</td></tr>
+                            <tr><td>Odds</td><td>The ratio of the probability of an event to the probability of its complement: \(\text{odds} = p/(1-p)\). Used in the odds-LR form of Bayes' theorem.</td></tr>
+                            <tr><td>Positive predictive value (PPV)</td><td>The probability of having the disease given a positive test result: \(P(D^+|T^+)\). Depends on prevalence.</td></tr>
+                            <tr><td>ROC curve</td><td>Receiver operating characteristic curve: a plot of sensitivity (y-axis) vs. 1 − specificity (x-axis) across all possible cutoff values. Summarizes the complete sensitivity/specificity tradeoff for a test.</td></tr>
+                            <tr><td>AUC (Area Under the ROC Curve)</td><td>A summary measure of a test's discriminatory ability, ranging from 0.5 (no discrimination) to 1.0 (perfect discrimination).</td></tr>
+                            <tr><td>Sensitivity (TPR)</td><td>The probability of a positive test result given disease: \(P(T^+|D^+)\). Also called the true positive rate. Measures the test's ability to detect disease.</td></tr>
+                            <tr><td>Specificity (TNR)</td><td>The probability of a negative test result given no disease: \(P(T^-|D^-)\). Also called the true negative rate. Measures the test's ability to correctly identify people without disease.</td></tr>
+                            <tr><td>Threshold analysis</td><td>In the context of diagnostic testing, identifying the cutoff value at which the expected value of testing positive equals the expected value of testing negative—the point at which the optimal management decision changes.</td></tr>
+                            <tr><td>True positive (TP)</td><td>A test result that is positive when the person truly has the disease.</td></tr>
+                            <tr><td>True negative (TN)</td><td>A test result that is negative when the person truly does not have the disease.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Chapter Navigation -->
+                <nav class="chapter-nav">
+                    <div class="nav-prev">
+                        <span class="nav-label">Previous:</span>
+                        <a href="ch03-bayes-probability-revision.html" class="nav-link">Chapter 3: Bayes' Theorem and Probability Revision</a>
+                    </div>
+                    <div class="nav-next">
+                        <span class="nav-label">Next:</span>
+                        <a href="ch05-continuous-categorical-tests.html" class="nav-link">Chapter 5: Tests with Continuous and Categorical Results</a>
+                    </div>
+                </nav>
+            </main>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // ═══════════════════════════════════════════════════
+        // 1. INTERACTIVE 2×2 TABLE
+        // ═══════════════════════════════════════════════════
+        (function(){
+            var container = document.getElementById('twoxtwo-table-viz');
+            if (!container) return;
+            var slPrev = document.getElementById('sl-prev');
+            var slSens = document.getElementById('sl-sens');
+            var slSpec = document.getElementById('sl-spec');
+
+            function draw2x2() {
+                var prev = +slPrev.value, sens = +slSens.value, spec = +slSpec.value;
+                document.getElementById('v-prev').textContent = prev.toFixed(2);
+                document.getElementById('v-sens').textContent = sens.toFixed(2);
+                document.getElementById('v-spec').textContent = spec.toFixed(2);
+
+                var N = 10000;
+                var dPlus = Math.round(N * prev);
+                var dMinus = N - dPlus;
+                var tp = Math.round(dPlus * sens);
+                var fn = dPlus - tp;
+                var tn = Math.round(dMinus * spec);
+                var fp = dMinus - tn;
+
+                var ppv = tp / (tp + fp);
+                var npv = tn / (tn + fn);
+                var lrp = sens / (1 - spec);
+                var lrn = (1 - sens) / spec;
+
+                container.innerHTML =
+                    '<table class="two-by-two">' +
+                    '<tr><th></th><th></th><th colspan="2">True Disease Status</th></tr>' +
+                    '<tr><th></th><th></th><th>Disease + (n='+dPlus+')</th><th>Disease − (n='+dMinus+')</th></tr>' +
+                    '<tr><td class="row-label" rowspan="2">Test<br>Result</td>' +
+                    '<td class="row-label">Test +</td>' +
+                    '<td class="cell-tp">TP = '+tp+'</td>' +
+                    '<td class="cell-fp">FP = '+fp+'</td></tr>' +
+                    '<tr><td class="row-label">Test −</td>' +
+                    '<td class="cell-fn">FN = '+fn+'</td>' +
+                    '<td class="cell-tn">TN = '+tn+'</td></tr>' +
+                    '</table>';
+
+                var metricsDiv = document.getElementById('twoxtwo-metrics');
+                metricsDiv.innerHTML =
+                    '<div class="metric-grid">' +
+                    '<div class="metric-card"><div class="metric-name">Sensitivity (TPR)</div><div class="metric-val">'+(sens*100).toFixed(1)+'%</div><div class="metric-formula">TP / (TP + FN) = '+tp+' / '+dPlus+'</div></div>' +
+                    '<div class="metric-card"><div class="metric-name">Specificity (TNR)</div><div class="metric-val">'+(spec*100).toFixed(1)+'%</div><div class="metric-formula">TN / (TN + FP) = '+tn+' / '+dMinus+'</div></div>' +
+                    '<div class="metric-card"><div class="metric-name">PPV</div><div class="metric-val">'+(ppv*100).toFixed(1)+'%</div><div class="metric-formula">TP / (TP + FP) = '+tp+' / '+(tp+fp)+'</div></div>' +
+                    '<div class="metric-card"><div class="metric-name">NPV</div><div class="metric-val">'+(npv*100).toFixed(1)+'%</div><div class="metric-formula">TN / (TN + FN) = '+tn+' / '+(tn+fn)+'</div></div>' +
+                    '<div class="metric-card"><div class="metric-name">LR+</div><div class="metric-val">'+lrp.toFixed(2)+'</div><div class="metric-formula">Sens / (1−Spec) = '+sens.toFixed(2)+' / '+(1-spec).toFixed(2)+'</div></div>' +
+                    '<div class="metric-card"><div class="metric-name">LR−</div><div class="metric-val">'+lrn.toFixed(3)+'</div><div class="metric-formula">(1−Sens) / Spec = '+(1-sens).toFixed(2)+' / '+spec.toFixed(2)+'</div></div>' +
+                    '</div>';
+            }
+            draw2x2();
+            [slPrev, slSens, slSpec].forEach(function(s){ s.addEventListener('input', draw2x2); });
+        })();
+
+
+        // ═══════════════════════════════════════════════════
+        // 2. PROBABILITY-ODDS CONVERTER
+        // ═══════════════════════════════════════════════════
+        (function(){
+            var inpProb = document.getElementById('inp-prob');
+            var outOdds = document.getElementById('out-odds');
+            if (!inpProb) return;
+            inpProb.addEventListener('input', function(){
+                var p = parseFloat(this.value);
+                if (p > 0 && p < 1) {
+                    outOdds.textContent = (p / (1-p)).toFixed(4);
+                }
+            });
+        })();
+
+
+        // ═══════════════════════════════════════════════════
+        // 3. ODDS-LR BAYESIAN UPDATER
+        // ═══════════════════════════════════════════════════
+        (function(){
+            var container = document.getElementById('olr-viz');
+            if (!container) return;
+
+            var W = 720, H = 220;
+            var svg = d3.select(container).append('svg')
+                .attr('viewBox', '0 0 '+W+' '+H)
+                .attr('width','100%').style('max-width',W+'px')
+                .style('font-family','var(--font-sans)');
+
+            var slPrior = document.getElementById('sl-olr-prior');
+            var slSens  = document.getElementById('sl-olr-sens');
+            var slSpec  = document.getElementById('sl-olr-spec');
+
+            function drawOLR() {
+                svg.selectAll('*').remove();
+                var prior = +slPrior.value, sens = +slSens.value, spec = +slSpec.value;
+                document.getElementById('v-olr-prior').textContent = prior.toFixed(2);
+                document.getElementById('v-olr-sens').textContent = sens.toFixed(2);
+                document.getElementById('v-olr-spec').textContent = spec.toFixed(2);
+
+                var lrp = sens / (1 - spec);
+                var lrn = (1 - sens) / spec;
+                var priorOdds = prior / (1 - prior);
+                var postOddsPos = priorOdds * lrp;
+                var postOddsNeg = priorOdds * lrn;
+                var postProbPos = postOddsPos / (1 + postOddsPos);
+                var postProbNeg = postOddsNeg / (1 + postOddsNeg);
+
+                var g = svg.append('g');
+                var boxW = 130, boxH = 60, gap = 50, arrowW = 40;
+                var startX = 30;
+                var y1 = 30, y2 = 130; // positive and negative rows
+
+                // Helper: draw a box with label and value
+                function drawBox(x, y, label, value, color) {
+                    g.append('rect').attr('x',x).attr('y',y).attr('width',boxW).attr('height',boxH)
+                        .attr('fill',color).attr('rx',6).attr('stroke','#cbd5e0').attr('stroke-width',1.5);
+                    g.append('text').attr('x',x+boxW/2).attr('y',y+22)
+                        .attr('text-anchor','middle').attr('font-size','11px').attr('fill','#4b5563').attr('font-weight','500').text(label);
+                    g.append('text').attr('x',x+boxW/2).attr('y',y+44)
+                        .attr('text-anchor','middle').attr('font-size','16px').attr('fill','#1a202c').attr('font-weight','700').text(value);
+                }
+
+                function drawArrow(x1, y, x2, label) {
+                    g.append('line').attr('x1',x1).attr('y1',y).attr('x2',x2).attr('y2',y)
+                        .attr('stroke','#805ad5').attr('stroke-width',2).attr('marker-end','url(#arrowHead)');
+                    g.append('text').attr('x',(x1+x2)/2).attr('y',y-8)
+                        .attr('text-anchor','middle').attr('font-size','10px').attr('fill','#805ad5').attr('font-weight','600').text(label);
+                }
+
+                // Arrow marker
+                svg.append('defs').append('marker').attr('id','arrowHead')
+                    .attr('viewBox','0 0 10 10').attr('refX',8).attr('refY',5)
+                    .attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto')
+                    .append('path').attr('d','M 0 0 L 10 5 L 0 10 z').attr('fill','#805ad5');
+
+                // Row labels
+                g.append('text').attr('x',10).attr('y',y1+boxH/2+4).attr('font-size','12px')
+                    .attr('font-weight','700').attr('fill','#38a169').text('T+');
+                g.append('text').attr('x',10).attr('y',y2+boxH/2+4).attr('font-size','12px')
+                    .attr('font-weight','700').attr('fill','#e53e3e').text('T−');
+
+                var c1 = startX, c2 = c1 + boxW + gap, c3 = c2 + boxW + gap, c4 = c3 + boxW + gap;
+
+                // Positive test row
+                drawBox(c1, y1, 'Prior Odds', priorOdds.toFixed(3), '#f0fff4');
+                drawArrow(c1+boxW+5, y1+boxH/2, c2-5, '× LR+ = '+lrp.toFixed(2));
+                drawBox(c2, y1, 'Post. Odds', postOddsPos.toFixed(3), '#fefcbf');
+                drawArrow(c2+boxW+5, y1+boxH/2, c3-5, '→ Prob');
+                drawBox(c3, y1, 'Post. Prob (T+)', (postProbPos*100).toFixed(1)+'%', '#c6f6d5');
+
+                // Negative test row
+                drawBox(c1, y2, 'Prior Odds', priorOdds.toFixed(3), '#f0fff4');
+                drawArrow(c1+boxW+5, y2+boxH/2, c2-5, '× LR− = '+lrn.toFixed(3));
+                drawBox(c2, y2, 'Post. Odds', postOddsNeg.toFixed(4), '#fefcbf');
+                drawArrow(c2+boxW+5, y2+boxH/2, c3-5, '→ Prob');
+                drawBox(c3, y2, 'Post. Prob (T−)', (postProbNeg*100).toFixed(1)+'%', '#fed7d7');
+            }
+            drawOLR();
+            [slPrior, slSens, slSpec].forEach(function(s){ s.addEventListener('input', drawOLR); });
+        })();
+
+
+        // ═══════════════════════════════════════════════════
+        // 4. DISTRIBUTION & CUTOFF EXPLORER
+        // ═══════════════════════════════════════════════════
+        (function(){
+            var container = document.getElementById('dist-viz');
+            if (!container) return;
+
+            var margin = {top:20, right:30, bottom:45, left:50};
+            var W = 700, H = 320;
+            var w = W - margin.left - margin.right;
+            var h = H - margin.top - margin.bottom;
+
+            var svg = d3.select(container).append('svg')
+                .attr('viewBox','0 0 '+W+' '+H)
+                .attr('width','100%').style('max-width',W+'px')
+                .style('font-family','var(--font-sans)');
+            var chart = svg.append('g').attr('transform','translate('+margin.left+','+margin.top+')');
+
+            var slCutoff = document.getElementById('sl-cutoff');
+            var slSep = document.getElementById('sl-sep');
+
+            // Normal PDF
+            function normPDF(x, mu, sigma) {
+                return Math.exp(-0.5*Math.pow((x-mu)/sigma,2)) / (sigma * Math.sqrt(2*Math.PI));
+            }
+
+            function drawDist() {
+                chart.selectAll('*').remove();
+                var cutoff = +slCutoff.value;
+                var sep = +slSep.value;
+                document.getElementById('v-cutoff').textContent = cutoff;
+                document.getElementById('v-sep').textContent = sep;
+
+                var muN = 50 - sep/2; // no disease mean
+                var muD = 50 + sep/2; // disease mean
+                var sigma = 12;
+
+                // Generate curves
+                var xScale = d3.scaleLinear().domain([0, 100]).range([0, w]);
+                var dataN = [], dataD = [];
+                for (var x = 0; x <= 100; x += 0.5) {
+                    dataN.push({x:x, y:normPDF(x, muN, sigma)});
+                    dataD.push({x:x, y:normPDF(x, muD, sigma)});
+                }
+                var maxY = Math.max(d3.max(dataN,function(d){return d.y;}), d3.max(dataD,function(d){return d.y;})) * 1.1;
+                var yScale = d3.scaleLinear().domain([0, maxY]).range([h, 0]);
+
+                // Shaded areas
+                // FP: no-disease curve above cutoff
+                var fpArea = d3.area().x(function(d){return xScale(d.x);})
+                    .y0(h).y1(function(d){return d.x >= cutoff ? yScale(d.y) : h;});
+                chart.append('path').datum(dataN).attr('d', fpArea)
+                    .attr('fill','rgba(229,62,62,0.2)');
+
+                // FN: disease curve below cutoff
+                var fnArea = d3.area().x(function(d){return xScale(d.x);})
+                    .y0(h).y1(function(d){return d.x < cutoff ? yScale(d.y) : h;});
+                chart.append('path').datum(dataD).attr('d', fnArea)
+                    .attr('fill','rgba(214,158,46,0.2)');
+
+                // Curves
+                var lineGen = d3.line().x(function(d){return xScale(d.x);}).y(function(d){return yScale(d.y);});
+                chart.append('path').datum(dataN).attr('d',lineGen)
+                    .attr('fill','none').attr('stroke','#3182ce').attr('stroke-width',2.5);
+                chart.append('path').datum(dataD).attr('d',lineGen)
+                    .attr('fill','none').attr('stroke','#e53e3e').attr('stroke-width',2.5);
+
+                // Cutoff line
+                var cx = xScale(cutoff);
+                chart.append('line').attr('x1',cx).attr('y1',0).attr('x2',cx).attr('y2',h)
+                    .attr('stroke','#1B4332').attr('stroke-width',2).attr('stroke-dasharray','6 3');
+                chart.append('text').attr('x',cx).attr('y',-6)
+                    .attr('text-anchor','middle').attr('font-size','12px').attr('font-weight','700')
+                    .attr('fill','#1B4332').text('Cutoff = '+cutoff);
+
+                // Axes
+                chart.append('g').attr('transform','translate(0,'+h+')').call(d3.axisBottom(xScale).ticks(10));
+                chart.append('text').attr('x',w/2).attr('y',h+38)
+                    .attr('text-anchor','middle').attr('font-size','13px').attr('fill','#4b5563').text('Test Value');
+
+                // Legend
+                var lg = chart.append('g').attr('transform','translate('+(w-180)+',10)');
+                lg.append('line').attr('x1',0).attr('y1',0).attr('x2',20).attr('y2',0).attr('stroke','#3182ce').attr('stroke-width',2.5);
+                lg.append('text').attr('x',25).attr('y',4).attr('font-size','12px').attr('fill','#4b5563').text('No Disease');
+                lg.append('line').attr('x1',0).attr('y1',20).attr('x2',20).attr('y2',20).attr('stroke','#e53e3e').attr('stroke-width',2.5);
+                lg.append('text').attr('x',25).attr('y',24).attr('font-size','12px').attr('fill','#4b5563').text('Disease');
+                lg.append('rect').attr('x',0).attr('y',36).attr('width',12).attr('height',12).attr('fill','rgba(229,62,62,0.2)');
+                lg.append('text').attr('x',18).attr('y',47).attr('font-size','11px').attr('fill','#4b5563').text('False Positives');
+                lg.append('rect').attr('x',0).attr('y',54).attr('width',12).attr('height',12).attr('fill','rgba(214,158,46,0.2)');
+                lg.append('text').attr('x',18).attr('y',65).attr('font-size','11px').attr('fill','#4b5563').text('False Negatives');
+
+                // Calculate sens/spec using CDF approximation
+                function normCDF(x, mu, sigma) {
+                    var z = (x - mu) / sigma;
+                    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+                    var d = 0.3989422804 * Math.exp(-z*z/2);
+                    var p = d*t*(0.3193815 + t*(-0.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274))));
+                    return z > 0 ? 1-p : p;
+                }
+                var sens = 1 - normCDF(cutoff, muD, sigma);
+                var spec = normCDF(cutoff, muN, sigma);
+                var fpr = 1 - spec;
+                var fnr = 1 - sens;
+                var lrp = sens / fpr;
+                var lrn = fnr / spec;
+
+                var metricsDiv = document.getElementById('dist-metrics');
+                metricsDiv.innerHTML =
+                    '<div class="metric-grid">' +
+                    '<div class="metric-card"><div class="metric-name">Sensitivity</div><div class="metric-val">'+(sens*100).toFixed(1)+'%</div></div>' +
+                    '<div class="metric-card"><div class="metric-name">Specificity</div><div class="metric-val">'+(spec*100).toFixed(1)+'%</div></div>' +
+                    '<div class="metric-card"><div class="metric-name">LR+</div><div class="metric-val">'+lrp.toFixed(2)+'</div></div>' +
+                    '<div class="metric-card"><div class="metric-name">LR−</div><div class="metric-val">'+lrn.toFixed(3)+'</div></div>' +
+                    '</div>';
+            }
+            drawDist();
+            [slCutoff, slSep].forEach(function(s){ s.addEventListener('input', drawDist); });
+        })();
+
+
+        // ═══════════════════════════════════════════════════
+        // 5. ROC CURVE
+        // ═══════════════════════════════════════════════════
+        (function(){
+            var container = document.getElementById('roc-curve-viz');
+            if (!container) return;
+
+            var margin = {top:20, right:30, bottom:50, left:55};
+            var W = 500, H = 500;
+            var w = W - margin.left - margin.right;
+            var h = H - margin.top - margin.bottom;
+
+            var svg = d3.select(container).append('svg')
+                .attr('viewBox','0 0 '+W+' '+H)
+                .attr('width','100%').style('max-width',W+'px')
+                .style('font-family','var(--font-sans)');
+            var chart = svg.append('g').attr('transform','translate('+margin.left+','+margin.top+')');
+
+            var slROCCutoff = document.getElementById('sl-roc-cutoff');
+            var slROCAuc = document.getElementById('sl-roc-auc');
+
+            function normCDF(x, mu, sigma) {
+                var z = (x - mu) / sigma;
+                var t = 1 / (1 + 0.2316419 * Math.abs(z));
+                var d = 0.3989422804 * Math.exp(-z*z/2);
+                var p = d*t*(0.3193815 + t*(-0.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274))));
+                return z > 0 ? 1-p : p;
+            }
+
+            function drawROC() {
+                chart.selectAll('*').remove();
+                var cutoffPct = +slROCCutoff.value;
+                var targetAuc = +slROCAuc.value;
+                document.getElementById('v-roc-cutoff').textContent = cutoffPct;
+                document.getElementById('v-roc-auc').textContent = targetAuc.toFixed(2);
+
+                // Use separation parameter to achieve desired AUC
+                // AUC = Phi(sep / sqrt(2)) for equal-variance normal
+                // sep = sqrt(2) * Phi^{-1}(AUC)
+                function probit(p) {
+                    // Rational approximation
+                    var a1=-3.969683028665376e+01, a2=2.209460984245205e+02, a3=-2.759285104469687e+02,
+                        a4=1.383577518672690e+02, a5=-3.066479806614716e+01, a6=2.506628277459239e+00;
+                    var b1=-5.447609879822406e+01, b2=1.615858368580409e+02, b3=-1.556989798598866e+02,
+                        b4=6.680131188771972e+01, b5=-1.328068155288572e+01;
+                    var c1=-7.784894002430293e-03, c2=-3.223964580411365e-01, c3=-2.400758277161838e+00,
+                        c4=-2.549732539343734e+00, c5=4.374664141464968e+00, c6=2.938163982698783e+00;
+                    var d1=7.784695709041462e-03, d2=3.224671290700398e-01, d3=2.445134137142996e+00, d4=3.754408661907416e+00;
+                    var q = p - 0.5, r;
+                    if (Math.abs(q) <= 0.425) {
+                        r = 0.180625 - q*q;
+                        return q * (((((((a1*r+a2)*r+a3)*r+a4)*r+a5)*r+a6)*r+1)) / ((((((b1*r+b2)*r+b3)*r+b4)*r+b5)*r+1));
+                    }
+                    r = q < 0 ? p : 1-p;
+                    r = Math.sqrt(-2*Math.log(r));
+                    var val = (((((c1*r+c2)*r+c3)*r+c4)*r+c5)*r+c6) / ((((d1*r+d2)*r+d3)*r+d4)*r+1);
+                    return q < 0 ? -val : val;
+                }
+
+                var sep = Math.sqrt(2) * probit(Math.min(targetAuc, 0.999));
+                var sigma = 1;
+                var muN = 0, muD = sep;
+
+                // Generate ROC points
+                var rocData = [];
+                for (var t = -4; t <= sep+4; t += 0.05) {
+                    var sens = 1 - normCDF(t, muD, sigma);
+                    var fpr = 1 - normCDF(t, muN, sigma);
+                    rocData.push({fpr:fpr, sens:sens, t:t});
+                }
+                rocData.sort(function(a,b){return a.fpr - b.fpr;});
+
+                var x = d3.scaleLinear().domain([0,1]).range([0,w]);
+                var y = d3.scaleLinear().domain([0,1]).range([h,0]);
+
+                // AUC shading
+                var areaGen = d3.area().x(function(d){return x(d.fpr);})
+                    .y0(h).y1(function(d){return y(d.sens);});
+                chart.append('path').datum(rocData).attr('d',areaGen)
+                    .attr('fill','rgba(56,161,105,0.12)');
+
+                // Diagonal
+                chart.append('line').attr('x1',0).attr('y1',h).attr('x2',w).attr('y2',0)
+                    .attr('stroke','#cbd5e0').attr('stroke-width',1).attr('stroke-dasharray','4 4');
+
+                // ROC curve
+                var rocLine = d3.line().x(function(d){return x(d.fpr);}).y(function(d){return y(d.sens);});
+                chart.append('path').datum(rocData).attr('d',rocLine)
+                    .attr('fill','none').attr('stroke','#38a169').attr('stroke-width',2.5);
+
+                // Current operating point
+                var cutoffVal = muN + (muD - muN + 4) * (1 - cutoffPct/100) - 2;
+                var curSens = 1 - normCDF(cutoffVal, muD, sigma);
+                var curFPR = 1 - normCDF(cutoffVal, muN, sigma);
+                var curSpec = 1 - curFPR;
+
+                chart.append('circle').attr('cx',x(curFPR)).attr('cy',y(curSens)).attr('r',7)
+                    .attr('fill','#e53e3e').attr('stroke','white').attr('stroke-width',2);
+
+                // Annotation
+                var annX = Math.min(Math.max(x(curFPR)+12, 60), w-120);
+                var annY = Math.max(y(curSens)-12, 20);
+                chart.append('text').attr('x',annX).attr('y',annY)
+                    .attr('font-size','12px').attr('font-weight','700').attr('fill','#e53e3e')
+                    .text('Sens: '+(curSens*100).toFixed(1)+'%  Spec: '+(curSpec*100).toFixed(1)+'%');
+
+                // AUC label
+                chart.append('text').attr('x',w-10).attr('y',h-10)
+                    .attr('text-anchor','end').attr('font-size','13px').attr('font-weight','700').attr('fill','#38a169')
+                    .text('AUC = '+targetAuc.toFixed(2));
+
+                // Axes
+                chart.append('g').attr('transform','translate(0,'+h+')')
+                    .call(d3.axisBottom(x).ticks(5).tickFormat(function(d){return (d*100).toFixed(0)+'%';}));
+                chart.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(function(d){return (d*100).toFixed(0)+'%';}));
+
+                chart.append('text').attr('x',w/2).attr('y',h+40)
+                    .attr('text-anchor','middle').attr('font-size','13px').attr('fill','#4b5563')
+                    .text('1 − Specificity (False Positive Rate)');
+                chart.append('text').attr('transform','rotate(-90)').attr('x',-h/2).attr('y',-42)
+                    .attr('text-anchor','middle').attr('font-size','13px').attr('fill','#4b5563')
+                    .text('Sensitivity (True Positive Rate)');
+            }
+            drawROC();
+            [slROCCutoff, slROCAuc].forEach(function(s){ s.addEventListener('input', drawROC); });
+        })();
+    });
+    </script>
+
+    <!-- KaTeX auto-render: Must come AFTER all other scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "\\[", right: "\\]", display: true},
+                    {left: "\\(", right: "\\)", display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+
+    <script src="../js/textbook.js"></script>
+</body>
+</html>

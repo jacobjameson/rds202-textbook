@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decision Science for Public Health — Interactive Textbook</title>
+  <link rel="stylesheet" href="css/theme.css?v=2">
+  <style>
+    /* Homepage-specific overrides */
+    .hero {
+      background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 60%, var(--color-primary-light) 100%);
+      color: #fff;
+      padding: var(--space-3xl) var(--space-2xl);
+      text-align: center;
+      min-height: 45vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .hero__institution {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--color-accent);
+      margin-bottom: var(--space-sm);
+    }
+    .hero__title {
+      font-family: var(--font-heading);
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: var(--space-md);
+      color: #fff;
+    }
+    .hero__subtitle {
+      font-size: 1.3125rem;
+      color: rgba(255,255,255,0.85);
+      max-width: 36rem;
+      line-height: 1.5;
+      margin-bottom: var(--space-xl);
+    }
+    .hero__course-code {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      background: rgba(255,255,255,0.15);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: 2rem;
+      color: rgba(255,255,255,0.9);
+    }
+    .home-content {
+      max-width: var(--wide-width);
+      margin: 0 auto;
+      padding: var(--space-3xl) var(--space-xl);
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-xl);
+      margin-top: var(--space-xl);
+    }
+    .part-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+    }
+    .part-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .part-card__number {
+      font-family: var(--font-heading);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-primary-light);
+    }
+    .part-card__title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-neutral-900);
+      margin: var(--space-xs) 0 var(--space-md);
+      line-height: 1.25;
+    }
+    .part-card__chapters {
+      list-style: none;
+      padding: 0;
+    }
+    .part-card__chapters li {
+      margin-bottom: var(--space-sm);
+    }
+    .part-card__chapter-link {
+      font-size: 0.9375rem;
+      color: var(--color-neutral-700);
+      border: none;
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      transition: color var(--transition-fast);
+    }
+    .part-card__chapter-link:hover {
+      color: var(--color-primary);
+      border: none;
+    }
+    .part-card__ch-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-neutral-400);
+      min-width: 2rem;
+    }
+    .supplementary-section {
+      margin-top: var(--space-3xl);
+      padding-top: var(--space-2xl);
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    .supplementary-section h3 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-neutral-800);
+      margin-bottom: var(--space-md);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .about-section {
+      max-width: var(--content-width);
+      margin: var(--space-3xl) auto 0;
+      padding: var(--space-2xl) 0;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    .about-section h2 {
+      border: none;
+      margin-top: 0;
+    }
+    .features-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+    .feature {
+      padding: var(--space-md);
+    }
+    .feature__title {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: var(--space-xs);
+    }
+    .feature__text {
+      font-size: 0.9375rem;
+      color: var(--color-neutral-600);
+      line-height: 1.5;
+    }
+    .footer {
+      text-align: center;
+      padding: var(--space-2xl);
+      color: var(--color-neutral-500);
+      font-size: 0.8125rem;
+      border-top: 1px solid var(--color-neutral-200);
+      margin-top: var(--space-3xl);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="site-nav">
+    <a href="index.html" class="site-nav__brand">Decision Science <span>for Public Health</span></a>
+    <ul class="site-nav__links">
+      <li><a href="#table-of-contents">Contents</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" style="margin-top: var(--nav-height);">
+    <h1 class="hero__title">Decision Science for Public Health</h1>
+    <p class="hero__subtitle">
+      An Interactive Approach
+    </p>
+    <div style="font-size: 1.0625rem; color: rgba(255,255,255,0.8); margin-bottom: var(--space-md); line-height: 1.6;">
+      <strong style="color: #fff;">Sue Goldie</strong> &middot; <strong style="color: #fff;">Jacob Jameson</strong>
+    </div>
+  </header>
+
+  <!-- Table of Contents -->
+  <main class="home-content">
+    <h2 id="table-of-contents" style="text-align: center; border: none;">Table of Contents</h2>
+    <div class="toc-grid">
+
+      <!-- Part I -->
+      <div class="part-card">
+        <div class="part-card__number">Part I</div>
+        <div class="part-card__title">Decision Analysis Foundations</div>
+        <ul class="part-card__chapters">
+          <li>
+            <a href="chapters/ch01-intro-decision-analysis.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">1</span> Introduction to Decision Analysis
+            </a>
+          </li>
+          <li>
+            <a href="chapters/ch02-structuring-decision-trees.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">2</span> Structuring Problems and Decision Trees
+            </a>
+          </li>
+          <li>
+            <a href="chapters/ch03-bayes-probability-revision.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">3</span> Bayes' Theorem and Probability Revision
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Part II -->
+      <div class="part-card">
+        <div class="part-card__number">Part II</div>
+        <div class="part-card__title">Diagnostic Testing and Evaluation</div>
+        <ul class="part-card__chapters">
+          <li>
+            <a href="chapters/ch04-dichotomous-continuous-tests.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">4</span> Tests with Dichotomous and Continuous Results
+            </a>
+          </li>
+          <li>
+            <a href="chapters/ch05-continuous-categorical-tests.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">5</span> Tests with Continuous and Categorical Results
+            </a>
+          </li>
+          <li>
+            <a href="chapters/ch06-screening-diagnostic-strategies.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">6</span> Screening and Diagnostic Strategies
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Part III -->
+      <div class="part-card">
+        <div class="part-card__number">Part III</div>
+        <div class="part-card__title">Valuing Health Outcomes</div>
+        <ul class="part-card__chapters">
+          <li>
+            <a href="chapters/ch07-valuing-individual-outcomes.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">7</span> Valuing Individual Health Outcomes
+            </a>
+          </li>
+          <li>
+            <a href="chapters/ch08-population-health-outcomes.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">8</span> Population Health Outcomes
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Part IV -->
+      <div class="part-card">
+        <div class="part-card__number">Part IV</div>
+        <div class="part-card__title">Economic Evaluation</div>
+        <ul class="part-card__chapters">
+          <li>
+            <a href="chapters/ch09-intro-economic-evaluation.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">9</span> Introduction to Economic Evaluation
+            </a>
+          </li>
+          <li>
+            <a href="chapters/ch10-cost-effectiveness-foundations.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">10</span> Cost-Effectiveness Analysis: Foundations
+            </a>
+          </li>
+          <li>
+            <a href="chapters/ch11-cost-effectiveness-advanced.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">11</span> Cost-Effectiveness Analysis: Advanced Topics
+            </a>
+          </li>
+          <li>
+            <a href="chapters/ch12-discounting-policy-applications.html" class="part-card__chapter-link">
+              <span class="part-card__ch-num">12</span> Discounting and Policy Applications
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Supplementary Section -->
+    <div class="supplementary-section">
+      <h3>Appendices</h3>
+      <div class="toc-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+        <div class="part-card" style="padding: var(--space-lg);">
+          <a href="appendices/app-a-biases-heuristics.html" style="text-decoration: none; color: inherit;">
+            <div style="font-family: var(--font-heading); font-size: 0.875rem; font-weight: 700; color: var(--color-primary); margin-bottom: var(--space-xs);">Appendix A</div>
+            <div style="font-family: var(--font-heading); font-size: 1rem; font-weight: 600; color: var(--color-neutral-800);">Biases and Heuristics</div>
+          </a>
+        </div>
+        <div class="part-card" style="padding: var(--space-lg);">
+          <a href="appendices/app-b-markov-models.html" style="text-decoration: none; color: inherit;">
+            <div style="font-family: var(--font-heading); font-size: 0.875rem; font-weight: 700; color: var(--color-primary); margin-bottom: var(--space-xs);">Appendix B</div>
+            <div style="font-family: var(--font-heading); font-size: 1rem; font-weight: 600; color: var(--color-neutral-800);">Introduction to Markov Models</div>
+          </a>
+        </div>
+        <div class="part-card" style="padding: var(--space-lg);">
+          <a href="appendices/app-c-covid-testing-case-study.html" style="text-decoration: none; color: inherit;">
+            <div style="font-family: var(--font-heading); font-size: 0.875rem; font-weight: 700; color: var(--color-primary); margin-bottom: var(--space-xs);">Appendix C</div>
+            <div style="font-family: var(--font-heading); font-size: 1rem; font-weight: 600; color: var(--color-neutral-800);">COVID-19 Testing Case Study</div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+      <h2>About This Textbook</h2>
+      <p>
+        This interactive textbook develops decision-analytic frameworks for public health practice and policy. Rather than treating decision analysis as abstract mathematical theory, every concept is grounded in the epidemiological and health policy contexts where public health professionals actually work.
+      </p>
+      <p>
+        Where traditional textbooks present decision trees and cost-effectiveness analysis as static examples, this text lets you interact with real decision structures. Adjust test characteristics and see how sensitivity and specificity trade off. Change treatment costs and watch how your cost-effectiveness threshold shapes which interventions pass the bar. Every major topic includes worked examples across cancer screening, infectious disease, maternal health, and other domains where rigorous quantitative reasoning saves lives.
+      </p>
+
+      <div class="features-row">
+        <div class="feature">
+          <div class="feature__title">Interactive Decision Trees</div>
+          <div class="feature__text">Build and manipulate decision trees, adjust probabilities, and see expected values update in real time.</div>
+        </div>
+        <div class="feature">
+          <div class="feature__title">Case Study Switcher</div>
+          <div class="feature__text">Every concept includes worked examples across cancer screening, infectious disease, maternal health, and more. Choose the disease context that matters to your work.</div>
+        </div>
+        <div class="feature">
+          <div class="feature__title">Built for Public Health Students</div>
+          <div class="feature__text">Designed for graduate students in public health and health policy who need rigorous quantitative tools for health policy decisions—the right level of theory with relentless focus on application.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Decision Science for Public Health
+  </footer>
+
+</body>
+</html>
