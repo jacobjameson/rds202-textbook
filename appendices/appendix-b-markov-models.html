@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appendix B: Introduction to Markov Models - Decision Science for Public Health</title>
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 </head>
 <body>
@@ -28,15 +31,22 @@
                         <li><a href="#transition-probabilities">Transition Probabilities</a></li>
                         <li><a href="#cohort-simulation">Cohort Simulation</a></li>
                         <li><a href="#markov-trace">Markov Trace and Outcomes</a></li>
+                        <li><a href="#rates-probabilities">Rates vs. Probabilities</a></li>
+                        <li><a href="#discounting-halfcycle">Discounting &amp; Half-Cycle Correction</a></li>
                         <li><a href="#applications">Applications in Health Decision Analysis</a></li>
+                        <li><a href="#practice-problems">Practice Problems</a></li>
+                        <li><a href="#glossary">Key Terms</a></li>
                     </ul>
                 </div>
 
                 <div class="sidebar-section">
                     <h3>Related Chapters</h3>
                     <ul class="chapter-links">
+                        <li><a href="../chapters/ch10-cost-effectiveness-foundations.html">Ch 10: CEA Foundations</a></li>
+                        <li><a href="../chapters/ch11-cost-effectiveness-advanced.html">Ch 11: Advanced CEA</a></li>
+                        <li><a href="../chapters/ch12-discounting-policy-applications.html">Ch 12: Discounting &amp; Policy</a></li>
                         <li><a href="appendix-a-biases-heuristics.html">Appendix A: Biases and Heuristics</a></li>
-                        <li><a href="appendix-c-covid-testing.html">Appendix C: COVID-19 Testing Case Study</a></li>
+                        <li><a href="appendix-c-covid-testing.html">Appendix C: COVID-19 Testing</a></li>
                     </ul>
                 </div>
             </aside>
@@ -47,80 +57,602 @@
                 <header class="chapter-header">
                     <div class="part-label">Appendix</div>
                     <h1>Appendix B: Introduction to Markov Models</h1>
-                    <p class="chapter-subtitle">Markov models provide a powerful framework for simulating disease progression and intervention effects over time when individuals move through discrete health states. Practitioners need to understand how Markov modeling extends basic decision tree analysis to handle chronic diseases and long-term outcomes.</p>
-                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                    <p class="chapter-subtitle">Markov models provide a powerful framework for simulating disease progression and evaluating interventions over time. When health outcomes unfold across months or years&mdash;with patients cycling through discrete health states&mdash;decision trees become unwieldy. Markov models elegantly handle these recurring, time-dependent processes, making them indispensable for cost-effectiveness analysis of chronic disease interventions.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
                 </header>
 
-                <!-- Introduction Section -->
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- INTRODUCTION -->
+                <!-- ═══════════════════════════════════════════ -->
                 <section id="introduction">
                     <h2>Introduction</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-b-markov-models/]</p>
-                    <p>This appendix introduces Markov modeling concepts and their application to health decision problems with time-dependent disease progression.</p>
+                    <p>Throughout this textbook, we have used <strong>decision trees</strong> to structure choices under uncertainty. Decision trees work beautifully for problems that unfold in a single sequence&mdash;a diagnostic test followed by treatment, a screening decision with a one-time outcome. But many of the most important problems in public health involve diseases that <em>persist over time</em>: chronic conditions where patients move between health states, recover and relapse, or face ongoing risks of progression.</p>
+
+                    <p>Consider HIV infection. After diagnosis, a patient may remain stable for years, progress to AIDS, respond to antiretroviral therapy, experience treatment failure, or die. These transitions happen repeatedly over a lifetime. A decision tree attempting to model 20 years of HIV management would become impossibly complex, with branches multiplying at every time step. This is precisely the problem that <strong>Markov models</strong> solve.</p>
+
+                    <p>A Markov model divides time into equal intervals called <strong>cycles</strong> and allows a cohort of patients to move between a finite set of <strong>health states</strong> according to defined <strong>transition probabilities</strong>. By running the model forward through many cycles, we can simulate the long-term trajectory of disease, accumulate costs and health outcomes, and compare alternative strategies&mdash;all without the exponential branching that would make a decision tree intractable.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Core Idea:</strong> A Markov model replaces the branching complexity of a decision tree with a compact set of health states and transition probabilities that repeat cycle after cycle. This makes it possible to model chronic diseases, recurring events, and long time horizons that would be impractical with decision trees alone.
+                    </div>
                 </section>
 
-                <!-- Why Use Markov Models? -->
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- WHY MARKOV MODELS? -->
+                <!-- ═══════════════════════════════════════════ -->
                 <section id="why-markov">
                     <h2>Why Use Markov Models?</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-b-markov-models/]</p>
+                    <p>Decision trees have important limitations when applied to problems with recurring events or long durations. Understanding these limitations clarifies why Markov models became the standard tool for chronic disease modeling in health economics.</p>
 
-                    <div class="callout callout-key-point">
-                        <strong>Markov Advantage:</strong> [Callout content to be written: explain when Markov models are preferable to simple decision trees]
+                    <h3>Limitations of Decision Trees</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0;">
+                        <div style="background: #fef3cd; border-left: 4px solid #b7791f; padding: 1.25rem; border-radius: 0 8px 8px 0;">
+                            <strong style="color: #744210;">Temporal Complexity</strong>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 0.92rem;">For diseases that unfold over many time periods, a decision tree must create new branches at every time step. A 20-year model with annual cycles and just 3 possible states would require an astronomical number of terminal nodes.</p>
+                        </div>
+                        <div style="background: #fef3cd; border-left: 4px solid #b7791f; padding: 1.25rem; border-radius: 0 8px 8px 0;">
+                            <strong style="color: #744210;">Recurring Events</strong>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 0.92rem;">Diseases with relapse and remission cycles, or interventions that must be repeated, generate recursive structures that decision trees handle poorly. Each recurrence adds another layer of branches.</p>
+                        </div>
+                        <div style="background: #fef3cd; border-left: 4px solid #b7791f; padding: 1.25rem; border-radius: 0 8px 8px 0;">
+                            <strong style="color: #744210;">Time-Dependent Risks</strong>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 0.92rem;">When the probability of events changes over time (e.g., age-dependent mortality), decision trees require different probability values at each branch level, making them unwieldy to construct and interpret.</p>
+                        </div>
+                        <div style="background: #fef3cd; border-left: 4px solid #b7791f; padding: 1.25rem; border-radius: 0 8px 8px 0;">
+                            <strong style="color: #744210;">Lifetime Horizons</strong>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 0.92rem;">Many CEA guidelines require modeling over a patient&rsquo;s remaining lifetime. Decision trees cannot practically represent 30&ndash;50 years of disease progression with multiple possible transitions at each point.</p>
+                        </div>
+                    </div>
+
+                    <h3>When to Use a Markov Model</h3>
+                    <p>A Markov model is appropriate when your decision problem has one or more of these features:</p>
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Disease persists over a long time horizon</td><td>HIV, diabetes, heart disease management</td></tr>
+                            <tr><td>Patients cycle between health states</td><td>Cancer remission and relapse</td></tr>
+                            <tr><td>Events can recur</td><td>Repeated strokes, asthma exacerbations</td></tr>
+                            <tr><td>Risks change over time</td><td>Age-dependent mortality, disease progression</td></tr>
+                            <tr><td>Interventions affect transition rates</td><td>Vaccination reducing infection probability</td></tr>
+                            <tr><td>Discounting is important</td><td>Prevention programs with long-delayed benefits</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="callout callout-example">
+                        <strong>Classic Example &mdash; Cervical Cancer Screening:</strong> A woman may be healthy, develop low-grade or high-grade cervical lesions, progress to invasive cancer, or die. Screening with Pap smears or HPV testing can detect and treat pre-cancerous lesions. The process unfolds over decades with transitions between multiple health states&mdash;a natural fit for Markov modeling. A decision tree attempting to model annual screening from age 21 to 65 would require billions of terminal nodes.
                     </div>
                 </section>
 
-                <!-- States and Transitions -->
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- STATES AND TRANSITIONS -->
+                <!-- ═══════════════════════════════════════════ -->
                 <section id="states-transitions">
                     <h2>States and Transitions</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-b-markov-models/]</p>
+                    <p>The building blocks of every Markov model are <strong>health states</strong> and <strong>transitions</strong> between them. Defining these correctly is the most important step in model construction.</p>
+
+                    <h3>Health States</h3>
+                    <p>A Markov model requires that every individual in the cohort occupies exactly one <strong>mutually exclusive</strong> health state at any given time. States must also be <strong>collectively exhaustive</strong>&mdash;every possible condition must map to a state. Typical health states in a disease model include:</p>
+
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0;">
+                        <div style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9); padding: 1.25rem; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 0.3rem;">&#x1f7e2;</div>
+                            <strong style="color: #2e7d32;">Well / Healthy</strong>
+                            <p style="font-size: 0.85rem; margin: 0.4rem 0 0 0; color: #555;">No disease present. The starting state for most cohorts.</p>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #fff3e0, #ffe0b2); padding: 1.25rem; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 0.3rem;">&#x1f7e1;</div>
+                            <strong style="color: #e65100;">Diseased</strong>
+                            <p style="font-size: 0.85rem; margin: 0.4rem 0 0 0; color: #555;">One or more states representing disease severity (mild, moderate, severe).</p>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #fce4ec, #f8bbd0); padding: 1.25rem; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 0.3rem;">&#x1f534;</div>
+                            <strong style="color: #c62828;">Dead</strong>
+                            <p style="font-size: 0.85rem; margin: 0.4rem 0 0 0; color: #555;">An <em>absorbing state</em>&mdash;once entered, a person cannot leave.</p>
+                        </div>
+                    </div>
 
                     <div class="definition-box">
-                        <h3>Definition: Markov State</h3>
-                        <p>[Definition to be written: define health states and the memoryless property of Markov transitions]</p>
+                        <h3>Definition: Absorbing State</h3>
+                        <p>An <strong>absorbing state</strong> is one that, once entered, cannot be left. Death is the most common absorbing state in health models. The transition probability from an absorbing state to itself is 1.0, and to all other states is 0. Every Markov model used for lifetime analysis must include at least one absorbing state; otherwise the model would run indefinitely.</p>
                     </div>
-                </section>
 
-                <!-- Transition Probabilities -->
-                <section id="transition-probabilities">
-                    <h2>Transition Probabilities</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-b-markov-models/]</p>
+                    <h3>Transitions and Cycle Length</h3>
+                    <p>At the end of each <strong>cycle</strong>, individuals may move from their current state to another state or remain where they are. The <strong>cycle length</strong> is the fixed time interval between transitions. Common choices include:</p>
+
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>Cycle Length</th>
+                                <th>Typical Use Case</th>
+                                <th>Trade-off</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1 day</td><td>Acute infections, ICU models</td><td>High precision, computationally intensive</td></tr>
+                            <tr><td>1 month</td><td>Cancer treatment cycles, HIV monitoring</td><td>Good balance for many clinical applications</td></tr>
+                            <tr><td>1 year</td><td>Chronic disease natural history, screening programs</td><td>Simple but may miss fast transitions</td></tr>
+                        </tbody>
+                    </table>
 
                     <div class="callout callout-warning">
-                        <strong>Markov Assumption:</strong> [Callout content to be written: discuss the memoryless assumption and when it may not hold]
+                        <strong>Choosing Cycle Length:</strong> The cycle length should be short enough that it is unlikely for a person to experience more than one transition within a single cycle. If patients can move through two states in rapid succession (e.g., from &ldquo;infected&rdquo; to &ldquo;hospitalized&rdquo; to &ldquo;dead&rdquo; within days), a yearly cycle would miss important dynamics. When in doubt, use shorter cycles and test whether results change with even shorter ones.
                     </div>
+
+                    <h3>The Markov (Memoryless) Property</h3>
+                    <p>The defining assumption of a Markov model is the <strong>memoryless property</strong>: the probability of transitioning to any state in the next cycle depends <em>only</em> on the current state, not on how long a person has been in that state or what path they took to get there. Formally:</p>
+
+                    \[P(S_{t+1} \mid S_t, S_{t-1}, \ldots, S_0) = P(S_{t+1} \mid S_t)\]
+
+                    <p>This is a powerful simplification. It means that two patients in the same health state have identical future prospects regardless of their history. While this assumption is often reasonable (especially with carefully defined states), there are situations where it breaks down&mdash;we discuss extensions like <strong>tunnel states</strong> later in this appendix.</p>
                 </section>
 
-                <!-- Cohort Simulation -->
-                <section id="cohort-simulation">
-                    <h2>Cohort Simulation</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-b-markov-models/]</p>
-                </section>
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- TRANSITION PROBABILITIES -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="transition-probabilities">
+                    <h2>Transition Probabilities</h2>
+                    <p>Transition probabilities are the engine of a Markov model. They specify the likelihood that a person in one state will move to each possible state during a single cycle.</p>
 
-                <!-- Markov Trace and Outcomes -->
-                <section id="markov-trace">
-                    <h2>Markov Trace and Outcomes</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-b-markov-models/]</p>
+                    <h3>The Transition Probability Matrix</h3>
+                    <p>For a model with \(n\) health states, the <strong>transition probability matrix</strong> is an \(n \times n\) matrix where each entry \(p_{ij}\) gives the probability of moving from state \(i\) (row) to state \(j\) (column) in one cycle:</p>
 
-                    <div class="graph-container">
-                        <h3>Interactive Markov State Diagram</h3>
-                        <p><strong>Visualization:</strong> A diagram showing disease states and transition probabilities in a Markov model. Users can adjust transition probability values and see how the model structure and flow change. The visualization shows how individuals move through states over time based on the transition probabilities defined.</p>
-                        <div id="markov-diagram-viz"></div>
+                    \[\mathbf{P} = \begin{pmatrix} p_{11} & p_{12} & \cdots & p_{1n} \\ p_{21} & p_{22} & \cdots & p_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ p_{n1} & p_{n2} & \cdots & p_{nn} \end{pmatrix}\]
+
+                    <p>Two essential rules govern this matrix:</p>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0;">
+                        <div style="background: #ebf8ff; border: 2px solid #2b6cb0; padding: 1.25rem; border-radius: 8px;">
+                            <strong style="color: #2b6cb0;">Rule 1: Non-negativity</strong>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 0.92rem;">Every transition probability must be between 0 and 1: \(0 \leq p_{ij} \leq 1\)</p>
+                        </div>
+                        <div style="background: #ebf8ff; border: 2px solid #2b6cb0; padding: 1.25rem; border-radius: 8px;">
+                            <strong style="color: #2b6cb0;">Rule 2: Row Sums Equal 1</strong>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 0.92rem;">Each row must sum to exactly 1, since a person must go <em>somewhere</em> (including staying put): \(\sum_{j=1}^{n} p_{ij} = 1\)</p>
+                        </div>
                     </div>
-                </section>
 
-                <!-- Applications in Health Decision Analysis -->
-                <section id="applications">
-                    <h2>Applications in Health Decision Analysis</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-b-markov-models/]</p>
+                    <h3>Worked Example: Simple 3-State HIV Model</h3>
+                    <p>Consider a simplified HIV model with three states: <strong>Healthy (H)</strong>, <strong>AIDS (A)</strong>, and <strong>Dead (D)</strong>. Using annual cycles, suppose the following transition probabilities apply:</p>
+
+                    <table class="styled-table" style="max-width: 500px;">
+                        <thead>
+                            <tr><th>From \ To</th><th>Healthy</th><th>AIDS</th><th>Dead</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Healthy</strong></td><td>0.85</td><td>0.10</td><td>0.05</td></tr>
+                            <tr><td><strong>AIDS</strong></td><td>0.00</td><td>0.60</td><td>0.40</td></tr>
+                            <tr><td><strong>Dead</strong></td><td>0.00</td><td>0.00</td><td>1.00</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Reading the matrix: a person who is <strong>Healthy</strong> has an 85% probability of remaining healthy, a 10% probability of progressing to AIDS, and a 5% probability of dying in any given year. A person with <strong>AIDS</strong> has a 60% probability of surviving in AIDS and a 40% probability of dying. <strong>Dead</strong> is absorbing&mdash;the row is (0, 0, 1).</p>
+
+                    <p>Note that each row sums to 1.00, satisfying the fundamental property of transition matrices. Also note that in this simplified model, we assume no recovery from AIDS to Healthy (probability = 0), reflecting a natural history model without treatment.</p>
 
                     <div class="callout callout-key-point">
-                        <strong>Real-World Applications:</strong> [Callout content to be written: discuss how Markov models are used in cost-effectiveness analysis of chronic disease interventions]
+                        <strong>Interventions Change the Matrix:</strong> The power of Markov models for CEA lies in comparing different transition matrices. An antiretroviral treatment strategy might change the AIDS&rarr;Dead probability from 0.40 to 0.15, reflecting reduced mortality. By running both matrices forward and comparing accumulated costs and QALYs, we can compute an ICER for the treatment.
                     </div>
                 </section>
 
-                <!-- Chapter Summary -->
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- INTERACTIVE VISUALIZATION -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="interactive-markov">
+                    <h2>Interactive Markov Cohort Simulator</h2>
+                    <p>Use this interactive tool to explore how a cohort of 1,000 patients moves through health states over time. Adjust the transition probabilities and observe how the <strong>Markov trace</strong>&mdash;the distribution of the cohort across states at each cycle&mdash;changes in response.</p>
+
+                    <div class="graph-container">
+                        <h3>Markov Cohort Trace</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div>
+                                <label style="font-size: 0.85rem; font-weight: 600; color: #555;">Healthy → AIDS: <span id="pHA-val">0.10</span></label>
+                                <input type="range" id="pHA-slider" min="0" max="0.40" step="0.01" value="0.10" style="width:100%;">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.85rem; font-weight: 600; color: #555;">Healthy → Dead: <span id="pHD-val">0.05</span></label>
+                                <input type="range" id="pHD-slider" min="0" max="0.20" step="0.01" value="0.05" style="width:100%;">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.85rem; font-weight: 600; color: #555;">AIDS → Dead: <span id="pAD-val">0.40</span></label>
+                                <input type="range" id="pAD-slider" min="0.05" max="0.80" step="0.01" value="0.40" style="width:100%;">
+                            </div>
+                        </div>
+                        <div id="markov-trace-viz"></div>
+                        <p style="font-size: 0.82rem; color: #777; margin-top: 0.5rem; text-align: center;">Stacked area chart shows cohort distribution across 20 annual cycles. All 1,000 patients start in the Healthy state.</p>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- COHORT SIMULATION -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="cohort-simulation">
+                    <h2>Cohort Simulation</h2>
+                    <p>A <strong>cohort simulation</strong> (also called a <strong>Markov cohort analysis</strong>) tracks a hypothetical cohort of patients as they move through health states over many cycles. This is the most common way to analyze a Markov model.</p>
+
+                    <h3>Step-by-Step Process</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0;">
+                        <div style="background: #f0fff4; border-left: 4px solid #38a169; padding: 1rem; border-radius: 0 8px 8px 0;">
+                            <strong style="color: #276749;">Step 1: Initialize</strong>
+                            <p style="font-size: 0.9rem; margin: 0.3rem 0 0 0;">Place the entire cohort (e.g., 1,000 patients) in the starting state distribution. Typically, all patients begin in the &ldquo;Healthy&rdquo; state.</p>
+                        </div>
+                        <div style="background: #f0fff4; border-left: 4px solid #38a169; padding: 1rem; border-radius: 0 8px 8px 0;">
+                            <strong style="color: #276749;">Step 2: Apply Transitions</strong>
+                            <p style="font-size: 0.9rem; margin: 0.3rem 0 0 0;">Multiply the state vector by the transition matrix to determine how many patients move to each state at the end of the cycle.</p>
+                        </div>
+                        <div style="background: #f0fff4; border-left: 4px solid #38a169; padding: 1rem; border-radius: 0 8px 8px 0;">
+                            <strong style="color: #276749;">Step 3: Accumulate Outcomes</strong>
+                            <p style="font-size: 0.9rem; margin: 0.3rem 0 0 0;">Record costs and health outcomes (QALYs, life-years) for each state during the cycle. Each state has assigned per-cycle values.</p>
+                        </div>
+                        <div style="background: #f0fff4; border-left: 4px solid #38a169; padding: 1rem; border-radius: 0 8px 8px 0;">
+                            <strong style="color: #276749;">Step 4: Repeat &amp; Sum</strong>
+                            <p style="font-size: 0.9rem; margin: 0.3rem 0 0 0;">Repeat steps 2&ndash;3 for every cycle until the time horizon is reached. Sum discounted costs and outcomes across all cycles.</p>
+                        </div>
+                    </div>
+
+                    <h3>Mathematical Formulation</h3>
+                    <p>Let \(\mathbf{s}_t\) be the <strong>state vector</strong> at cycle \(t\)&mdash;a row vector giving the proportion of the cohort in each state. The state vector at the next cycle is:</p>
+
+                    \[\mathbf{s}_{t+1} = \mathbf{s}_t \cdot \mathbf{P}\]
+
+                    <p>where \(\mathbf{P}\) is the transition probability matrix. Starting from \(\mathbf{s}_0 = (1, 0, 0)\) in our HIV example (all patients Healthy), the first few cycles give:</p>
+
+                    <table class="styled-table">
+                        <thead>
+                            <tr><th>Cycle</th><th>Healthy</th><th>AIDS</th><th>Dead</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>0</strong></td><td>1,000</td><td>0</td><td>0</td></tr>
+                            <tr><td><strong>1</strong></td><td>850</td><td>100</td><td>50</td></tr>
+                            <tr><td><strong>2</strong></td><td>722</td><td>145</td><td>133</td></tr>
+                            <tr><td><strong>3</strong></td><td>614</td><td>159</td><td>227</td></tr>
+                            <tr><td><strong>4</strong></td><td>522</td><td>157</td><td>321</td></tr>
+                            <tr><td><strong>5</strong></td><td>444</td><td>146</td><td>410</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Notice how the <strong>Dead</strong> column monotonically increases (absorbing state) while <strong>Healthy</strong> monotonically decreases. The <strong>AIDS</strong> column first rises (as patients enter from Healthy) then eventually falls (as more patients die from AIDS than enter it). This characteristic pattern is visible in the interactive Markov trace above.</p>
+
+                    <div class="callout callout-example">
+                        <strong>Verification Check:</strong> At every cycle, the row must sum to the total cohort size (1,000). This is guaranteed by the row-sum property of the transition matrix. If your simulation doesn&rsquo;t sum correctly, check for rounding errors or incorrect transition probabilities.
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- MARKOV TRACE AND OUTCOMES -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="markov-trace">
+                    <h2>Markov Trace and Outcomes</h2>
+                    <p>The <strong>Markov trace</strong> is a table (or chart) showing the distribution of the cohort across all health states at each cycle. It is the primary output of a Markov cohort simulation and the basis for computing all model results.</p>
+
+                    <h3>Computing Expected Outcomes</h3>
+                    <p>Each health state is assigned per-cycle values for costs and health outcomes. To compute total expected outcomes, we weight these values by the number of people in each state at each cycle:</p>
+
+                    \[\text{Total QALYs} = \sum_{t=0}^{T} \sum_{j=1}^{n} s_{t,j} \cdot q_j \cdot \frac{1}{(1+r)^t}\]
+
+                    <p>where \(s_{t,j}\) is the proportion in state \(j\) at cycle \(t\), \(q_j\) is the quality-of-life weight (utility) for state \(j\), \(r\) is the discount rate, and \(T\) is the time horizon. A similar formula applies for costs:</p>
+
+                    \[\text{Total Cost} = \sum_{t=0}^{T} \sum_{j=1}^{n} s_{t,j} \cdot c_j \cdot \frac{1}{(1+r)^t}\]
+
+                    <h3>Assigning State Values</h3>
+                    <p>Typical value assignments for our HIV example might be:</p>
+
+                    <table class="styled-table" style="max-width: 550px;">
+                        <thead>
+                            <tr><th>State</th><th>Annual Cost</th><th>Utility (QALY weight)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Healthy (HIV+)</strong></td><td>$2,000</td><td>0.90</td></tr>
+                            <tr><td><strong>AIDS</strong></td><td>$50,000</td><td>0.50</td></tr>
+                            <tr><td><strong>Dead</strong></td><td>$0</td><td>0.00</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>By multiplying each cycle&rsquo;s state distribution by these values, summing across all cycles (with discounting), and comparing strategies, we obtain the <strong>incremental cost-effectiveness ratio (ICER)</strong> for an intervention.</p>
+                </section>
+
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- RATES VS PROBABILITIES -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="rates-probabilities">
+                    <h2>Rates vs. Probabilities</h2>
+                    <p>A common source of confusion in Markov modeling is the distinction between <strong>rates</strong> and <strong>probabilities</strong>. Clinical literature often reports hazard rates or incidence rates, but Markov models require transition probabilities. Converting between them correctly is essential.</p>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0;">
+                        <div style="background: #f0f5ff; border: 2px solid #4a69bd; padding: 1.25rem; border-radius: 8px;">
+                            <strong style="color: #2c3e6b;">Rate (r)</strong>
+                            <p style="font-size: 0.9rem; margin: 0.5rem 0 0 0;">The instantaneous force of an event occurring. Rates can range from 0 to infinity and are expressed per unit time. A rate of 0.5 per year means the instantaneous hazard is 0.5.</p>
+                        </div>
+                        <div style="background: #f0f5ff; border: 2px solid #4a69bd; padding: 1.25rem; border-radius: 8px;">
+                            <strong style="color: #2c3e6b;">Probability (p)</strong>
+                            <p style="font-size: 0.9rem; margin: 0.5rem 0 0 0;">The likelihood of an event occurring over a defined time interval. Probabilities range from 0 to 1. A probability of 0.39 per year means 39% of the at-risk group will experience the event that year.</p>
+                        </div>
+                    </div>
+
+                    <h3>The Conversion Formulas</h3>
+                    <p>The relationship between rates and probabilities assumes a constant hazard rate over the interval \(\Delta t\):</p>
+
+                    \[p = 1 - e^{-r \cdot \Delta t}\]
+
+                    <p>To convert back from probability to rate:</p>
+
+                    \[r = -\frac{\ln(1 - p)}{\Delta t}\]
+
+                    <div class="callout callout-example">
+                        <strong>Worked Example:</strong> A clinical trial reports an annual mortality rate of 0.10 per year. If our Markov model uses <strong>monthly</strong> cycles (\(\Delta t = 1/12\)), the monthly transition probability is:
+                        \[p_{\text{monthly}} = 1 - e^{-0.10 \times (1/12)} = 1 - e^{-0.00833} \approx 0.0083\]
+                        Note that this is <em>not</em> simply 0.10/12 = 0.0083. The rate-to-probability conversion accounts for the fact that the population at risk shrinks as events occur, preventing overestimation of event probability with short cycles.
+                    </div>
+
+                    <div class="callout callout-warning">
+                        <strong>Common Mistake:</strong> Simply dividing an annual probability by 12 to get a monthly probability is incorrect and will produce biased results. Always convert probabilities to rates first, then convert rates to the desired cycle-length probability using the exponential formula. The error grows larger as the underlying rate increases.
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- DISCOUNTING AND HALF-CYCLE CORRECTION -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="discounting-halfcycle">
+                    <h2>Discounting &amp; Half-Cycle Correction</h2>
+
+                    <h3>Discounting in Markov Models</h3>
+                    <p>Just as in standard CEA (see <a href="../chapters/ch12-discounting-policy-applications.html">Chapter 12</a>), costs and outcomes in Markov models must be discounted to present value. The discount factor for cycle \(t\) is \(\frac{1}{(1+r)^t}\), where \(r\) is the annual discount rate. For models with non-annual cycles, the per-cycle discount rate must be adjusted:</p>
+
+                    \[r_{\text{cycle}} = (1 + r_{\text{annual}})^{\Delta t} - 1\]
+
+                    <p>where \(\Delta t\) is the cycle length in years (e.g., 1/12 for monthly cycles).</p>
+
+                    <h3>Half-Cycle Correction</h3>
+                    <p>Standard Markov models assume that all transitions occur at the <em>beginning</em> or <em>end</em> of each cycle. In reality, events occur continuously throughout the cycle. The <strong>half-cycle correction</strong> adjusts for this by assuming that, on average, transitions occur at the midpoint of each cycle.</p>
+
+                    <p>The most common implementation gives half weight to the first and last cycles:</p>
+
+                    \[\text{Corrected Total} = \frac{V_0}{2} + V_1 + V_2 + \cdots + V_{T-1} + \frac{V_T}{2}\]
+
+                    <p>where \(V_t\) is the value (cost or QALY) attributed to cycle \(t\). An equivalent approach uses the trapezoidal rule to average consecutive cycle values.</p>
+
+                    <div style="background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin: 1.5rem 0;">
+                        <strong style="color: #2d3748;">Why It Matters:</strong>
+                        <p style="font-size: 0.92rem; margin: 0.5rem 0 0 0;">Without half-cycle correction, a model systematically over- or underestimates outcomes depending on whether transitions are assumed to happen at the start or end of the cycle. The correction is small for models with short cycle lengths (e.g., daily cycles) but can meaningfully affect results with annual cycles. Most health economics guidelines recommend including it, and reviewers will expect to see it in published analyses.</p>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- APPLICATIONS -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="applications">
+                    <h2>Applications in Health Decision Analysis</h2>
+
+                    <h3>Case Study 1: HIV Treatment Strategies</h3>
+                    <p>One of the earliest and most influential applications of Markov models in health economics was the evaluation of HIV treatment strategies. The model structure might include states for asymptomatic HIV, symptomatic HIV, AIDS, and death, with transitions governed by CD4 count trajectories. Antiretroviral therapy modifies transition probabilities&mdash;reducing the rate of progression from asymptomatic to symptomatic disease and from AIDS to death.</p>
+
+                    <div style="background: #f0fff4; border: 1px solid #c6f6d5; padding: 1.25rem; border-radius: 8px; margin: 1rem 0;">
+                        <strong style="color: #276749;">Model Comparison:</strong>
+                        <p style="font-size: 0.92rem; margin: 0.5rem 0 0 0;">Strategy A (standard care) uses natural history transition probabilities. Strategy B (early ART initiation) modifies key transitions: the Healthy&rarr;AIDS probability drops from 0.10 to 0.03, and AIDS&rarr;Dead from 0.40 to 0.15. Running both models over a 20-year horizon and computing discounted costs and QALYs yields the ICER for early ART.</p>
+                    </div>
+
+                    <h3>Case Study 2: Cervical Cancer Screening</h3>
+                    <p>Cervical cancer develops through a well-characterized sequence of precancerous stages. A Markov model can include states for: Normal, HPV infection, low-grade lesion (CIN 1), high-grade lesion (CIN 2/3), localized cancer, regional/distant cancer, and death. The model evaluates different screening strategies (Pap smear frequency, HPV testing, co-testing) by comparing lifetime costs and QALYs under each approach.</p>
+
+                    <h3>Extending the Basic Model: Tunnel States</h3>
+                    <p>The Markov (memoryless) assumption can be limiting when time spent in a state affects outcomes. For example, the probability of cancer recurrence may be highest in the first year after treatment, then decline. <strong>Tunnel states</strong> address this by creating a sequence of temporary states that a patient passes through in order:</p>
+
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 1.5rem 0; flex-wrap: wrap;">
+                        <div style="background: #edf2f7; padding: 0.6rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.85rem;">Remission Year 1</div>
+                        <span style="font-size: 1.2rem; color: #999;">&rarr;</span>
+                        <div style="background: #edf2f7; padding: 0.6rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.85rem;">Remission Year 2</div>
+                        <span style="font-size: 1.2rem; color: #999;">&rarr;</span>
+                        <div style="background: #edf2f7; padding: 0.6rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.85rem;">Remission Year 3</div>
+                        <span style="font-size: 1.2rem; color: #999;">&rarr;</span>
+                        <div style="background: #e8f5e9; padding: 0.6rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.85rem;">Long-term Remission</div>
+                    </div>
+
+                    <p>Each tunnel state can have its own transition probabilities (e.g., higher recurrence risk in Year 1 than Year 3), effectively adding memory to the model while preserving the Markov framework. The trade-off is a larger state space, but the model remains tractable.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Real-World Applications:</strong> Markov models are the workhorse of health technology assessment worldwide. Agencies like NICE (UK), CADTH (Canada), and the WHO use Markov-based CEA to guide coverage decisions, formulary placement, and public health program design. Nearly every published CEA of a chronic disease intervention uses some form of Markov model or its extension (microsimulation).
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- PRACTICE PROBLEMS -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="practice-problems">
+                    <h2>Practice Problems</h2>
+
+                    <!-- Problem 1 -->
+                    <div class="practice-problem">
+                        <h3>Problem 1: Transition Matrix Validity</h3>
+                        <p>A colleague proposes the following transition matrix for a diabetes model with states Well (W), Diabetic (D), Complications (C), and Dead (X):</p>
+                        <table class="styled-table" style="max-width: 450px; font-size: 0.9rem;">
+                            <thead><tr><th>From \ To</th><th>W</th><th>D</th><th>C</th><th>X</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>W</strong></td><td>0.90</td><td>0.08</td><td>0.01</td><td>0.02</td></tr>
+                                <tr><td><strong>D</strong></td><td>0.00</td><td>0.80</td><td>0.12</td><td>0.08</td></tr>
+                                <tr><td><strong>C</strong></td><td>0.00</td><td>0.05</td><td>0.70</td><td>0.20</td></tr>
+                                <tr><td><strong>X</strong></td><td>0.00</td><td>0.00</td><td>0.00</td><td>1.00</td></tr>
+                            </tbody>
+                        </table>
+                        <p>(a) Verify that this is a valid transition matrix. (b) Is it reasonable that the transition from C&rarr;D is 0.05? What does this represent clinically? (c) What is the probability that a Diabetic patient is still alive after 2 cycles?</p>
+
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>(a)</strong> Check validity: all entries are between 0 and 1 &#10003;. Row sums: W = 0.90 + 0.08 + 0.01 + 0.02 = 1.01. <strong>This matrix is invalid!</strong> The Well row sums to 1.01, not 1.00. The colleague needs to correct this (e.g., reduce one probability by 0.01).</p>
+                                <p><strong>(b)</strong> The C&rarr;D transition of 0.05 means that 5% of patients with complications &ldquo;recover&rdquo; to the Diabetic (without complications) state each cycle. This could represent resolution of a complication (e.g., wound healing), though for many diabetes complications (amputation, retinopathy), recovery may not be realistic. The clinical plausibility should be assessed.</p>
+                                <p><strong>(c)</strong> Assuming the W row is corrected (e.g., W&rarr;W = 0.89), for a patient starting in D: After 1 cycle, P(alive) = P(D) + P(C) = 0.80 + 0.12 = 0.92. For cycle 2, we need the state vector after cycle 1 (0, 0.80, 0.12, 0.08) and multiply by the matrix again. P(alive after 2) = 1 &minus; P(dead after 2) = 1 &minus; [0.08 + (0.80)(0.08) + (0.12)(0.20)] = 1 &minus; [0.08 + 0.064 + 0.024] = 1 &minus; 0.168 = 0.832.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Problem 2 -->
+                    <div class="practice-problem">
+                        <h3>Problem 2: Rate-to-Probability Conversion</h3>
+                        <p>A published study reports a mortality rate of 0.25 per year for patients with advanced heart failure. Your Markov model uses <strong>monthly</strong> cycles.</p>
+                        <p>(a) Convert the annual rate to a monthly transition probability. (b) If you incorrectly divided the annual probability by 12, what value would you get? (c) Calculate the percentage error of the incorrect approach.</p>
+
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>(a)</strong> Monthly probability using the correct formula:</p>
+                                <p>\(p_{\text{monthly}} = 1 - e^{-0.25/12} = 1 - e^{-0.02083} = 1 - 0.9794 = 0.0206\)</p>
+                                <p><strong>(b)</strong> First convert annual rate to annual probability: \(p_{\text{annual}} = 1 - e^{-0.25} = 0.2212\). Incorrectly dividing: \(0.2212 / 12 = 0.01843\).</p>
+                                <p><strong>(c)</strong> Percentage error: \(\frac{|0.01843 - 0.0206|}{0.0206} \times 100\% = 10.5\%\). The incorrect method underestimates monthly mortality by about 10.5%, which would compound over a multi-year model and meaningfully bias the results.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Problem 3 -->
+                    <div class="practice-problem">
+                        <h3>Problem 3: Cohort Simulation</h3>
+                        <p>A 2-state Markov model (Alive, Dead) has a constant annual mortality probability of 0.15. Start with a cohort of 1,000 patients. Using a 3% annual discount rate and a utility of 0.80 for the Alive state:</p>
+                        <p>(a) Calculate the cohort distribution for cycles 0 through 5. (b) Calculate the undiscounted and discounted QALYs for the first 5 cycles. (c) Apply half-cycle correction to the discounted QALYs.</p>
+
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>(a)</strong> Cohort distribution:</p>
+                                <table class="styled-table" style="max-width: 350px; font-size: 0.88rem;">
+                                    <thead><tr><th>Cycle</th><th>Alive</th><th>Dead</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>0</td><td>1,000</td><td>0</td></tr>
+                                        <tr><td>1</td><td>850</td><td>150</td></tr>
+                                        <tr><td>2</td><td>722.5</td><td>277.5</td></tr>
+                                        <tr><td>3</td><td>614.1</td><td>385.9</td></tr>
+                                        <tr><td>4</td><td>522.0</td><td>478.0</td></tr>
+                                        <tr><td>5</td><td>443.7</td><td>556.3</td></tr>
+                                    </tbody>
+                                </table>
+                                <p><strong>(b)</strong> Undiscounted QALYs per cycle = (Alive/1000) &times; 0.80. Discounted QALYs apply factor \(1/(1.03)^t\):</p>
+                                <table class="styled-table" style="max-width: 500px; font-size: 0.88rem;">
+                                    <thead><tr><th>Cycle</th><th>Alive (prop.)</th><th>Undiscounted</th><th>Discount Factor</th><th>Discounted</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>0</td><td>1.000</td><td>0.800</td><td>1.000</td><td>0.800</td></tr>
+                                        <tr><td>1</td><td>0.850</td><td>0.680</td><td>0.971</td><td>0.660</td></tr>
+                                        <tr><td>2</td><td>0.723</td><td>0.578</td><td>0.943</td><td>0.545</td></tr>
+                                        <tr><td>3</td><td>0.614</td><td>0.491</td><td>0.915</td><td>0.449</td></tr>
+                                        <tr><td>4</td><td>0.522</td><td>0.418</td><td>0.888</td><td>0.371</td></tr>
+                                        <tr><td>5</td><td>0.444</td><td>0.355</td><td>0.863</td><td>0.306</td></tr>
+                                    </tbody>
+                                </table>
+                                <p>Sum of discounted QALYs = 0.800 + 0.660 + 0.545 + 0.449 + 0.371 + 0.306 = <strong>3.131 QALYs</strong></p>
+                                <p><strong>(c)</strong> Half-cycle correction: \(\frac{0.800}{2} + 0.660 + 0.545 + 0.449 + 0.371 + \frac{0.306}{2} = 0.400 + 0.660 + 0.545 + 0.449 + 0.371 + 0.153 = \textbf{2.578 QALYs}\)</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Problem 4 -->
+                    <div class="practice-problem">
+                        <h3>Problem 4: Comparing Strategies</h3>
+                        <p>Two strategies are being compared for managing chronic hepatitis B using a 3-state Markov model (Chronic HBV, Cirrhosis, Dead) over 20 annual cycles with a 3% discount rate:</p>
+                        <p><strong>Strategy A (monitoring only):</strong> HBV&rarr;Cirrhosis = 0.05, HBV&rarr;Dead = 0.02, Cirrhosis&rarr;Dead = 0.15</p>
+                        <p><strong>Strategy B (antiviral therapy):</strong> HBV&rarr;Cirrhosis = 0.02, HBV&rarr;Dead = 0.02, Cirrhosis&rarr;Dead = 0.10. Annual drug cost: $3,000 for patients in HBV state.</p>
+                        <p>State costs (both strategies): HBV = $1,000/yr, Cirrhosis = $15,000/yr, Dead = $0. Utilities: HBV = 0.85, Cirrhosis = 0.50, Dead = 0.</p>
+                        <p>(a) What are the complete transition matrices for each strategy? (b) Which strategy would you expect to produce more QALYs? More total cost? (c) Describe how you would compute the ICER.</p>
+
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>(a)</strong> Strategy A matrix (remaining probabilities = 1 &minus; sum of others):</p>
+                                <table class="styled-table" style="max-width: 400px; font-size: 0.88rem;">
+                                    <thead><tr><th></th><th>HBV</th><th>Cirrhosis</th><th>Dead</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>HBV</strong></td><td>0.93</td><td>0.05</td><td>0.02</td></tr>
+                                        <tr><td><strong>Cirrhosis</strong></td><td>0.00</td><td>0.85</td><td>0.15</td></tr>
+                                        <tr><td><strong>Dead</strong></td><td>0.00</td><td>0.00</td><td>1.00</td></tr>
+                                    </tbody>
+                                </table>
+                                <p>Strategy B matrix:</p>
+                                <table class="styled-table" style="max-width: 400px; font-size: 0.88rem;">
+                                    <thead><tr><th></th><th>HBV</th><th>Cirrhosis</th><th>Dead</th></tr></thead>
+                                    <tbody>
+                                        <tr><td><strong>HBV</strong></td><td>0.96</td><td>0.02</td><td>0.02</td></tr>
+                                        <tr><td><strong>Cirrhosis</strong></td><td>0.00</td><td>0.90</td><td>0.10</td></tr>
+                                        <tr><td><strong>Dead</strong></td><td>0.00</td><td>0.00</td><td>1.00</td></tr>
+                                    </tbody>
+                                </table>
+                                <p><strong>(b)</strong> Strategy B should produce <strong>more QALYs</strong> because it slows progression to cirrhosis (0.02 vs 0.05) and reduces cirrhosis mortality (0.10 vs 0.15), keeping more patients in the higher-utility HBV state longer. Strategy B will have <strong>higher total cost</strong> due to the $3,000/yr drug cost, but this may be partially offset by fewer patients reaching the expensive cirrhosis state ($15,000/yr).</p>
+                                <p><strong>(c)</strong> ICER computation: Run both models for 20 cycles. At each cycle, multiply state proportions by costs (adding $3,000 drug cost for HBV state in Strategy B) and utilities. Apply discount factors and half-cycle correction. Sum to get total discounted costs and QALYs for each strategy. Then: \(\text{ICER} = \frac{C_B - C_A}{Q_B - Q_A}\)</p>
+                            </div>
+                        </details>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- GLOSSARY -->
+                <!-- ═══════════════════════════════════════════ -->
+                <section id="glossary">
+                    <h2>Key Terms</h2>
+                    <div class="glossary-grid">
+                        <div class="glossary-term">
+                            <strong>Markov Model</strong>
+                            <p>A mathematical model in which a system transitions between a finite set of discrete states at fixed time intervals, with transition probabilities depending only on the current state.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Health State</strong>
+                            <p>A mutually exclusive condition that a patient can occupy at any given time in a Markov model (e.g., Healthy, Diseased, Dead). Each state has associated costs and utilities.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Transition Probability</strong>
+                            <p>The probability of moving from one health state to another (or remaining in the same state) during a single cycle. All transition probabilities from a given state must sum to 1.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Transition Probability Matrix</strong>
+                            <p>An n &times; n matrix containing all transition probabilities for a Markov model. Rows represent the current state, columns represent the next state, and each row sums to 1.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Cycle Length</strong>
+                            <p>The fixed time interval between transitions in a Markov model. Common choices are daily, monthly, or annual cycles, chosen based on the clinical context.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Absorbing State</strong>
+                            <p>A state that, once entered, cannot be left. Death is the most common absorbing state in health Markov models. Its self-transition probability is 1.0.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Markov (Memoryless) Property</strong>
+                            <p>The assumption that the probability of future transitions depends only on the current state, not on the history of states previously occupied or time spent in the current state.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>State Vector</strong>
+                            <p>A vector describing the distribution of the cohort across all health states at a given cycle. Multiplying the state vector by the transition matrix gives the distribution at the next cycle.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Cohort Simulation</strong>
+                            <p>A method of analyzing a Markov model by tracking a hypothetical cohort of patients as they move through health states over many cycles, accumulating costs and health outcomes.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Markov Trace</strong>
+                            <p>A table or chart showing the proportion of the cohort in each health state at each cycle of the simulation. It is the primary output of a cohort simulation.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Half-Cycle Correction</strong>
+                            <p>An adjustment that accounts for the fact that transitions occur continuously, not at discrete cycle boundaries. Typically implemented by giving half weight to the first and last cycles.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Tunnel State</strong>
+                            <p>A sequence of temporary Markov states through which patients pass in order, used to incorporate time-dependent transition probabilities while preserving the Markov framework.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Rate</strong>
+                            <p>The instantaneous hazard or force of an event, expressed per unit time. Rates range from 0 to infinity and must be converted to probabilities before use in a Markov model.</p>
+                        </div>
+                        <div class="glossary-term">
+                            <strong>Microsimulation</strong>
+                            <p>An extension of Markov modeling that simulates individual patients (rather than cohorts), allowing for patient heterogeneity and tracking of individual histories.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════ -->
+                <!-- SUMMARY -->
+                <!-- ═══════════════════════════════════════════ -->
                 <section class="chapter-summary">
                     <h2>Appendix Summary</h2>
-                    <p>[Summary to be written: synthesize key concepts about Markov modeling, when it's appropriate to use instead of decision trees, and how to construct and interpret Markov analyses]</p>
+                    <p>Markov models extend the decision-analytic framework from earlier chapters to handle chronic diseases and long time horizons. By defining a finite set of health states, specifying transition probabilities between them, and simulating a cohort forward through time, we can estimate long-term costs and health outcomes for alternative interventions. The key concepts to remember are: the memoryless property (transitions depend only on the current state), the transition probability matrix (rows sum to 1), cohort simulation mechanics (state vector multiplication), the distinction between rates and probabilities (use the exponential conversion), and practical corrections like half-cycle adjustment and discounting. These tools form the foundation of modern cost-effectiveness analysis for chronic disease interventions and are used by health technology assessment agencies worldwide to guide resource allocation decisions.</p>
                 </section>
 
                 <!-- Navigation -->
@@ -138,6 +670,152 @@
         </div>
     </div>
 
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+    // ── Interactive Markov Cohort Trace ──
+    (function() {
+        var container = document.getElementById("markov-trace-viz");
+        if (!container) return;
+
+        var margin = {top: 20, right: 120, bottom: 50, left: 60};
+        var width = 700;
+        var height = 380;
+        var innerW = width - margin.left - margin.right;
+        var innerH = height - margin.top - margin.bottom;
+        var nCycles = 20;
+        var cohortSize = 1000;
+
+        var svg = d3.select(container).append("svg")
+            .attr("viewBox", "0 0 " + width + " " + height)
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .style("width", "100%")
+            .style("max-width", width + "px");
+
+        var g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        var xScale = d3.scaleLinear().domain([0, nCycles]).range([0, innerW]);
+        var yScale = d3.scaleLinear().domain([0, cohortSize]).range([innerH, 0]);
+
+        // Axes
+        var xAxisG = g.append("g").attr("transform", "translate(0," + innerH + ")");
+        var yAxisG = g.append("g");
+
+        g.append("text").attr("x", innerW / 2).attr("y", innerH + 40)
+            .attr("text-anchor", "middle").attr("font-size", "12px").attr("fill", "#555")
+            .text("Cycle (years)");
+        g.append("text").attr("transform", "rotate(-90)")
+            .attr("x", -innerH / 2).attr("y", -45)
+            .attr("text-anchor", "middle").attr("font-size", "12px").attr("fill", "#555")
+            .text("Number of patients");
+
+        var colors = ["#38a169", "#e53e3e", "#718096"];
+        var labels = ["Healthy", "AIDS", "Dead"];
+
+        // Area generator
+        var areaGen = d3.area()
+            .x(function(d) { return xScale(d.cycle); })
+            .y0(function(d) { return yScale(d.y0); })
+            .y1(function(d) { return yScale(d.y0 + d.value); })
+            .curve(d3.curveMonotoneX);
+
+        var areaPaths = [];
+        for (var i = 0; i < 3; i++) {
+            areaPaths.push(g.append("path").attr("fill", colors[i]).attr("opacity", 0.8));
+        }
+
+        // Legend
+        var legend = g.append("g").attr("transform", "translate(" + (innerW + 10) + ", 10)");
+        for (var k = 0; k < 3; k++) {
+            var ly = k * 24;
+            legend.append("rect").attr("x", 0).attr("y", ly).attr("width", 14).attr("height", 14)
+                .attr("rx", 3).attr("fill", colors[k]);
+            legend.append("text").attr("x", 20).attr("y", ly + 11)
+                .attr("font-size", "11px").attr("fill", "#333").text(labels[k]);
+        }
+
+        var pHASlider = document.getElementById("pHA-slider");
+        var pHDSlider = document.getElementById("pHD-slider");
+        var pADSlider = document.getElementById("pAD-slider");
+        var pHAVal = document.getElementById("pHA-val");
+        var pHDVal = document.getElementById("pHD-val");
+        var pADVal = document.getElementById("pAD-val");
+
+        function simulate(pHA, pHD, pAD) {
+            var pHH = Math.max(0, 1 - pHA - pHD);
+            var pAA = Math.max(0, 1 - pAD);
+            var healthy = cohortSize;
+            var aids = 0;
+            var dead = 0;
+            var data = [{cycle: 0, healthy: healthy, aids: aids, dead: dead}];
+
+            for (var t = 1; t <= nCycles; t++) {
+                var newHealthy = healthy * pHH;
+                var newAIDS = healthy * pHA + aids * pAA;
+                var newDead = healthy * pHD + aids * pAD + dead;
+                healthy = newHealthy;
+                aids = newAIDS;
+                dead = newDead;
+                data.push({cycle: t, healthy: Math.round(healthy * 10) / 10, aids: Math.round(aids * 10) / 10, dead: Math.round(dead * 10) / 10});
+            }
+            return data;
+        }
+
+        function update() {
+            var pHA = parseFloat(pHASlider.value);
+            var pHD = parseFloat(pHDSlider.value);
+            var pAD = parseFloat(pADSlider.value);
+            pHAVal.textContent = pHA.toFixed(2);
+            pHDVal.textContent = pHD.toFixed(2);
+            pADVal.textContent = pAD.toFixed(2);
+
+            var data = simulate(pHA, pHD, pAD);
+
+            // Stack: order is Dead (bottom), AIDS (middle), Healthy (top) for visual clarity
+            // Actually let's do Healthy (bottom), AIDS (middle), Dead (top)
+            var stacked = [];
+            var keys = ["healthy", "aids", "dead"];
+            for (var s = 0; s < 3; s++) {
+                var layerData = [];
+                for (var t = 0; t <= nCycles; t++) {
+                    var y0 = 0;
+                    for (var below = 0; below < s; below++) {
+                        y0 += data[t][keys[below]];
+                    }
+                    layerData.push({cycle: t, y0: y0, value: data[t][keys[s]]});
+                }
+                stacked.push(layerData);
+            }
+
+            for (var j = 0; j < 3; j++) {
+                areaPaths[j].transition().duration(300).attr("d", areaGen(stacked[j]));
+            }
+
+            xAxisG.call(d3.axisBottom(xScale).ticks(10).tickFormat(d3.format("d")));
+            yAxisG.call(d3.axisLeft(yScale).ticks(5));
+        }
+
+        pHASlider.addEventListener("input", update);
+        pHDSlider.addEventListener("input", update);
+        pADSlider.addEventListener("input", update);
+        update();
+    })();
+
+    }); // end DOMContentLoaded
+    </script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "\\[", right: "\\]", display: true },
+                { left: "\\(", right: "\\)", display: false }
+            ]
+        });
+    });
+    </script>
     <script src="../js/textbook.js"></script>
+    <script src="../js/search-index.js"></script>
+    <script src="../js/search.js"></script>
 </body>
 </html>

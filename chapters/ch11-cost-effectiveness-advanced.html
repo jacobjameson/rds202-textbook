@@ -3,9 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chapter 11: Cost-Effectiveness Analysis: Advanced Topics - Decision Science for Public Health</title>
+    <title>Chapter 11: Cost-Effectiveness Analysis: Advanced Topics | Decision Science for Public Health</title>
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .ce-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+        .ce-table th, .ce-table td { padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-200); text-align: center; }
+        .ce-table th { background: var(--color-primary-dark); color: white; font-weight: 600; }
+        .ce-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .ce-table tr.highlight { background: #f0fff4; font-weight: 600; }
+        .ce-table tr.dominated { background: #fff5f5; color: #999; }
+        .ce-table tr.dominated td { text-decoration: line-through; }
+        .step-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .step-num { display: inline-block; background: var(--color-primary); color: white; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+        .cost-category { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+        .cost-card { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 1.25rem; transition: border-color 0.2s; }
+        .cost-card:hover { border-color: var(--color-primary); }
+        .cost-card h4 { margin: 0 0 0.5rem 0; font-size: 1rem; }
+        .cost-card h4 .card-icon { margin-right: 0.4rem; }
+        .cost-card ul { margin: 0.5rem 0 0 0; padding-left: 1.25rem; font-size: 0.9rem; }
+        .cost-card ul li { margin: 0.25rem 0; color: var(--color-neutral-700); }
+        .cost-card.direct-med { border-top: 4px solid #2b6cb0; }
+        .cost-card.direct-med h4 { color: #2b6cb0; }
+        .cost-card.direct-nonmed { border-top: 4px solid #38a169; }
+        .cost-card.direct-nonmed h4 { color: #38a169; }
+        .cost-card.indirect { border-top: 4px solid #b7791f; }
+        .cost-card.indirect h4 { color: #b7791f; }
+        .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .compare-box { background: var(--color-neutral-100); border-radius: 8px; padding: 1.25rem; }
+        .compare-box h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); font-size: 1rem; }
+        .compare-box p { font-size: 0.9rem; margin: 0.3rem 0; color: var(--color-neutral-700); }
+        .compare-box .tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.78rem; margin-bottom: 0.5rem; }
+        .compare-box .tag-micro { background: #bee3f8; color: #2a4365; }
+        .compare-box .tag-gross { background: #fefcbf; color: #975a16; }
+        .compare-box .tag-human { background: #c6f6d5; color: #276749; }
+        .compare-box .tag-friction { background: #fed7d7; color: #9b2c2c; }
+        .journey-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin: 1.5rem 0; justify-content: center; }
+        .journey-step { background: var(--color-primary-dark); color: white; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; text-align: center; }
+        .journey-arrow { color: var(--color-primary); font-size: 1.2rem; font-weight: 700; }
+        .input-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); margin-bottom: 0.25rem; }
+        .input-group input[type="range"] { width: 100%; }
+        .input-group .range-value { font-weight: 700; color: var(--color-primary-dark); }
+        .tornado-bar-pos { fill: #2b6cb0; }
+        .tornado-bar-neg { fill: #e53e3e; }
+        .panel-timeline { position: relative; padding-left: 2rem; margin: 1.5rem 0; }
+        .panel-timeline::before { content: ''; position: absolute; left: 0.75rem; top: 0; bottom: 0; width: 3px; background: var(--color-primary); border-radius: 2px; }
+        .timeline-item { position: relative; margin: 1.5rem 0; padding-left: 1.5rem; }
+        .timeline-item::before { content: ''; position: absolute; left: -1.65rem; top: 0.3rem; width: 14px; height: 14px; background: var(--color-primary); border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px var(--color-primary); }
+        .timeline-item h4 { margin: 0 0 0.25rem 0; color: var(--color-primary-dark); }
+        .timeline-item p { margin: 0.25rem 0; font-size: 0.9rem; color: var(--color-neutral-700); }
+        .impact-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+        .impact-table th, .impact-table td { padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-200); }
+        .impact-table th { background: var(--color-primary-dark); color: white; font-weight: 600; text-align: left; }
+        .impact-table .sector-header { background: var(--color-neutral-200); font-weight: 700; color: var(--color-neutral-800); }
+        .impact-table .sub-item { padding-left: 1.5rem; }
+        .impact-table td:nth-child(2), .impact-table td:nth-child(3) { text-align: center; width: 120px; }
+        .impact-table .check { color: #38a169; font-weight: 700; }
+        .impact-table .maybe { color: #b7791f; font-weight: 700; }
+        .result-row { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--color-neutral-100); border-radius: 6px; }
+        .result-label { font-weight: 600; color: var(--color-neutral-700); min-width: 180px; }
+        .result-value { font-size: 1.1rem; font-weight: 700; color: var(--color-primary-dark); }
+        .inv-viz-controls { background: var(--color-neutral-100); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+        .inv-toggle { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0.75rem 0.25rem 0; font-size: 0.85rem; cursor: pointer; }
+        .inv-toggle input { accent-color: var(--color-primary); }
+        @media (max-width: 768px) {
+            .compare-grid { grid-template-columns: 1fr; }
+            .cost-category { grid-template-columns: 1fr; }
+            .journey-flow { flex-direction: column; }
+        }
+    </style>
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -20,22 +90,25 @@
             <!-- Sidebar Navigation -->
             <aside class="sidebar">
                 <div class="sidebar-section">
-                    <h3>Chapter 11: Cost-Effectiveness Analysis: Advanced Topics</h3>
+                    <h3>Chapter 11</h3>
                     <ul class="section-links">
                         <li><a href="#introduction">Introduction</a></li>
-                        <li><a href="#cea-practice-case">CEA Practice Case</a></li>
-                        <li><a href="#identifying-costs">Identifying and Measuring Costs</a></li>
-                        <li><a href="#valuing-costs">Valuing Costs</a></li>
-                        <li><a href="#policy-examples">Policy Examples: Costs and CE Ratios</a></li>
-                        <li><a href="#panel-recommendations">The Panel on Cost-Effectiveness in Health and Medicine</a></li>
+                        <li><a href="#three-steps">Three Steps to Costing</a></li>
+                        <li><a href="#cost-categories">Cost Categories</a></li>
+                        <li><a href="#costing-methods">Costing Methods</a></li>
+                        <li><a href="#policy-example">Policy Example: Cervical Cancer Screening</a></li>
+                        <li><a href="#panel-cea">The Panel on CEA in Health and Medicine</a></li>
+                        <li><a href="#impact-inventory">The Impact Inventory</a></li>
+                        <li><a href="#reporting-standards">Reporting Standards</a></li>
+                        <li><a href="#practice">Practice Problems</a></li>
+                        <li><a href="#glossary">Glossary</a></li>
                     </ul>
                 </div>
-
                 <div class="sidebar-section">
                     <h3>Other Chapters</h3>
                     <ul class="chapter-links">
-                        <li><a href="ch10-cost-effectiveness-foundations.html">Chapter 10: Cost-Effectiveness Analysis: Foundations</a></li>
-                        <li><a href="ch12-discounting-policy-applications.html">Chapter 12: Discounting and Policy Applications</a></li>
+                        <li><a href="ch10-cost-effectiveness-foundations.html">Ch 10: CEA Foundations</a></li>
+                        <li><a href="ch12-discounting-policy-applications.html">Ch 12: Discounting &amp; Policy</a></li>
                     </ul>
                 </div>
             </aside>
@@ -46,80 +119,370 @@
                 <header class="chapter-header">
                     <div class="part-label">Part IV: Economic Evaluation and Resource Allocation</div>
                     <h1>Chapter 11: Cost-Effectiveness Analysis: Advanced Topics</h1>
-                    <p class="chapter-subtitle">Advanced cost-effectiveness analysis requires careful attention to cost identification, measurement, and valuation. Practitioners need to understand best practices from health economic standards panels and apply them to real-world policy contexts.</p>
-                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                    <p class="chapter-subtitle">Moving from theory to practice, this chapter tackles the hardest part of CEA: identifying, measuring, and valuing costs. Using cervical cancer screening in developing countries as a running example, we explore cost categories, costing methods, and the landmark Panel recommendations that standardize how CEA should be conducted and reported.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
                 </header>
 
                 <!-- Learning Objectives -->
                 <section class="learning-objectives">
                     <h2>Learning Objectives</h2>
                     <ul>
-                        <li>Identify relevant costs for cost-effectiveness analyses</li>
-                        <li>Measure direct medical, direct non-medical, and indirect costs</li>
-                        <li>Apply appropriate cost valuation methods</li>
-                        <li>Distinguish between costs from different perspectives (societal, health system, patient)</li>
-                        <li>Interpret cost-effectiveness ratios in policy contexts</li>
-                        <li>Apply recommendations from the Panel on Cost-Effectiveness in Health and Medicine</li>
-                        <li>Perform sensitivity analysis on key cost parameters</li>
+                        <li>Apply the three-step costing process: identify resource use, measure quantities, and assign unit costs</li>
+                        <li>Distinguish direct medical, direct non-medical, and indirect costs</li>
+                        <li>Compare micro-costing and gross-costing approaches and know when each is appropriate</li>
+                        <li>Explain why charges are not costs and how perspective shapes cost inclusion</li>
+                        <li>Contrast the human capital approach and friction cost approach for valuing productivity losses</li>
+                        <li>Interpret cost-effectiveness ratios from the cervical cancer screening policy example</li>
+                        <li>Summarize the 1996 and 2016 Panel on Cost-Effectiveness in Health and Medicine recommendations</li>
+                        <li>Use the impact inventory framework to identify all relevant costs and consequences</li>
+                        <li>Apply reporting standards (CHEERS) for transparent CEA communication</li>
                     </ul>
                 </section>
 
-                <!-- Introduction Section -->
+                <!-- Introduction -->
                 <section id="introduction">
                     <h2>Introduction</h2>
-                    <p>[Content to be written from source materials in source-materials/ch11-cost-effectiveness-advanced/]</p>
-                </section>
-
-                <!-- CEA Practice Case -->
-                <section id="cea-practice-case">
-                    <h2>CEA Practice Case</h2>
-                    <p>[Content to be written from source materials in source-materials/ch11-cost-effectiveness-advanced/]</p>
+                    <p>In Chapter 10, we learned how to structure cost-effectiveness analyses&mdash;the competing choice algorithm, dominance, ICERs, and the efficient frontier. Those tools answer the question: <em>given cost and effectiveness data, which strategy is optimal?</em> But where do the cost data come from in the first place?</p>
+                    <p>In practice, the cost side of CEA is often the most challenging and the most consequential. Small changes in how costs are identified, measured, or valued can shift an ICER by orders of magnitude and reverse policy recommendations. A vaccination program that looks cost-effective when you include only direct medical costs may look far less attractive once you factor in transportation, caregiver time, and productivity losses&mdash;or vice versa.</p>
+                    <p>This chapter takes you through the full cost-analysis process. We begin with a real-world policy problem&mdash;cervical cancer screening in developing countries&mdash;and use it to illustrate the three fundamental steps of costing: <strong>identify</strong> the relevant resources consumed, <strong>measure</strong> the quantities used, and <strong>value</strong> each resource in monetary terms. Along the way, we examine the different categories of costs, alternative methods for measuring and valuing them, and the critical role that <em>perspective</em> plays in determining which costs to include.</p>
+                    <p>The chapter concludes with the landmark <strong>Panel on Cost-Effectiveness in Health and Medicine</strong>, whose recommendations have shaped how CEA is conducted and reported worldwide since 1996&mdash;and whose updated guidance in 2016 introduced the concept of the <strong>impact inventory</strong>, a systematic framework for ensuring that all relevant consequences are captured.</p>
 
                     <div class="callout callout-key-point">
-                        <strong>Real-World Application:</strong> [Callout content to be written: work through a complete CEA from problem definition through interpretation]
+                        <strong>The Cost Side Matters:</strong> Decision-makers often focus on the effectiveness denominator (QALYs, life-years), but cost measurement choices frequently drive the results. A rigorous CEA demands as much attention to the numerator (costs) as the denominator (health outcomes).
                     </div>
                 </section>
 
-                <!-- Identifying and Measuring Costs -->
-                <section id="identifying-costs">
-                    <h2>Identifying and Measuring Costs</h2>
-                    <p>[Content to be written from source materials in source-materials/ch11-cost-effectiveness-advanced/]</p>
+                <!-- Three Steps to Costing -->
+                <section id="three-steps">
+                    <h2>Three Steps to Costing</h2>
+                    <p>Every cost analysis in a CEA follows the same fundamental three-step process, regardless of the disease, intervention, or setting. To make this concrete, consider a large-scale cervical cancer screening program in a developing country&mdash;the setting studied by Goldie et al. in their landmark <em>New England Journal of Medicine</em> analysis (2005), which evaluated screening strategies across five countries: India, Kenya, Peru, South Africa, and Thailand.</p>
 
-                    <div class="definition-box">
-                        <h3>Definition: Relevant Costs</h3>
-                        <p>[Definition to be written: explain which costs are relevant to include depending on analysis perspective and intervention]</p>
+                    <div class="step-box">
+                        <p><span class="step-num">1</span> <strong>Identify the resources consumed.</strong> Map out every resource that the intervention uses, from the patient&rsquo;s perspective and the health system&rsquo;s perspective. What does a patient encounter from the moment she leaves home to the moment she returns?</p>
                     </div>
-                </section>
 
-                <!-- Valuing Costs -->
-                <section id="valuing-costs">
-                    <h2>Valuing Costs</h2>
-                    <p>[Content to be written from source materials in source-materials/ch11-cost-effectiveness-advanced/]</p>
+                    <p>For cervical cancer screening, consider the <strong>patient journey</strong>&mdash;every step along the way involves resource consumption:</p>
+
+                    <div class="journey-flow">
+                        <div class="journey-step">Home</div>
+                        <span class="journey-arrow">&rarr;</span>
+                        <div class="journey-step">Transport</div>
+                        <span class="journey-arrow">&rarr;</span>
+                        <div class="journey-step">Clinic Arrival</div>
+                        <span class="journey-arrow">&rarr;</span>
+                        <div class="journey-step">Screening Test</div>
+                        <span class="journey-arrow">&rarr;</span>
+                        <div class="journey-step">Results &amp; Diagnosis</div>
+                        <span class="journey-arrow">&rarr;</span>
+                        <div class="journey-step">Treatment</div>
+                        <span class="journey-arrow">&rarr;</span>
+                        <div class="journey-step">Follow-Up</div>
+                        <span class="journey-arrow">&rarr;</span>
+                        <div class="journey-step">Home</div>
+                    </div>
+
+                    <p>At each node in this journey, resources are consumed: the screening test itself, the clinician&rsquo;s time, laboratory processing, the patient&rsquo;s travel and time away from work, companion or caregiver time, diagnostic procedures for positive screens, treatment for confirmed disease, and follow-up monitoring. <em>Identifying</em> all of these resources is the essential first step.</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">2</span> <strong>Measure the quantities.</strong> For each resource identified in Step 1, determine how much is used. How many clinic visits? How many lab tests per patient? How many hours of clinician time per screening? How many kilometers of travel?</p>
+                    </div>
+
+                    <p>Measurement can be straightforward (counting Pap smears performed) or complex (estimating the average number of follow-up visits for a woman with an abnormal screen). Different screening strategies will consume different quantities of resources. For example, a <strong>one-visit (screen-and-treat)</strong> approach minimizes patient travel but may require more on-site resources, while a <strong>three-visit</strong> protocol (screen, return for results, return for treatment) triples the transportation and time costs but may use fewer clinical resources per visit.</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">3</span> <strong>Value the resources in monetary terms.</strong> Assign a unit cost (price) to each resource quantity measured in Step 2. What does one Pap smear cost? What is the value of one hour of a woman&rsquo;s time? What is the cost per kilometer of travel?</p>
+                    </div>
+
+                    <p>Valuation is where many of the thorniest issues in CEA arise. Market prices exist for some resources (medications, laboratory reagents) but not others (volunteer time, unpaid caregiving). And even when prices exist, they may not reflect true economic costs&mdash;hospital charges, for instance, often bear little relationship to the underlying resource cost.</p>
 
                     <div class="callout callout-warning">
-                        <strong>Cost Valuation Issues:</strong> [Callout content to be written: discuss challenges in valuing volunteer time, indirect costs, and productivity losses]
+                        <strong>Charges &ne; Costs:</strong> Hospital charges (the amount billed) reflect markup, cross-subsidization, and negotiating dynamics&mdash;not the true economic cost of resources consumed. A hospital may charge $5,000 for a procedure whose actual resource cost is $1,200. Cost-effectiveness analysis should use <em>economic costs</em>, not charges. In practice, charge-to-cost ratios or detailed micro-costing studies are used to estimate true costs.
                     </div>
                 </section>
 
-                <!-- Policy Examples: Costs and CE Ratios -->
-                <section id="policy-examples">
-                    <h2>Policy Examples: Costs and CE Ratios</h2>
-                    <p>[Content to be written from source materials in source-materials/ch11-cost-effectiveness-advanced/]</p>
+                <!-- Cost Categories -->
+                <section id="cost-categories">
+                    <h2>Cost Categories</h2>
+                    <p>Costs in a CEA are typically organized into three broad categories. The distinction matters because different <em>perspectives</em> (societal, health care sector, patient) include different categories, and because different methods are used to measure each type.</p>
+
+                    <div class="cost-category">
+                        <div class="cost-card direct-med">
+                            <h4><span class="card-icon">&#x1F3E5;</span> Direct Medical Costs</h4>
+                            <p>Resources consumed in providing medical care. These are the costs most commonly included in CEA and the easiest to measure.</p>
+                            <ul>
+                                <li>Screening tests (Pap smear, HPV DNA test, VIA)</li>
+                                <li>Diagnostic procedures (colposcopy, biopsy)</li>
+                                <li>Treatment (cryotherapy, LEEP, surgery)</li>
+                                <li>Clinician and staff time</li>
+                                <li>Laboratory processing</li>
+                                <li>Medications and supplies</li>
+                                <li>Hospitalization and follow-up visits</li>
+                                <li>Palliative care for advanced disease</li>
+                            </ul>
+                        </div>
+
+                        <div class="cost-card direct-nonmed">
+                            <h4><span class="card-icon">&#x1F68C;</span> Direct Non-Medical Costs</h4>
+                            <p>Resources consumed as a direct consequence of the intervention but outside the medical care system.</p>
+                            <ul>
+                                <li>Patient transportation to/from clinic</li>
+                                <li>Food and lodging during treatment</li>
+                                <li>Childcare during clinic visits</li>
+                                <li>Home modifications or special equipment</li>
+                                <li>Companion/escort travel costs</li>
+                                <li>Over-the-counter medications</li>
+                            </ul>
+                        </div>
+
+                        <div class="cost-card indirect">
+                            <h4><span class="card-icon">&#x23F0;</span> Indirect Costs (Productivity Losses)</h4>
+                            <p>The value of time lost from productive activities due to the intervention, illness, or premature death.</p>
+                            <ul>
+                                <li>Patient time away from paid work</li>
+                                <li>Patient time away from unpaid work (household, caregiving)</li>
+                                <li>Caregiver/family time costs</li>
+                                <li>Reduced productivity while at work (presenteeism)</li>
+                                <li>Premature mortality (future productivity lost)</li>
+                                <li>Disability-related work limitations</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Perspective Determines Cost Inclusion</h3>
+                        <p>Which costs you include depends on the <strong>perspective</strong> of the analysis. A <em>health care sector</em> perspective includes only direct medical costs paid by insurers and patients. A <em>societal perspective</em> includes all costs regardless of who bears them&mdash;medical, non-medical, and indirect. A <em>patient perspective</em> includes only out-of-pocket costs and time burdens borne by the patient. The same intervention can look very different depending on perspective.</p>
+                    </div>
+
+                    <p>Consider a cervical cancer screening program that requires three clinic visits. From the <em>health care sector</em> perspective, the main costs are the screening test, clinician time, and diagnostic follow-up. From the <em>societal perspective</em>, you must also count the woman&rsquo;s three round trips to the clinic, her lost wages, and her companion&rsquo;s time. In a rural setting where women must travel long distances and forgo agricultural work, these non-medical and indirect costs can exceed the direct medical costs. Ignoring them would substantially understate the true cost of the program and overstate its cost-effectiveness.</p>
+                </section>
+
+                <!-- Costing Methods -->
+                <section id="costing-methods">
+                    <h2>Costing Methods</h2>
+                    <p>Two broad approaches exist for measuring costs: micro-costing (bottom-up) and gross-costing (top-down). Additionally, when it comes to valuing time and productivity losses, analysts must choose between the human capital approach and the friction cost approach.</p>
+
+                    <h3>Micro-Costing vs. Gross-Costing</h3>
+                    <div class="compare-grid">
+                        <div class="compare-box">
+                            <span class="tag tag-micro">Bottom-Up</span>
+                            <h4>Micro-Costing</h4>
+                            <p><strong>Method:</strong> Enumerate every individual resource consumed and assign a unit cost to each. Build up total cost from components.</p>
+                            <p><strong>Example:</strong> For a Pap smear: spatula ($0.15) + slide ($0.30) + fixative ($0.40) + lab technician time (12 min &times; $0.50/min) + cytopathologist review (3 min &times; $1.20/min) = $10.45</p>
+                            <p><strong>Strengths:</strong> Precise, transparent, allows sensitivity analysis on individual components. Ideal for novel interventions.</p>
+                            <p><strong>Limitations:</strong> Time-intensive, data-demanding. Impractical for routine costs in large models.</p>
+                        </div>
+
+                        <div class="compare-box">
+                            <span class="tag tag-gross">Top-Down</span>
+                            <h4>Gross-Costing</h4>
+                            <p><strong>Method:</strong> Use aggregate data to assign average costs to broad categories of resource use (e.g., average cost per outpatient visit, average cost per hospital day).</p>
+                            <p><strong>Example:</strong> Cost of Pap smear = average outpatient visit cost from national health accounts = $25.00</p>
+                            <p><strong>Strengths:</strong> Quick, uses readily available data, practical for routine cost categories.</p>
+                            <p><strong>Limitations:</strong> Less precise, obscures variation, may include irrelevant overhead. Not ideal for novel interventions that differ from the &ldquo;average.&rdquo;</p>
+                        </div>
+                    </div>
+
+                    <p>In practice, most CEA studies use a <em>combination</em> of both approaches: micro-costing for the intervention-specific components (the resources that differ across strategies) and gross-costing for downstream medical care that is common across strategies (e.g., hospitalization costs for cancer treatment).</p>
+
+                    <h3>Valuing Productivity Losses: Human Capital vs. Friction Cost</h3>
+                    <div class="compare-grid">
+                        <div class="compare-box">
+                            <span class="tag tag-human">Long-Run View</span>
+                            <h4>Human Capital Approach</h4>
+                            <p><strong>Method:</strong> Value all current and future productivity losses at market wage rates over the full expected working life. A premature death at age 40 counts all forgone earnings from age 40 to retirement.</p>
+                            <p><strong>Formula:</strong> \(\text{Productivity Loss} = \sum_{t=0}^{T} \frac{w_t}{(1+r)^t}\) where \(w_t\) is the annual wage and \(r\) is the discount rate.</p>
+                            <p><strong>Critique:</strong> May overvalue time for the employed and undervalue time for those not in the paid labor force (homemakers, retirees, children). Implicitly treats human beings as their earning potential.</p>
+                        </div>
+
+                        <div class="compare-box">
+                            <span class="tag tag-friction">Short-Run View</span>
+                            <h4>Friction Cost Approach</h4>
+                            <p><strong>Method:</strong> Value productivity losses only during the <em>friction period</em>&mdash;the time needed to replace a worker and restore production. After replacement, society&rsquo;s production returns to baseline.</p>
+                            <p><strong>Rationale:</strong> In economies with unemployment, a lost worker is eventually replaced. The true societal loss is limited to the transition period (typically 3&ndash;6 months).</p>
+                            <p><strong>Critique:</strong> May undervalue losses for highly specialized workers or in tight labor markets. The friction period is difficult to estimate empirically.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout callout-note">
+                        <strong>Unpaid Work and Equity:</strong> Neither approach handles unpaid work well. The human capital method values a stay-at-home parent&rsquo;s time at zero (no market wage), creating serious equity concerns. Proposed alternatives include valuing unpaid time at the replacement cost (what it would cost to hire someone to perform the same tasks) or using a shadow wage. The 2016 Panel recommends including patient time costs in the societal reference case, measured in hours regardless of employment status.
+                    </div>
+                </section>
+
+                <!-- Policy Example: Cervical Cancer Screening -->
+                <section id="policy-example">
+                    <h2>Policy Example: Cervical Cancer Screening in Developing Countries</h2>
+                    <p>Goldie et al. (2005) evaluated cervical cancer screening strategies across five developing countries, providing one of the most influential examples of how careful costing translates into policy-relevant CE ratios. The study compared three screening technologies&mdash;<strong>visual inspection with acetic acid (VIA)</strong>, <strong>HPV DNA testing</strong>, and <strong>conventional Pap smear</strong>&mdash;each delivered through one of three protocols:</p>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Delivery Protocol</th><th>Visits Required</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1-Visit (Screen &amp; Treat)</td><td>1</td><td>Screen and treat in the same visit; no return for results</td></tr>
+                            <tr><td>2-Visit</td><td>2</td><td>Screen, then return for results and treatment</td></tr>
+                            <tr><td>3-Visit</td><td>3</td><td>Screen, return for results, return again for treatment</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Each technology&ndash;delivery combination created a distinct strategy, and the full analysis compared these strategies across all five countries. The costs varied enormously: a Pap smear in India cost far less than in South Africa, and the indirect costs (travel, lost wages) in rural Kenya dwarfed those in urban Thailand.</p>
+
+                    <h3>Key Findings</h3>
+                    <p>The analysis revealed several important patterns for policy:</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>One-visit strategies consistently dominated multi-visit approaches.</strong> In every country, the screen-and-treat (1-visit) protocol was either on the efficient frontier or dominated the 2- and 3-visit versions of the same test. The reason: even though on-site treatment may cost slightly more per visit, eliminating return visits dramatically reduces loss-to-follow-up and non-medical costs. Women who must return to a distant clinic often do not come back.
+                    </div>
+
+                    <p>The CE ratios varied across countries, but VIA delivered in a single visit consistently emerged as the most cost-effective option in low-resource settings, with ICERs well below per-capita GDP (a commonly used threshold). HPV testing became increasingly competitive as test costs declined. In every country, some multi-visit strategies were <em>dominated</em>&mdash;either strongly or through extended dominance&mdash;reinforcing the lessons from Chapter 10&rsquo;s seven-step algorithm.</p>
+
+                    <h3>Interactive: Sensitivity Analysis Tornado Diagram</h3>
+                    <p>How sensitive is the ICER to uncertainty in individual cost parameters? The <strong>tornado diagram</strong> below shows the impact of varying each cost component between its plausible minimum and maximum, holding all other parameters at their base case. Longer bars indicate parameters with greater influence on the result.</p>
 
                     <div class="graph-container">
-                        <h3>Interactive Tornado Diagram for Sensitivity Analysis</h3>
-                        <p><strong>Visualization:</strong> A tornado diagram showing the impact of different cost parameters on the overall cost-effectiveness ratio. Users can adjust minimum and maximum values for key cost variables and see how the ICER ranges change. This helps identify which cost parameters are most influential on decision-making.</p>
                         <div id="tornado-viz"></div>
+                        <div class="input-group" id="tornado-controls" style="margin-top:0.5rem;">
+                            <div>
+                                <label>Base-Case ICER: <span id="base-icer-val" class="range-value">$2,500</span>/QALY</label>
+                                <input type="range" id="base-icer-slider" min="500" max="10000" step="100" value="2500">
+                            </div>
+                            <div>
+                                <label>Parameter Uncertainty (%): <span id="uncertainty-val" class="range-value">40%</span></label>
+                                <input type="range" id="uncertainty-slider" min="10" max="80" step="5" value="40">
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>The tornado diagram reveals which cost parameters drive the most uncertainty in the ICER. Typically, the <strong>screening test cost</strong> and <strong>treatment cost</strong> have the largest impact on the ratio, while indirect costs like transportation and lost wages&mdash;though often substantial in absolute terms&mdash;tend to affect both strategies similarly and thus partially cancel out in the incremental ratio.</p>
+                </section>
+
+                <!-- The Panel on CEA in Health and Medicine -->
+                <section id="panel-cea">
+                    <h2>The Panel on Cost-Effectiveness in Health and Medicine</h2>
+                    <p>By the early 1990s, cost-effectiveness analysis had become widely used in health policy, but the lack of methodological standardization made it nearly impossible to compare results across studies. Different analysts made different assumptions about perspective, cost inclusion, discounting, and outcome measurement&mdash;producing CEA results that were often contradictory and difficult to interpret.</p>
+
+                    <p>In response, the U.S. Public Health Service commissioned the <strong>Panel on Cost-Effectiveness in Health and Medicine</strong>, a landmark effort to establish best practices. The Panel has convened twice, each time producing influential recommendations that have shaped the field.</p>
+
+                    <div class="panel-timeline">
+                        <div class="timeline-item">
+                            <h4>1996: The First Panel</h4>
+                            <p><strong>Authors:</strong> Gold, Siegel, Russell, and Weinstein</p>
+                            <p>The First Panel established the concept of the <strong>reference case</strong>&mdash;a standardized set of methodological practices that all CEA studies should follow (in addition to any alternative analyses the researchers wish to present). The reference case ensures comparability across studies.</p>
+                            <p><strong>Key recommendations:</strong></p>
+                            <ul>
+                                <li><strong>Societal perspective</strong> as the default for the reference case</li>
+                                <li><strong>QALYs</strong> as the standard measure of health outcomes</li>
+                                <li><strong>3% discount rate</strong> for both costs and health effects</li>
+                                <li>Include <strong>all relevant costs</strong> regardless of who bears them</li>
+                                <li>Conduct <strong>sensitivity analysis</strong> on uncertain parameters</li>
+                                <li>Report results as <strong>ICERs</strong> (cost per QALY gained)</li>
+                            </ul>
+                        </div>
+
+                        <div class="timeline-item">
+                            <h4>2016: The Second Panel</h4>
+                            <p><strong>Authors:</strong> Neumann, Sanders, Russell, Siegel, and Ganiats</p>
+                            <p>The Second Panel updated and extended the original recommendations, reflecting two decades of experience applying CEA in practice. The most significant change: the recommendation for <strong>two reference cases</strong> rather than one.</p>
+                            <p><strong>Key updates:</strong></p>
+                            <ul>
+                                <li><strong>Two reference cases:</strong> a <em>health care sector</em> perspective AND a <em>societal perspective</em></li>
+                                <li>Introduction of the <strong>impact inventory</strong>&mdash;a formal checklist of all consequences to consider</li>
+                                <li>Clearer guidance on including <strong>patient time costs</strong> and <strong>informal caregiver costs</strong></li>
+                                <li>Guidance on <strong>future medical costs</strong> (both related and unrelated to the intervention)</li>
+                                <li>Updated reporting standards building toward the CHEERS checklist</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Definition: Reference Case</h3>
+                        <p>A <strong>reference case</strong> is a standardized set of methodological choices that analysts should follow in their primary analysis so that results across different CEA studies can be meaningfully compared. Analysts are free to conduct additional analyses using alternative assumptions, but the reference case provides a common benchmark. The 2016 Panel requires <em>two</em> reference cases: one from the health care sector perspective and one from the societal perspective.</p>
+                    </div>
+
+                    <h3>Why Two Reference Cases?</h3>
+                    <p>The 1996 Panel recommended only the societal perspective, reasoning that a complete accounting of all costs and consequences would best inform social resource allocation. In practice, however, this created problems. Many decision-makers operate within the health care sector and cannot influence costs outside it (transportation subsidies, labor policy). Asking a hospital administrator to adopt the societal perspective felt disconnected from their actual decision context.</p>
+                    <p>The 2016 Panel resolved this by requiring both perspectives. The <strong>health care sector perspective</strong> captures formal medical costs paid by third-party payers and patients (directly relevant to insurers, health systems, and formulary committees). The <strong>societal perspective</strong> additionally captures non-health care costs such as productivity losses, patient time, transportation, and broader consumption effects (relevant to government agencies and social planners).</p>
+                </section>
+
+                <!-- Impact Inventory -->
+                <section id="impact-inventory">
+                    <h2>The Impact Inventory</h2>
+                    <p>One of the 2016 Panel&rsquo;s most important innovations is the <strong>impact inventory</strong>&mdash;a structured checklist of all consequences (both costs and health effects) that an analyst should consider including in a CEA. The impact inventory ensures systematic and transparent identification of relevant effects, preventing the omission of important consequences while clearly documenting which effects were and were not included.</p>
+
+                    <table class="impact-table">
+                        <thead>
+                            <tr><th>Sector and Type of Impact</th><th>Health Care<br>Sector</th><th>Societal<br>Perspective</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="sector-header"><td colspan="3">Health Outcomes</td></tr>
+                            <tr><td class="sub-item">Health effects on patients (QALYs)</td><td class="check">&#10004;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Health effects on caregivers / family</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr class="sector-header"><td colspan="3">Health Care Sector Costs</td></tr>
+                            <tr><td class="sub-item">Medical costs paid by third-party payers</td><td class="check">&#10004;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Medical costs paid by patients out-of-pocket</td><td class="check">&#10004;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Future related medical costs (disease-related)</td><td class="check">&#10004;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Future unrelated medical costs (in added life-years)</td><td class="maybe">Varies</td><td class="check">&#10004;</td></tr>
+                            <tr class="sector-header"><td colspan="3">Non&ndash;Health Care Sector Costs</td></tr>
+                            <tr><td class="sub-item">Patient time costs</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Unpaid caregiver time costs</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Transportation costs</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Productivity / labor market effects</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Consumption effects (non-health)</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr class="sector-header"><td colspan="3">Other Sector Consequences</td></tr>
+                            <tr><td class="sub-item">Legal / criminal justice costs</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Educational sector costs</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Housing / social services costs</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                            <tr><td class="sub-item">Environmental effects</td><td>&mdash;</td><td class="check">&#10004;</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>The key insight is that the health care sector perspective and the societal perspective share the same health outcomes and medical cost categories, but the societal perspective adds substantial additional cost categories that are invisible to the health care sector. For interventions where these non-medical costs are large&mdash;chronic disease management, mental health treatment, maternal health programs&mdash;the two perspectives can produce very different ICERs.</p>
+
+                    <h3>Interactive: Impact Inventory Explorer</h3>
+                    <p>Toggle cost categories on and off to see how perspective shapes the total cost estimate and ICER for a hypothetical screening program. The visualization shows which costs are included under each perspective and how the ICER changes as categories are added or removed.</p>
+
+                    <div class="graph-container">
+                        <div class="inv-viz-controls" id="inv-controls">
+                            <strong>Include in Analysis:</strong><br>
+                            <label class="inv-toggle"><input type="checkbox" id="inv-med3rd" checked> Medical (3rd-party payer)</label>
+                            <label class="inv-toggle"><input type="checkbox" id="inv-medoop" checked> Medical (patient OOP)</label>
+                            <label class="inv-toggle"><input type="checkbox" id="inv-future-rel" checked> Future related medical</label>
+                            <label class="inv-toggle"><input type="checkbox" id="inv-future-unrel"> Future unrelated medical</label>
+                            <label class="inv-toggle"><input type="checkbox" id="inv-patient-time"> Patient time</label>
+                            <label class="inv-toggle"><input type="checkbox" id="inv-caregiver"> Caregiver time</label>
+                            <label class="inv-toggle"><input type="checkbox" id="inv-transport"> Transportation</label>
+                            <label class="inv-toggle"><input type="checkbox" id="inv-productivity"> Productivity losses</label>
+                        </div>
+                        <div id="inventory-viz"></div>
+                        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:0.5rem;">
+                            <div class="result-row" style="flex:1;">
+                                <span class="result-label">Incremental Cost:</span>
+                                <span class="result-value" id="inv-cost-display">$3,200</span>
+                            </div>
+                            <div class="result-row" style="flex:1;">
+                                <span class="result-label">ICER:</span>
+                                <span class="result-value" id="inv-icer-display">$3,200/QALY</span>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
-                <!-- The Panel on Cost-Effectiveness in Health and Medicine -->
-                <section id="panel-recommendations">
-                    <h2>The Panel on Cost-Effectiveness in Health and Medicine</h2>
-                    <p>[Content to be written from source materials in source-materials/ch11-cost-effectiveness-advanced/]</p>
+                <!-- Reporting Standards -->
+                <section id="reporting-standards">
+                    <h2>Reporting Standards for CEA</h2>
+                    <p>The Second Panel emphasized not just how to <em>conduct</em> CEA but how to <em>report</em> it. Transparent reporting is essential because readers need to understand the choices an analyst made (perspective, time horizon, costs included, discount rate) in order to interpret and compare results.</p>
+
+                    <p>Sanders et al. (2016) published companion recommendations in <em>JAMA</em> specifying what a well-reported CEA should contain. The key elements align with the <strong>CHEERS</strong> (Consolidated Health Economic Evaluation Reporting Standards) checklist:</p>
+
+                    <div class="callout callout-note">
+                        <strong>Essential Reporting Elements:</strong> A transparent CEA report should clearly state the target population and subgroups; the comparators (intervention vs. what alternatives); the perspective(s) used; the time horizon; the discount rate; all cost categories included and excluded (referencing the impact inventory); the health outcome measure (QALYs, life-years); the analytic method (decision tree, Markov model, microsimulation); the data sources and their quality; the base-case results (ICERs); and the sensitivity/uncertainty analyses performed.
+                    </div>
+
+                    <p>The structured abstract for a published CEA should follow a specific format: <strong>Objective</strong> (what question the CEA addresses), <strong>Design</strong> (model type, perspective, time horizon), <strong>Data Sources</strong> (where cost and effectiveness data come from), <strong>Target Population</strong> (who the results apply to), <strong>Interventions</strong> (what is being compared), <strong>Outcome Measures</strong> (QALYs, costs), <strong>Results</strong> (base-case ICERs and sensitivity ranges), and <strong>Conclusions</strong> (policy implications with appropriate caveats).</p>
+
+                    <p>The CHEERS checklist provides a more detailed item-by-item guide for authors preparing CEA manuscripts. Its adoption by major journals has substantially improved the transparency and quality of published economic evaluations.</p>
                 </section>
 
-                <!-- Case Study Switcher -->
+                <!-- Case Studies -->
                 <section class="case-study-section">
                     <h2>Case Studies Across Health Domains</h2>
                     <div class="case-study-tabs">
@@ -131,29 +494,220 @@
 
                     <div data-panel="cancer-screening" class="case-study-panel active">
                         <h3>Cancer Screening: Cost Identification and Analysis</h3>
-                        <p>[Case study content to be written: identify and measure costs in cancer screening CEA]</p>
+                        <p>Return to the cervical cancer screening example. Suppose you are advising the Ministry of Health in a sub-Saharan African country on whether to implement VIA (screen-and-treat, 1 visit) vs. Pap smear (3 visits) for women aged 30&ndash;45.</p>
+                        <p><strong>Step 1 &mdash; Identify:</strong> Map resources for each strategy. VIA requires acetic acid, a trained provider, cryotherapy equipment and gas, and a single clinic visit. Pap requires a spatula, slide, fixative, cytology laboratory, cytopathologist, colposcopy for positives, and three clinic visits.</p>
+                        <p><strong>Step 2 &mdash; Measure:</strong> For VIA (1-visit): 1 provider-hour per 4 women, 1 cryotherapy per 10 women screened (screen-positive rate). For Pap (3-visit): 15 min per smear, 30% loss-to-follow-up between visits 1 and 3, colposcopy for 8% with abnormal cytology.</p>
+                        <p><strong>Step 3 &mdash; Value:</strong> Provider time at local salary scales. VIA supplies at $0.50 per woman. Pap cytology at $5&ndash;$15 per slide depending on lab infrastructure. Patient travel at $2&ndash;$8 per round trip. Lost wages at $3&ndash;$12 per day. With 30% loss-to-follow-up in the Pap arm, many cancers detected on the initial screen are never treated&mdash;the effectiveness drops even though the costs of screening have been incurred.</p>
+                        <p><strong>Result:</strong> VIA (1-visit) typically has an ICER of $50&ndash;$200 per life-year saved versus no screening, while Pap (3-visit) has an ICER of $300&ndash;$900. After applying the seven-step algorithm, VIA dominates or is far more cost-effective than Pap in most low-resource settings.</p>
                     </div>
 
                     <div data-panel="infectious-disease" class="case-study-panel">
                         <h3>Infectious Disease: Societal Perspective CEA</h3>
-                        <p>[Case study content to be written: conduct CEA including societal costs of infectious disease control]</p>
+                        <p>An HIV treatment-as-prevention program provides antiretroviral therapy (ART) to HIV-positive individuals to reduce transmission. The societal perspective is essential here because the benefits extend far beyond the treated individual.</p>
+                        <p><strong>Health care sector costs:</strong> ART medications ($200&ndash;$1,500/year), monitoring (CD4 counts, viral load), clinic visits, management of side effects, opportunistic infection treatment averted.</p>
+                        <p><strong>Societal costs added:</strong> Patient travel to monthly ART refills. Lost work time for clinic visits. Caregiver time for severely ill patients (averted by early ART). Productivity gained by keeping HIV-positive workers healthy and in the workforce. Reduced orphanhood and its associated social service costs. Reduced transmission means averted future treatment costs for new infections prevented.</p>
+                        <p><strong>Impact:</strong> From the health care sector perspective, the ICER of early ART initiation might be $5,000/QALY. From the societal perspective&mdash;after including productivity gains and averted secondary infections&mdash;the ICER could drop below $1,000/QALY or even become cost-saving. This is a case where <em>the perspective fundamentally changes the policy conclusion</em>.</p>
                     </div>
 
                     <div data-panel="maternal-health" class="case-study-panel">
                         <h3>Maternal Health: Cost Analysis and Policy Impact</h3>
-                        <p>[Case study content to be written: evaluate maternal health intervention costs and policy implications]</p>
+                        <p>Consider a program that trains traditional birth attendants (TBAs) and equips rural health posts with basic obstetric supplies to reduce maternal mortality in a low-income country.</p>
+                        <p><strong>Direct medical costs:</strong> Training program ($500 per TBA), supply kits ($150 per health post per year), referral transport for complicated deliveries ($50 per referral), emergency obstetric care at district hospital ($200&ndash;$800 per case).</p>
+                        <p><strong>Direct non-medical costs:</strong> TBA travel to training sites. Women&rsquo;s transportation to health posts (vs. delivering at home with no cost). Companion/family member travel and lodging during referrals.</p>
+                        <p><strong>Indirect costs:</strong> TBA time away from regular activities during training. Women&rsquo;s time at health post vs. home delivery. Family members&rsquo; lost productivity during complicated referrals. Long-run: productivity gained from maternal deaths averted (young women in peak productive years).</p>
+                        <p><strong>Valuation challenge:</strong> Most TBAs and rural women are not in formal employment, so the human capital approach would assign near-zero productivity loss. The friction cost approach is similarly problematic in subsistence economies. Alternative: value time at the replacement cost of household and agricultural labor, or at a shadow wage reflecting local informal-sector wages. The choice between these methods can swing the ICER by 50% or more.</p>
                     </div>
 
                     <div data-panel="mental-health" class="case-study-panel">
                         <h3>Mental Health: Productivity and Indirect Cost Valuation</h3>
-                        <p>[Case study content to be written: include indirect costs and productivity impacts in mental health CEA]</p>
+                        <p>A workplace depression screening and treatment program offers annual PHQ-9 screening to employees, with referral to cognitive behavioral therapy (CBT) and/or pharmacotherapy for those screening positive.</p>
+                        <p><strong>Direct medical costs:</strong> PHQ-9 administration ($5/screen), clinical assessment ($150 per referral), CBT ($120/session &times; 8&ndash;12 sessions), antidepressant medications ($50&ndash;$200/month), psychiatric follow-up visits.</p>
+                        <p><strong>Indirect costs (the dominant category):</strong> Depression is a leading cause of workplace disability. The indirect costs of untreated depression&mdash;absenteeism (days missed), presenteeism (reduced productivity while at work), short-term disability, and turnover&mdash;often exceed the direct medical costs by a factor of 3&ndash;5. A successful treatment program <em>reduces</em> indirect costs by restoring worker productivity.</p>
+                        <p><strong>From health care sector perspective:</strong> The program costs $800 per QALY gained (driven by treatment costs). <strong>From societal perspective:</strong> The program is <em>cost-saving</em>&mdash;the productivity gains from reduced absenteeism and presenteeism exceed the treatment costs. This is one of the strongest examples of how perspective determines whether an intervention looks merely &ldquo;cost-effective&rdquo; or genuinely &ldquo;cost-saving.&rdquo;</p>
+                        <p><strong>Measurement challenge:</strong> Presenteeism is notoriously difficult to measure. Self-reported instruments (like the WHO HPQ) correlate with objective performance data but involve substantial measurement error. The analyst must decide whether to include these uncertain estimates or to note them qualitatively and conduct sensitivity analysis.</p>
+                    </div>
+                </section>
+
+                <!-- Practice Problems -->
+                <section id="practice">
+                    <h2>Practice Problems</h2>
+
+                    <div class="practice-problem">
+                        <h3>Problem 1: Cost Identification and Categorization</h3>
+                        <p>A community-based diabetes prevention program provides group lifestyle counseling (diet and exercise), free gym memberships, and quarterly HbA1c monitoring to adults with prediabetes. For each cost item below, classify it as (a) direct medical, (b) direct non-medical, or (c) indirect, and state whether it would be included under the health care sector perspective, the societal perspective, or both.</p>
+                        <ol>
+                            <li>HbA1c laboratory test ($45 per test)</li>
+                            <li>Gym membership ($40/month, paid by the program)</li>
+                            <li>Participants&rsquo; transportation to group sessions</li>
+                            <li>Group counselor salary</li>
+                            <li>Participants&rsquo; time away from work for weekly sessions</li>
+                            <li>Future medical costs for diabetes care averted</li>
+                            <li>Reduced workplace absenteeism among participants who avoid developing diabetes</li>
+                        </ol>
+
+                        <details>
+                            <summary>View Solution</summary>
+                            <ol>
+                                <li><strong>HbA1c test:</strong> Direct medical. Included in both perspectives.</li>
+                                <li><strong>Gym membership:</strong> Direct non-medical (it supports health but is not a medical service). Health care sector: excluded. Societal: included. (Note: if the program bills gym memberships through the health system, some analysts might classify this as a direct medical cost of the intervention.)</li>
+                                <li><strong>Transportation:</strong> Direct non-medical. Societal only.</li>
+                                <li><strong>Counselor salary:</strong> Direct medical (the counseling is a health intervention). Both perspectives.</li>
+                                <li><strong>Time away from work:</strong> Indirect (productivity loss). Societal only.</li>
+                                <li><strong>Future diabetes care averted:</strong> Direct medical (cost savings). Both perspectives. These are negative costs (savings) in the numerator.</li>
+                                <li><strong>Reduced absenteeism:</strong> Indirect (productivity gain). Societal only. This is a negative indirect cost (gain) that reduces the numerator from the societal perspective.</li>
+                            </ol>
+                        </details>
+                    </div>
+
+                    <div class="practice-problem">
+                        <h3>Problem 2: Micro-Costing Exercise</h3>
+                        <p>You are conducting a micro-costing analysis of a rapid HIV test administered at a mobile clinic. Identify the resources, measure the quantities, and calculate the cost per test given the following data:</p>
+                        <table class="ce-table">
+                            <thead>
+                                <tr><th>Resource</th><th>Quantity per Test</th><th>Unit Cost</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Rapid test kit</td><td>1</td><td>$3.50</td></tr>
+                                <tr><td>Gloves (pair)</td><td>1</td><td>$0.20</td></tr>
+                                <tr><td>Lancet</td><td>1</td><td>$0.15</td></tr>
+                                <tr><td>Alcohol swab</td><td>1</td><td>$0.05</td></tr>
+                                <tr><td>Counselor time</td><td>20 minutes</td><td>$0.40/min</td></tr>
+                                <tr><td>Mobile clinic operating cost</td><td>1/30 of daily cost</td><td>$150/day</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Calculate the total cost per HIV test. Then discuss: would gross-costing give a different answer, and why?</p>
+
+                        <details>
+                            <summary>View Solution</summary>
+                            <p>Micro-costed total per test:</p>
+                            <ul>
+                                <li>Test kit: $3.50</li>
+                                <li>Gloves: $0.20</li>
+                                <li>Lancet: $0.15</li>
+                                <li>Alcohol swab: $0.05</li>
+                                <li>Counselor time: 20 &times; $0.40 = $8.00</li>
+                                <li>Mobile clinic share: $150 &div; 30 = $5.00</li>
+                            </ul>
+                            <p><strong>Total: $16.90 per test</strong></p>
+                            <p>Gross-costing would likely give a different answer. If you used the average cost per outpatient encounter from national health accounts, it might be $25&ndash;$50, which would overestimate the true cost because a rapid HIV test uses fewer resources than a typical outpatient visit. Alternatively, if you used a global average cost-per-HIV-test figure from published literature, it might range from $10 to $30 depending on the setting, masking the specific cost structure of your mobile clinic. The micro-costing approach is more appropriate here because the mobile clinic is a novel delivery model whose costs differ from standard facility-based testing.</p>
+                        </details>
+                    </div>
+
+                    <div class="practice-problem">
+                        <h3>Problem 3: Perspective and the ICER</h3>
+                        <p>A malaria bed-net distribution program has the following incremental costs (vs. no intervention) and gains 0.5 QALYs per household reached:</p>
+                        <table class="ce-table">
+                            <thead><tr><th>Cost Category</th><th>Incremental Cost</th></tr></thead>
+                            <tbody>
+                                <tr><td>Bed nets and distribution (direct medical)</td><td>$12</td></tr>
+                                <tr><td>Health worker time (direct medical)</td><td>$3</td></tr>
+                                <tr><td>Household travel to distribution point (direct non-medical)</td><td>$2</td></tr>
+                                <tr><td>Lost work time for travel (indirect)</td><td>$4</td></tr>
+                                <tr><td>Averted malaria treatment costs (direct medical savings)</td><td>&minus;$8</td></tr>
+                                <tr><td>Productivity gained from averted illness (indirect savings)</td><td>&minus;$15</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Calculate the ICER from (a) the health care sector perspective and (b) the societal perspective. How do the conclusions differ?</p>
+
+                        <details>
+                            <summary>View Solution</summary>
+                            <p><strong>(a) Health care sector perspective:</strong> Include only direct medical costs.</p>
+                            <p>\(\text{Incremental Cost} = \$12 + \$3 - \$8 = \$7\)</p>
+                            <p>\(\text{ICER} = \$7 / 0.5 = \$14/\text{QALY}\)</p>
+
+                            <p><strong>(b) Societal perspective:</strong> Include all cost categories.</p>
+                            <p>\(\text{Incremental Cost} = \$12 + \$3 + \$2 + \$4 - \$8 - \$15 = -\$2\)</p>
+                            <p>\(\text{ICER} = -\$2 / 0.5 = -\$4/\text{QALY}\)</p>
+
+                            <p>From the health care sector perspective, the program is highly cost-effective at $14/QALY. From the societal perspective, the program is <strong>cost-saving</strong> (negative ICER)&mdash;it costs less than doing nothing because the productivity gains from averted malaria illness more than offset all program costs. This is a powerful example of how perspective changes not just the magnitude but the <em>direction</em> of the cost calculation.</p>
+                        </details>
+                    </div>
+
+                    <div class="practice-problem">
+                        <h3>Problem 4: Sanders et al. Reporting Exercise</h3>
+                        <p>You have just completed a CEA comparing two strategies for managing Type 2 diabetes: (A) standard care and (B) intensive lifestyle intervention plus standard care. Using the Sanders et al. (2016) framework, draft a structured abstract outline. For each element, write one sentence indicating what information you would include.</p>
+                        <p><em>Elements: Objective, Design and Setting, Data Sources, Target Population, Interventions, Outcome Measures, Results of Base-Case Analysis, Results of Sensitivity Analysis, Conclusions, Limitations.</em></p>
+
+                        <details>
+                            <summary>View Solution</summary>
+                            <p>A complete structured abstract would include:</p>
+                            <ul>
+                                <li><strong>Objective:</strong> To evaluate the cost-effectiveness of adding an intensive lifestyle intervention to standard care for adults with newly diagnosed Type 2 diabetes.</li>
+                                <li><strong>Design and Setting:</strong> A Markov cohort model with annual cycles over a lifetime horizon, from both health care sector and societal perspectives, with costs and QALYs discounted at 3%.</li>
+                                <li><strong>Data Sources:</strong> Clinical effectiveness from the Diabetes Prevention Program trial; medical costs from Medicare claims data; time costs from the American Time Use Survey; utility weights from the EQ-5D catalog.</li>
+                                <li><strong>Target Population:</strong> U.S. adults aged 45&ndash;64 newly diagnosed with Type 2 diabetes.</li>
+                                <li><strong>Interventions:</strong> (A) Standard diabetes management per ADA guidelines vs. (B) Standard management plus a 12-month group-based lifestyle intervention (diet, exercise, behavioral counseling).</li>
+                                <li><strong>Outcome Measures:</strong> Incremental cost per QALY gained.</li>
+                                <li><strong>Results (Base Case):</strong> The lifestyle intervention cost $X,XXX per QALY gained from the health care sector perspective and $X,XXX per QALY gained from the societal perspective.</li>
+                                <li><strong>Sensitivity Analysis:</strong> The ICER was most sensitive to the long-term maintenance effect of the lifestyle intervention and the discount rate; probabilistic sensitivity analysis showed a Y% probability of being cost-effective at a $100,000/QALY threshold.</li>
+                                <li><strong>Conclusions:</strong> The intensive lifestyle intervention is likely cost-effective by conventional thresholds, with the societal perspective showing more favorable results due to productivity gains.</li>
+                                <li><strong>Limitations:</strong> Effectiveness data extrapolated beyond trial follow-up; presenteeism effects not included due to measurement uncertainty; generalizability to non-U.S. settings uncertain.</li>
+                            </ul>
+                        </details>
+                    </div>
+                </section>
+
+                <!-- Glossary -->
+                <section id="glossary">
+                    <h2>Glossary</h2>
+
+                    <div class="definition-box">
+                        <h3>Direct Medical Costs</h3>
+                        <p>Costs of medical resources consumed in providing or averting health care: drugs, tests, procedures, clinician time, hospitalization, and follow-up care. Included in all CEA perspectives.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Direct Non-Medical Costs</h3>
+                        <p>Non-medical resource costs incurred as a direct consequence of illness or its treatment: patient transportation, food and lodging, childcare, and home modifications. Included only in the societal perspective.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Indirect Costs (Productivity Losses)</h3>
+                        <p>The value of lost or impaired ability to work or engage in productive activities due to illness, disability, or premature death. Includes absenteeism, presenteeism, and caregiver time. Included only in the societal perspective.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Micro-Costing (Bottom-Up)</h3>
+                        <p>A costing method that enumerates every individual resource consumed and assigns a unit cost to each, building up the total cost from components. Precise but data-intensive; preferred for novel interventions.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Gross-Costing (Top-Down)</h3>
+                        <p>A costing method that uses aggregate data (average cost per visit, per hospital day) to estimate costs. Faster and more practical but less precise; appropriate for routine downstream costs.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Human Capital Approach</h3>
+                        <p>A method for valuing productivity losses that counts all current and future earnings lost over a person&rsquo;s remaining working life, discounted to present value. Tends to produce larger productivity-loss estimates.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Friction Cost Approach</h3>
+                        <p>A method for valuing productivity losses that counts only the earnings lost during the friction period&mdash;the time needed to replace a worker and restore production. Produces smaller estimates than the human capital approach.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Reference Case</h3>
+                        <p>A standardized set of methodological practices recommended by the Panel on Cost-Effectiveness in Health and Medicine. The 2016 Panel requires two reference cases: one from the health care sector perspective and one from the societal perspective.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Impact Inventory</h3>
+                        <p>A structured checklist introduced by the 2016 Panel that enumerates all potential consequences (health effects, costs, and other impacts) across sectors. Ensures systematic identification of relevant effects and transparent documentation of inclusions and exclusions.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>CHEERS Checklist</h3>
+                        <p>The Consolidated Health Economic Evaluation Reporting Standards&mdash;a standardized reporting checklist for published economic evaluations, adopted by major health economics and medical journals to improve transparency and comparability.</p>
                     </div>
                 </section>
 
                 <!-- Chapter Summary -->
                 <section class="chapter-summary">
                     <h2>Chapter Summary</h2>
-                    <p>[Summary to be written: synthesize key concepts about cost identification, valuation, incorporating Panel recommendations, and interpreting CEA results for policy contexts]</p>
+                    <p>Rigorous cost-effectiveness analysis requires as much methodological care on the cost side as on the effectiveness side. The three-step costing process&mdash;identify resources, measure quantities, assign values&mdash;provides the foundation. Costs fall into three categories (direct medical, direct non-medical, and indirect), and the choice of <em>perspective</em> determines which categories are included.</p>
+                    <p>Two costing methods (micro and gross) offer different tradeoffs of precision and practicality, and two approaches to valuing productivity (human capital and friction cost) can produce substantially different results. The cervical cancer screening example demonstrates how these choices play out in practice: one-visit strategies dominate across developing country settings because they minimize non-medical costs and loss-to-follow-up.</p>
+                    <p>The Panel on Cost-Effectiveness in Health and Medicine has established the reference case as the standard for comparability. The 2016 Second Panel&rsquo;s key innovation&mdash;requiring two reference cases and using the impact inventory&mdash;ensures that both the narrow health care sector perspective and the broader societal perspective are represented. Finally, the CHEERS reporting standards promote transparency in how CEA results are communicated, enabling readers to evaluate the quality and applicability of published analyses.</p>
                 </section>
 
                 <!-- Chapter Navigation -->
@@ -171,6 +725,302 @@
         </div>
     </div>
 
+    <!-- D3 Visualizations -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+    // ============================================================
+    // VISUALIZATION 1: Tornado Diagram for Sensitivity Analysis
+    // ============================================================
+    (function() {
+        var container = document.getElementById("tornado-viz");
+        if (!container) return;
+
+        var margin = { top: 30, right: 30, bottom: 40, left: 200 };
+        var width = Math.min(container.clientWidth || 700, 750) - margin.left - margin.right;
+        var height = 340 - margin.top - margin.bottom;
+
+        var svg = d3.select("#tornado-viz").append("svg")
+            .attr("viewBox", "0 0 " + (width + margin.left + margin.right) + " " + (height + margin.top + margin.bottom))
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .style("width", "100%")
+            .style("max-width", (width + margin.left + margin.right) + "px");
+
+        var g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        var params = [
+            { name: "Screening Test Cost", weight: 1.0 },
+            { name: "Treatment Cost", weight: 0.85 },
+            { name: "Discount Rate", weight: 0.55 },
+            { name: "Loss-to-Follow-Up Rate", weight: 0.50 },
+            { name: "QALYs Gained (Effectiveness)", weight: 0.45 },
+            { name: "Patient Transportation", weight: 0.30 },
+            { name: "Clinician Salary", weight: 0.25 },
+            { name: "Lost Wages (Patient)", weight: 0.20 },
+            { name: "Laboratory Processing", weight: 0.15 },
+            { name: "Caregiver Time", weight: 0.10 }
+        ];
+
+        function update() {
+            var baseICER = +document.getElementById("base-icer-slider").value;
+            var uncPct = +document.getElementById("uncertainty-slider").value / 100;
+
+            document.getElementById("base-icer-val").textContent = "$" + d3.format(",")(baseICER);
+            document.getElementById("uncertainty-val").textContent = Math.round(uncPct * 100) + "%";
+
+            var data = params.map(function(p) {
+                var swing = baseICER * uncPct * p.weight;
+                return {
+                    name: p.name,
+                    low: baseICER - swing,
+                    high: baseICER + swing,
+                    swing: swing
+                };
+            });
+
+            data.sort(function(a, b) { return b.swing - a.swing; });
+
+            var maxSwing = d3.max(data, function(d) { return d.swing; });
+            var xMin = baseICER - maxSwing * 1.15;
+            var xMax = baseICER + maxSwing * 1.15;
+
+            var xScale = d3.scaleLinear().domain([xMin, xMax]).range([0, width]);
+            var yScale = d3.scaleBand().domain(data.map(function(d) { return d.name; })).range([0, height]).padding(0.25);
+
+            g.selectAll("*").remove();
+
+            // Grid lines
+            g.selectAll(".grid-line").data(xScale.ticks(6)).enter().append("line")
+                .attr("x1", function(d) { return xScale(d); })
+                .attr("x2", function(d) { return xScale(d); })
+                .attr("y1", 0).attr("y2", height)
+                .attr("stroke", "#e2e8f0").attr("stroke-dasharray", "2,2");
+
+            // Base case line
+            g.append("line")
+                .attr("x1", xScale(baseICER)).attr("x2", xScale(baseICER))
+                .attr("y1", -10).attr("y2", height + 5)
+                .attr("stroke", "#333").attr("stroke-width", 2).attr("stroke-dasharray", "4,3");
+
+            g.append("text").attr("x", xScale(baseICER)).attr("y", -15)
+                .attr("text-anchor", "middle").attr("font-size", "11px").attr("font-weight", "700").attr("fill", "#333")
+                .text("Base Case: $" + d3.format(",")(baseICER));
+
+            // Low bars (red, left of base)
+            g.selectAll(".bar-low").data(data).enter().append("rect")
+                .attr("x", function(d) { return xScale(d.low); })
+                .attr("y", function(d) { return yScale(d.name); })
+                .attr("width", function(d) { return xScale(baseICER) - xScale(d.low); })
+                .attr("height", yScale.bandwidth())
+                .attr("rx", 3)
+                .attr("class", "tornado-bar-neg");
+
+            // High bars (blue, right of base)
+            g.selectAll(".bar-high").data(data).enter().append("rect")
+                .attr("x", xScale(baseICER))
+                .attr("y", function(d) { return yScale(d.name); })
+                .attr("width", function(d) { return xScale(d.high) - xScale(baseICER); })
+                .attr("height", yScale.bandwidth())
+                .attr("rx", 3)
+                .attr("class", "tornado-bar-pos");
+
+            // Low value labels
+            g.selectAll(".label-low").data(data).enter().append("text")
+                .attr("x", function(d) { return xScale(d.low) - 4; })
+                .attr("y", function(d) { return yScale(d.name) + yScale.bandwidth() / 2 + 4; })
+                .attr("text-anchor", "end").attr("font-size", "10px").attr("fill", "#e53e3e")
+                .text(function(d) { return "$" + d3.format(",")(Math.round(d.low)); });
+
+            // High value labels
+            g.selectAll(".label-high").data(data).enter().append("text")
+                .attr("x", function(d) { return xScale(d.high) + 4; })
+                .attr("y", function(d) { return yScale(d.name) + yScale.bandwidth() / 2 + 4; })
+                .attr("text-anchor", "start").attr("font-size", "10px").attr("fill", "#2b6cb0")
+                .text(function(d) { return "$" + d3.format(",")(Math.round(d.high)); });
+
+            // Y-axis labels
+            g.selectAll(".y-label").data(data).enter().append("text")
+                .attr("x", -8)
+                .attr("y", function(d) { return yScale(d.name) + yScale.bandwidth() / 2 + 4; })
+                .attr("text-anchor", "end").attr("font-size", "11px").attr("fill", "#333").attr("font-weight", "500")
+                .text(function(d) { return d.name; });
+
+            // X-axis
+            g.append("g").attr("transform", "translate(0," + height + ")")
+                .call(d3.axisBottom(xScale).ticks(6).tickFormat(function(d) { return "$" + d3.format(",")(d); }))
+                .selectAll("text").attr("font-size", "10px");
+
+            g.append("text").attr("x", width / 2).attr("y", height + 35)
+                .attr("text-anchor", "middle").attr("font-size", "11px").attr("fill", "#666")
+                .text("ICER ($/QALY)");
+
+            // Legend
+            var legend = g.append("g").attr("transform", "translate(" + (width - 180) + ",-10)");
+            legend.append("rect").attr("width", 12).attr("height", 12).attr("fill", "#e53e3e").attr("rx", 2);
+            legend.append("text").attr("x", 16).attr("y", 10).attr("font-size", "10px").attr("fill", "#666").text("Lower bound");
+            legend.append("rect").attr("x", 95).attr("width", 12).attr("height", 12).attr("fill", "#2b6cb0").attr("rx", 2);
+            legend.append("text").attr("x", 111).attr("y", 10).attr("font-size", "10px").attr("fill", "#666").text("Upper bound");
+        }
+
+        document.getElementById("base-icer-slider").addEventListener("input", update);
+        document.getElementById("uncertainty-slider").addEventListener("input", update);
+        update();
+    })();
+
+    // ============================================================
+    // VISUALIZATION 2: Impact Inventory Cost Explorer
+    // ============================================================
+    (function() {
+        var container = document.getElementById("inventory-viz");
+        if (!container) return;
+
+        // Cost data: incremental costs for intervention vs comparator
+        var categories = [
+            { id: "inv-med3rd",       name: "Medical (3rd-party)",   cost: 1800, color: "#2b6cb0", sector: "hc" },
+            { id: "inv-medoop",       name: "Medical (patient OOP)", cost: 400,  color: "#3182ce", sector: "hc" },
+            { id: "inv-future-rel",   name: "Future related medical",cost: -300, color: "#63b3ed", sector: "hc" },
+            { id: "inv-future-unrel", name: "Future unrelated med",  cost: 500,  color: "#90cdf4", sector: "hc" },
+            { id: "inv-patient-time", name: "Patient time",          cost: 350,  color: "#38a169", sector: "soc" },
+            { id: "inv-caregiver",    name: "Caregiver time",        cost: 200,  color: "#68d391", sector: "soc" },
+            { id: "inv-transport",    name: "Transportation",        cost: 150,  color: "#9ae6b4", sector: "soc" },
+            { id: "inv-productivity", name: "Productivity losses",   cost: -600, color: "#c6f6d5", sector: "soc" }
+        ];
+
+        var qalyGain = 1.0;
+
+        var margin = { top: 20, right: 20, bottom: 40, left: 170 };
+        var width = Math.min(container.clientWidth || 700, 750) - margin.left - margin.right;
+        var height = 260 - margin.top - margin.bottom;
+
+        var svg = d3.select("#inventory-viz").append("svg")
+            .attr("viewBox", "0 0 " + (width + margin.left + margin.right) + " " + (height + margin.top + margin.bottom))
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .style("width", "100%")
+            .style("max-width", (width + margin.left + margin.right) + "px");
+
+        var g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        function update() {
+            var active = categories.filter(function(c) {
+                var el = document.getElementById(c.id);
+                return el && el.checked;
+            });
+
+            var totalCost = active.reduce(function(s, c) { return s + c.cost; }, 0);
+            var icer = totalCost / qalyGain;
+
+            document.getElementById("inv-cost-display").textContent = "$" + d3.format(",")(totalCost);
+            document.getElementById("inv-icer-display").textContent = (totalCost < 0 ? "Cost-Saving" : "$" + d3.format(",")(Math.round(icer)) + "/QALY");
+
+            var maxAbs = d3.max(categories, function(d) { return Math.abs(d.cost); }) * 1.3;
+
+            var yScale = d3.scaleBand().domain(categories.map(function(d) { return d.name; })).range([0, height]).padding(0.2);
+            var xScale = d3.scaleLinear().domain([-maxAbs, maxAbs]).range([0, width]);
+
+            g.selectAll("*").remove();
+
+            // Zero line
+            g.append("line")
+                .attr("x1", xScale(0)).attr("x2", xScale(0))
+                .attr("y1", -5).attr("y2", height)
+                .attr("stroke", "#333").attr("stroke-width", 1.5);
+
+            // Bars
+            g.selectAll(".inv-bar").data(categories).enter().append("rect")
+                .attr("x", function(d) { return d.cost < 0 ? xScale(d.cost) : xScale(0); })
+                .attr("y", function(d) { return yScale(d.name); })
+                .attr("width", function(d) {
+                    var el = document.getElementById(d.id);
+                    if (!el || !el.checked) return 0;
+                    return Math.abs(xScale(d.cost) - xScale(0));
+                })
+                .attr("height", yScale.bandwidth())
+                .attr("fill", function(d) {
+                    var el = document.getElementById(d.id);
+                    if (!el || !el.checked) return "#e2e8f0";
+                    return d.cost < 0 ? "#38a169" : d.color;
+                })
+                .attr("opacity", function(d) {
+                    var el = document.getElementById(d.id);
+                    return (!el || !el.checked) ? 0.2 : 0.85;
+                })
+                .attr("rx", 3);
+
+            // Cost labels
+            g.selectAll(".inv-cost-label").data(categories).enter().append("text")
+                .attr("x", function(d) {
+                    var el = document.getElementById(d.id);
+                    if (!el || !el.checked) return xScale(0) + 4;
+                    return d.cost < 0 ? xScale(d.cost) - 4 : xScale(d.cost) + 4;
+                })
+                .attr("y", function(d) { return yScale(d.name) + yScale.bandwidth() / 2 + 4; })
+                .attr("text-anchor", function(d) { return d.cost < 0 ? "end" : "start"; })
+                .attr("font-size", "10px").attr("font-weight", "600")
+                .attr("fill", function(d) {
+                    var el = document.getElementById(d.id);
+                    if (!el || !el.checked) return "#ccc";
+                    return d.cost < 0 ? "#276749" : "#2a4365";
+                })
+                .text(function(d) {
+                    var el = document.getElementById(d.id);
+                    if (!el || !el.checked) return "excluded";
+                    return (d.cost < 0 ? "\u2212" : "+") + "$" + d3.format(",")(Math.abs(d.cost));
+                });
+
+            // Y-axis labels
+            g.selectAll(".inv-y-label").data(categories).enter().append("text")
+                .attr("x", -8)
+                .attr("y", function(d) { return yScale(d.name) + yScale.bandwidth() / 2 + 4; })
+                .attr("text-anchor", "end").attr("font-size", "11px")
+                .attr("fill", function(d) {
+                    var el = document.getElementById(d.id);
+                    return (!el || !el.checked) ? "#aaa" : "#333";
+                })
+                .attr("font-weight", function(d) {
+                    var el = document.getElementById(d.id);
+                    return (!el || !el.checked) ? "400" : "500";
+                })
+                .text(function(d) { return d.name; });
+
+            // X-axis
+            g.append("g").attr("transform", "translate(0," + height + ")")
+                .call(d3.axisBottom(xScale).ticks(6).tickFormat(function(d) { return "$" + d3.format(",")(d); }))
+                .selectAll("text").attr("font-size", "10px");
+
+            g.append("text").attr("x", width / 2).attr("y", height + 35)
+                .attr("text-anchor", "middle").attr("font-size", "11px").attr("fill", "#666")
+                .text("Incremental Cost ($)");
+
+            // Net cost annotation
+            g.append("text").attr("x", width).attr("y", -8)
+                .attr("text-anchor", "end").attr("font-size", "11px").attr("font-weight", "700")
+                .attr("fill", totalCost < 0 ? "#276749" : "#2a4365")
+                .text("Net: " + (totalCost < 0 ? "\u2212" : "") + "$" + d3.format(",")(Math.abs(totalCost)));
+        }
+
+        // Attach listeners to all checkboxes
+        categories.forEach(function(c) {
+            var el = document.getElementById(c.id);
+            if (el) el.addEventListener("change", update);
+        });
+        update();
+    })();
+
+    }); // end DOMContentLoaded
+    </script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "\\[", right: "\\]", display: true },
+                { left: "\\(", right: "\\)", display: false }
+            ]
+        });
+    });
+    </script>
     <script src="../js/textbook.js"></script>
+    <script src="../js/search-index.js"></script>
+    <script src="../js/search.js"></script>
 </body>
 </html>

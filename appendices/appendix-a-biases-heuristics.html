@@ -3,9 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Appendix A: Biases and Heuristics - Decision Science for Public Health</title>
+    <title>Appendix A: Biases and Heuristics | Decision Science for Public Health</title>
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .bias-card { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 1.25rem; margin: 1.5rem 0; transition: border-color 0.2s; }
+        .bias-card:hover { border-color: var(--color-primary); }
+        .bias-card h4 { margin: 0 0 0.5rem 0; font-size: 1rem; }
+        .bias-card p { font-size: 0.9rem; margin: 0.3rem 0; color: var(--color-neutral-700); }
+        .bias-card .bias-tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.78rem; margin-bottom: 0.5rem; }
+        .tag-heuristic { background: #bee3f8; color: #2a4365; }
+        .tag-bias { background: #fed7d7; color: #9b2c2c; }
+        .tag-effect { background: #fefcbf; color: #975a16; }
+        .tag-system { background: #c6f6d5; color: #276749; }
+        .scenario-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-accent); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .scenario-box .scenario-label { font-weight: 700; color: var(--color-accent); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+        .compare-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .frame-box { background: var(--color-neutral-100); border-radius: 8px; padding: 1.25rem; text-align: center; }
+        .frame-box h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); font-size: 1rem; }
+        .frame-box p { font-size: 0.9rem; margin: 0.3rem 0; color: var(--color-neutral-700); }
+        .frame-box .frame-response { font-weight: 700; font-size: 1.1rem; margin-top: 0.75rem; }
+        .frame-box.gain-frame { border-top: 4px solid #38a169; }
+        .frame-box.gain-frame .frame-response { color: #276749; }
+        .frame-box.loss-frame { border-top: 4px solid #e53e3e; }
+        .frame-box.loss-frame .frame-response { color: #9b2c2c; }
+        .system-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .system-box { border-radius: 8px; padding: 1.25rem; }
+        .system-box h4 { margin: 0 0 0.5rem 0; font-size: 1.05rem; }
+        .system-box ul { margin: 0.5rem 0 0 0; padding-left: 1.25rem; font-size: 0.9rem; }
+        .system-box ul li { margin: 0.25rem 0; color: var(--color-neutral-700); }
+        .system-box.system1 { background: #fff5f5; border: 2px solid #feb2b2; }
+        .system-box.system1 h4 { color: #9b2c2c; }
+        .system-box.system2 { background: #ebf8ff; border: 2px solid #90cdf4; }
+        .system-box.system2 h4 { color: #2a4365; }
+        .debiasing-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+        .debiasing-table th, .debiasing-table td { padding: 0.6rem 0.75rem; border: 1px solid var(--color-neutral-200); text-align: left; }
+        .debiasing-table th { background: var(--color-primary-dark); color: white; font-weight: 600; }
+        .debiasing-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .prospect-controls { background: var(--color-neutral-100); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+        .input-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); margin-bottom: 0.25rem; }
+        .input-group input[type="range"] { width: 100%; }
+        .input-group .range-value { font-weight: 700; color: var(--color-primary-dark); }
+        .step-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .step-num { display: inline-block; background: var(--color-primary); color: white; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+    </style>
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -23,12 +68,14 @@
                     <h3>Appendix A: Biases and Heuristics</h3>
                     <ul class="section-links">
                         <li><a href="#introduction">Introduction</a></li>
-                        <li><a href="#availability-bias">Availability Bias</a></li>
-                        <li><a href="#anchoring-bias">Anchoring Bias</a></li>
+                        <li><a href="#system1-system2">System 1 and System 2 Thinking</a></li>
+                        <li><a href="#availability-bias">Availability Heuristic</a></li>
                         <li><a href="#representativeness">Representativeness Heuristic</a></li>
-                        <li><a href="#confirmation-bias">Confirmation Bias</a></li>
-                        <li><a href="#framing-effects">Framing Effects</a></li>
-                        <li><a href="#overconfidence">Overconfidence and Overoptimism</a></li>
+                        <li><a href="#anchoring-bias">Anchoring and Adjustment</a></li>
+                        <li><a href="#framing-effects">Framing Effects and Prospect Theory</a></li>
+                        <li><a href="#additional-biases">Additional Biases</a></li>
+                        <li><a href="#debiasing">Debiasing Strategies</a></li>
+                        <li><a href="#glossary">Key Terms</a></li>
                     </ul>
                 </div>
 
@@ -47,70 +94,414 @@
                 <header class="chapter-header">
                     <div class="part-label">Appendix</div>
                     <h1>Appendix A: Biases and Heuristics</h1>
-                    <p class="chapter-subtitle">Decision-making in public health is subject to systematic cognitive biases and heuristics that can lead to suboptimal choices. Understanding these biases and how to guard against them improves the quality of health decisions.</p>
-                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                    <p class="chapter-subtitle">Humans are not the perfectly rational decision makers assumed by classical decision theory. We rely on mental shortcuts&mdash;heuristics&mdash;that usually serve us well but can lead to systematic errors in judgment. In health decision making, where lives and resources are at stake, understanding these cognitive biases is essential. This appendix reviews the major heuristics and biases identified by decades of psychological research and explains how they affect clinical reasoning, policy decisions, and the interpretation of evidence in public health.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
                 </header>
 
                 <!-- Introduction Section -->
                 <section id="introduction">
                     <h2>Introduction</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-a-biases-heuristics/]</p>
-                    <p>This appendix reviews common cognitive biases and heuristics that affect health decision-making and discusses strategies to mitigate their effects.</p>
-                </section>
+                    <p>The formal decision analysis framework developed throughout this course&mdash;decision trees, probability, expected value, utility theory, cost-effectiveness analysis&mdash;is built on the assumption that decision makers can objectively weigh evidence and make choices that maximize expected outcomes. But a vast body of research in cognitive psychology and behavioral economics, pioneered by Daniel Kahneman and Amos Tversky, shows that real human judgment systematically departs from this ideal.</p>
 
-                <!-- Availability Bias -->
-                <section id="availability-bias">
-                    <h2>Availability Bias</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-a-biases-heuristics/]</p>
+                    <p>These departures are not random errors. They follow predictable patterns rooted in how our brains process information. <strong>Heuristics</strong> are cognitive shortcuts that reduce complex judgments to simpler operations. They are generally adaptive&mdash;they allow rapid decisions with limited information&mdash;but they can produce systematic <strong>biases</strong> when applied in inappropriate contexts. Understanding these patterns helps us both recognize when our intuitions may lead us astray and design decision processes that protect against predictable errors.</p>
 
-                    <div class="definition-box">
-                        <h3>Definition: Availability Bias</h3>
-                        <p>[Definition to be written: explain how easily recalled information disproportionately influences probability estimates]</p>
+                    <p>This appendix is organized around the major heuristics and biases most relevant to health decision making. For each, we describe the cognitive mechanism, provide health-related examples, and discuss strategies for mitigation. The goal is not to eliminate intuitive judgment&mdash;which often serves clinicians and policymakers well&mdash;but to understand when and how it can be improved through structured analysis.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Why This Matters for Decision Science:</strong> Every tool in this course exists, in part, because unaided human judgment is imperfect. Decision trees force us to consider all alternatives. Probability calculus corrects our intuitive risk estimates. Utility measurement standardizes subjective preferences. Cost-effectiveness analysis prevents ad hoc resource allocation. Understanding cognitive biases explains <em>why</em> these tools are necessary, not just <em>how</em> they work.
                     </div>
                 </section>
 
-                <!-- Anchoring Bias -->
-                <section id="anchoring-bias">
-                    <h2>Anchoring Bias</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-a-biases-heuristics/]</p>
+                <!-- System 1 and System 2 -->
+                <section id="system1-system2">
+                    <h2>System 1 and System 2 Thinking</h2>
+                    <p>Kahneman&rsquo;s influential framework describes human cognition as operating through two distinct systems. This dual-process model provides the foundation for understanding when and why biases arise.</p>
+
+                    <div class="system-grid">
+                        <div class="system-box system1">
+                            <h4>System 1: Fast Thinking</h4>
+                            <ul>
+                                <li>Automatic and effortless</li>
+                                <li>Operates quickly, often below conscious awareness</li>
+                                <li>Relies on pattern recognition and associations</li>
+                                <li>Generates impressions, feelings, and inclinations</li>
+                                <li>Cannot be &ldquo;turned off&rdquo;&mdash;always active</li>
+                                <li>Source of most heuristics and biases</li>
+                            </ul>
+                            <p style="margin-top: 0.75rem; font-size: 0.85rem;"><strong>Health example:</strong> A physician instantly recognizes a classic presentation of a common disease based on pattern matching with previous patients.</p>
+                        </div>
+                        <div class="system-box system2">
+                            <h4>System 2: Slow Thinking</h4>
+                            <ul>
+                                <li>Deliberate and effortful</li>
+                                <li>Operates slowly, requires focused attention</li>
+                                <li>Follows rules, computes, and reasons logically</li>
+                                <li>Capable of abstract and hypothetical thinking</li>
+                                <li>Limited capacity&mdash;easily depleted by fatigue</li>
+                                <li>Can monitor and override System 1 (sometimes)</li>
+                            </ul>
+                            <p style="margin-top: 0.75rem; font-size: 0.85rem;"><strong>Health example:</strong> An analyst carefully calculates an ICER by discounting costs and QALYs over a 20-year time horizon using a spreadsheet model.</p>
+                        </div>
+                    </div>
+
+                    <p>Most cognitive biases arise when System 1 generates a quick answer that System 2 fails to correct. This happens especially when decisions are made under time pressure, emotional stress, or information overload&mdash;conditions common in clinical practice and policy making. The formal tools of decision science are essentially System 2 aids: they slow down judgment, force explicit consideration of alternatives, and impose logical structure on complex problems.</p>
+                </section>
+
+                <!-- Availability Heuristic -->
+                <section id="availability-bias">
+                    <h2>Availability Heuristic</h2>
+
+                    <div class="definition-box">
+                        <h3>Definition: Availability Heuristic</h3>
+                        <p>The <strong>availability heuristic</strong> is the tendency to judge the frequency or probability of an event based on how easily examples come to mind. Events that are vivid, recent, or emotionally salient are perceived as more likely than events that are harder to recall, regardless of their actual frequency.</p>
+                    </div>
+
+                    <p>The availability heuristic is one of the most pervasive biases in health decision making. It operates because our brains use the <em>ease of retrieval</em> as a proxy for frequency: if examples of an event are easy to recall, we judge the event as common. This works reasonably well in everyday life (common events <em>are</em> easier to recall), but it fails systematically when recall is driven by factors other than actual frequency.</p>
+
+                    <h3>Factors That Increase Availability</h3>
+                    <div class="bias-card">
+                        <span class="bias-tag tag-heuristic">Recency</span>
+                        <h4>Recent events are overweighted</h4>
+                        <p>A physician who recently saw a patient with a rare disease is more likely to consider that diagnosis in the next patient with similar symptoms, even if the base rate is very low. The recent case is vivid in memory and therefore &ldquo;available.&rdquo;</p>
+                    </div>
+                    <div class="bias-card">
+                        <span class="bias-tag tag-heuristic">Vividness</span>
+                        <h4>Dramatic events are overweighted</h4>
+                        <p>Deaths from dramatic causes (plane crashes, shark attacks, rare cancers in young people) are overestimated, while deaths from common but undramatic causes (heart disease, diabetes complications) are underestimated. Media coverage amplifies this effect.</p>
+                    </div>
+                    <div class="bias-card">
+                        <span class="bias-tag tag-heuristic">Personal Experience</span>
+                        <h4>First-hand experience dominates statistics</h4>
+                        <p>A policymaker whose family member suffered a vaccine adverse event may overestimate the risks of vaccination, even when population-level data overwhelmingly supports vaccine safety. Personal stories carry disproportionate weight compared to statistical evidence.</p>
+                    </div>
+
+                    <div class="scenario-box">
+                        <div class="scenario-label">Health Decision Scenario</div>
+                        <p>After a high-profile news report about deaths from a rare fungal infection, emergency department visits for mild respiratory symptoms increase dramatically. Physicians order more fungal cultures, and public health agencies receive more calls about exposure risk. The objective probability of the infection has not changed, but the <em>perceived</em> risk has increased because the event is now highly &ldquo;available&rdquo; in public consciousness.</p>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Decision Science Corrective:</strong> The availability heuristic is precisely why we use formal probability estimates and base rates in decision analysis rather than relying on intuition. Bayes&rsquo; theorem (Chapter 4) provides a systematic method for updating beliefs that is immune to availability bias&mdash;it weighs evidence by its diagnostic value, not by how easily it comes to mind.
+                    </div>
                 </section>
 
                 <!-- Representativeness Heuristic -->
                 <section id="representativeness">
                     <h2>Representativeness Heuristic</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-a-biases-heuristics/]</p>
 
-                    <div class="callout callout-key-point">
-                        <strong>Impact on Diagnosis:</strong> [Callout content to be written: explain how representativeness heuristic leads to misinterpretation of test results and diagnostic errors]
+                    <div class="definition-box">
+                        <h3>Definition: Representativeness Heuristic</h3>
+                        <p>The <strong>representativeness heuristic</strong> is the tendency to judge the probability that an object or event belongs to a category based on how closely it resembles the typical member of that category. Judgments are made by similarity rather than by statistical reasoning.</p>
                     </div>
-                </section>
 
-                <!-- Confirmation Bias -->
-                <section id="confirmation-bias">
-                    <h2>Confirmation Bias</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-a-biases-heuristics/]</p>
-                </section>
+                    <p>When we use representativeness, we ask &ldquo;how much does this case look like a typical member of category X?&rdquo; rather than &ldquo;what is the statistical probability that this case belongs to category X?&rdquo; This can lead to several systematic errors in health contexts.</p>
 
-                <!-- Framing Effects -->
-                <section id="framing-effects">
-                    <h2>Framing Effects</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-a-biases-heuristics/]</p>
+                    <h3>Base Rate Neglect</h3>
+                    <p>The most consequential manifestation of the representativeness heuristic in health is <strong>base rate neglect</strong>&mdash;the failure to incorporate prior probabilities when interpreting diagnostic information. When a patient presents with symptoms that &ldquo;look like&rdquo; a rare disease, clinicians may overestimate the probability of that disease while ignoring the fact that common diseases are, by definition, much more probable.</p>
+
+                    <div class="scenario-box">
+                        <div class="scenario-label">Classic Example: Diagnostic Testing</div>
+                        <p>A screening test has 95% sensitivity and 95% specificity. A patient tests positive. Most people (including many clinicians) estimate the probability of disease at approximately 95%. But if the disease prevalence is only 1 in 1,000, the positive predictive value is actually only about 2%. The test result &ldquo;looks like&rdquo; a person with the disease (high representativeness), but the base rate makes the diagnosis unlikely. This is exactly the type of problem that Bayes&rsquo; theorem solves&mdash;and one of the primary reasons we devoted an entire chapter to probability revision.</p>
+                    </div>
+
+                    <h3>Insensitivity to Sample Size</h3>
+                    <p>Representativeness also leads people to believe that small samples should &ldquo;look like&rdquo; the population they were drawn from. A physician who sees 3 patients improve on a new treatment may conclude the treatment is effective, ignoring that such a small sample tells us very little. The pattern of improvement &ldquo;represents&rdquo; what an effective treatment would look like, but the evidence is far too weak to be conclusive.</p>
+
+                    <h3>The Conjunction Fallacy</h3>
+                    <p>When additional details make a scenario more &ldquo;representative,&rdquo; people judge the detailed scenario as <em>more</em> probable than a general scenario&mdash;even though adding conditions can only reduce probability. In health settings, a clinical vignette with many specific features may be judged as more likely to represent a particular diagnosis than a simpler description, even though the more specific scenario is necessarily less probable.</p>
 
                     <div class="callout callout-warning">
-                        <strong>Framing in Practice:</strong> [Callout content to be written: discuss how similar information presented differently (gain vs. loss frame) produces different decisions]
+                        <strong>Impact on Diagnosis:</strong> The representativeness heuristic is a major contributor to diagnostic error. When clinicians match symptoms to disease prototypes without considering base rates, they tend to over-diagnose rare diseases and under-diagnose atypical presentations of common diseases. Decision analysis forces clinicians to make base rates explicit, calculate likelihoods formally, and use Bayes&rsquo; theorem to combine prior probability with diagnostic evidence. This structured approach does not replace clinical judgment&mdash;it supplements it in exactly the areas where unaided intuition is weakest.
                     </div>
                 </section>
 
-                <!-- Overconfidence and Overoptimism -->
-                <section id="overconfidence">
-                    <h2>Overconfidence and Overoptimism</h2>
-                    <p>[Content to be written from source materials in source-materials/appendix-a-biases-heuristics/]</p>
+                <!-- Anchoring and Adjustment -->
+                <section id="anchoring-bias">
+                    <h2>Anchoring and Adjustment</h2>
+
+                    <div class="definition-box">
+                        <h3>Definition: Anchoring Bias</h3>
+                        <p><strong>Anchoring</strong> occurs when an initial piece of information (the &ldquo;anchor&rdquo;) disproportionately influences subsequent judgments. People adjust away from the anchor, but the adjustment is typically insufficient, leaving the final estimate biased toward the anchor value.</p>
+                    </div>
+
+                    <p>Anchoring is remarkably robust: it occurs even when the anchor is obviously irrelevant to the judgment at hand. In health decision making, anchors can come from many sources: an initial probability estimate, a diagnostic impression, a cost figure, or even an arbitrary number encountered before making a judgment.</p>
+
+                    <div class="bias-card">
+                        <span class="bias-tag tag-bias">Clinical Anchoring</span>
+                        <h4>Initial Diagnosis Anchoring</h4>
+                        <p>When a patient arrives in the emergency department with a preliminary diagnosis from the referring physician, subsequent clinicians tend to anchor on that diagnosis and insufficiently adjust when new evidence suggests an alternative. Studies show that changing an initial diagnosis requires substantially more evidence than would be needed to reach the correct diagnosis de novo.</p>
+                    </div>
+
+                    <div class="bias-card">
+                        <span class="bias-tag tag-bias">Probability Estimation</span>
+                        <h4>Anchoring in Risk Assessment</h4>
+                        <p>When asked to estimate the probability of a disease outcome, clinicians anchor on the first number that comes to mind (perhaps from a memorable case or a commonly cited statistic) and adjust insufficiently. If a clinician initially thinks &ldquo;maybe 30% chance of malignancy&rdquo; based on a quick impression, subsequent test results may shift the estimate less than they should, because the original 30% serves as an anchor.</p>
+                    </div>
+
+                    <div class="bias-card">
+                        <span class="bias-tag tag-bias">Policy Anchoring</span>
+                        <h4>Willingness-to-Pay Thresholds</h4>
+                        <p>In cost-effectiveness analysis, the widely cited $50,000 per QALY threshold originated from the approximate cost per patient of renal dialysis in the 1970s. Despite lacking any formal derivation, this number has served as an anchor for decades of cost-effectiveness judgments. More recent estimates suggest that societal willingness to pay may be closer to $100,000&ndash;$150,000 per QALY, but the $50,000 anchor persists in many discussions.</p>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Decision Science Corrective:</strong> Sensitivity analysis directly addresses anchoring by forcing the analyst to systematically explore a range of values rather than relying on a single estimate. Tornado diagrams (Chapter 10) show how conclusions change across plausible ranges, making explicit whether the decision is robust or sensitive to the initial &ldquo;anchored&rdquo; estimates.
+                    </div>
+                </section>
+
+                <!-- Framing Effects and Prospect Theory -->
+                <section id="framing-effects">
+                    <h2>Framing Effects and Prospect Theory</h2>
+
+                    <div class="definition-box">
+                        <h3>Definition: Framing Effect</h3>
+                        <p>A <strong>framing effect</strong> occurs when the way information is presented (framed) influences decisions, even when the underlying information is objectively equivalent. Presenting the same outcome as a gain versus a loss can reverse people&rsquo;s preferences.</p>
+                    </div>
+
+                    <p>Framing effects are among the most powerful demonstrations that human decision making violates the axioms of rational choice. According to expected utility theory, a rational decision maker should choose the same option regardless of how it is described. But decades of research show that people are systematically influenced by whether outcomes are framed as gains or losses.</p>
+
+                    <h3>The Classic Disease Problem</h3>
+                    <p>Tversky and Kahneman&rsquo;s famous &ldquo;Asian disease problem&rdquo; demonstrates framing effects in a health context. Imagine 600 people are affected by a disease. Two treatment programs are proposed:</p>
+
+                    <div class="compare-frames">
+                        <div class="frame-box gain-frame">
+                            <h4>Gain Frame</h4>
+                            <p><strong>Program A:</strong> 200 people will be saved.</p>
+                            <p><strong>Program B:</strong> 1/3 probability that 600 will be saved, 2/3 probability that nobody will be saved.</p>
+                            <div class="frame-response">72% choose Program A</div>
+                            <p style="font-size: 0.85rem; margin-top: 0.25rem;">(Risk-averse: prefer the sure gain)</p>
+                        </div>
+                        <div class="frame-box loss-frame">
+                            <h4>Loss Frame</h4>
+                            <p><strong>Program C:</strong> 400 people will die.</p>
+                            <p><strong>Program D:</strong> 1/3 probability that nobody will die, 2/3 probability that 600 will die.</p>
+                            <div class="frame-response">78% choose Program D</div>
+                            <p style="font-size: 0.85rem; margin-top: 0.25rem;">(Risk-seeking: gamble to avoid sure loss)</p>
+                        </div>
+                    </div>
+
+                    <p>Programs A and C are identical (200 saved = 400 die). Programs B and D are identical. Yet the majority preference reverses depending on the frame. In the gain frame, people are risk-averse (choosing the sure outcome); in the loss frame, people are risk-seeking (gambling to avoid the certain loss).</p>
+
+                    <h3>Prospect Theory</h3>
+                    <p>Framing effects are explained by <strong>prospect theory</strong>, developed by Kahneman and Tversky as a descriptive alternative to expected utility theory. Prospect theory makes three key claims about how people actually evaluate risky prospects:</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span> <strong>Reference dependence.</strong> People evaluate outcomes as gains or losses relative to a reference point (typically the status quo), not as absolute levels of wealth or health.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">2</span> <strong>Loss aversion.</strong> Losses loom larger than equivalent gains. The psychological pain of losing $100 is approximately twice as great as the pleasure of gaining $100. This asymmetry means people will take disproportionate risks to avoid losses.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">3</span> <strong>Diminishing sensitivity.</strong> The difference between gaining $100 and $200 feels larger than the difference between gaining $1,100 and $1,200, even though the absolute difference is the same. This creates the curved value function that explains risk aversion for gains and risk seeking for losses.</p>
+                    </div>
+
+                    <h3>Interactive: Prospect Theory Value Function</h3>
+                    <p>The value function in prospect theory is steeper for losses than gains, reflecting loss aversion. Adjust the loss aversion parameter to see how the asymmetry between gains and losses changes.</p>
+
+                    <div class="graph-container">
+                        <h3>Prospect Theory Value Function</h3>
+                        <div class="input-group">
+                            <div>
+                                <label>Loss Aversion (\(\lambda\)): <span class="range-value" id="lambda-label">2.25</span></label>
+                                <input type="range" id="lambda-slider" min="1" max="4" step="0.25" value="2.25">
+                            </div>
+                            <div>
+                                <label>Curvature (\(\alpha\)): <span class="range-value" id="alpha-label">0.88</span></label>
+                                <input type="range" id="alpha-slider" min="0.5" max="1" step="0.02" value="0.88">
+                            </div>
+                        </div>
+                        <div id="prospect-viz" style="width:100%; min-height:340px;"></div>
+                    </div>
+
+                    <h3>Framing in Health Communication</h3>
+                    <p>Framing effects have profound implications for how health information is communicated to patients and the public:</p>
+                    <div class="bias-card">
+                        <span class="bias-tag tag-effect">Screening Decisions</span>
+                        <h4>Survival vs. Mortality Framing</h4>
+                        <p>Telling patients that a surgery has a &ldquo;90% five-year survival rate&rdquo; leads to higher uptake than telling them there is a &ldquo;10% five-year mortality rate,&rdquo; even though the information is mathematically identical. Health professionals should be aware that the frame they choose influences patient decisions.</p>
+                    </div>
+                    <div class="bias-card">
+                        <span class="bias-tag tag-effect">Risk Communication</span>
+                        <h4>Relative vs. Absolute Risk Reduction</h4>
+                        <p>Saying a drug &ldquo;reduces risk by 50%&rdquo; (relative risk reduction) sounds far more impressive than saying it &ldquo;reduces risk from 2% to 1%&rdquo; (absolute risk reduction). The number needed to treat (NNT = 100 in this case) provides yet another frame. Transparent communication should present multiple frames to allow informed decision making.</p>
+                    </div>
+
+                    <div class="callout callout-warning">
+                        <strong>Framing in Practice:</strong> The susceptibility of decisions to framing effects is one of the strongest arguments for using formal expected utility analysis. When outcomes are evaluated through a decision tree with explicit probabilities and utilities, the analysis produces the same recommendation regardless of how the problem is verbally described. The structure of the analysis protects against framing bias by forcing both gains and losses to be evaluated on a common, quantitative scale.
+                    </div>
+                </section>
+
+                <!-- Additional Biases -->
+                <section id="additional-biases">
+                    <h2>Additional Biases in Health Decision Making</h2>
+                    <p>Beyond the three classic heuristics and framing effects, several additional cognitive biases are particularly important in health contexts.</p>
+
+                    <div class="bias-card">
+                        <span class="bias-tag tag-bias">Confirmation Bias</span>
+                        <h4>Seeking Evidence That Confirms Existing Beliefs</h4>
+                        <p><strong>Confirmation bias</strong> is the tendency to search for, interpret, and remember information that confirms pre-existing beliefs while ignoring or discounting disconfirming evidence. In clinical settings, a physician who has formed an initial diagnostic hypothesis may selectively attend to symptoms that support the diagnosis while overlooking symptoms that suggest alternatives. In policy, decision makers may seek out studies supporting their preferred intervention while dismissing contradictory evidence.</p>
+                        <p><strong>Corrective:</strong> Decision trees force consideration of all possible outcomes, not just the favored hypothesis. Systematic reviews and meta-analyses aggregate evidence from multiple studies, reducing the influence of selectively chosen evidence.</p>
+                    </div>
+
+                    <div class="bias-card">
+                        <span class="bias-tag tag-bias">Overconfidence Bias</span>
+                        <h4>Excessive Certainty in One&rsquo;s Own Estimates</h4>
+                        <p><strong>Overconfidence</strong> manifests as overly narrow confidence intervals for probability estimates and excessive certainty in diagnoses or predictions. Studies consistently show that when clinicians express 90% confidence in a diagnosis, they are correct substantially less than 90% of the time. In cost-effectiveness modeling, overconfidence about parameter values can lead to sensitivity analyses that are too narrow, missing important sources of uncertainty.</p>
+                        <p><strong>Corrective:</strong> Probabilistic sensitivity analysis (Monte Carlo simulation) uses full probability distributions rather than point estimates, capturing the true range of uncertainty. Calibration exercises can help analysts and clinicians develop more accurate intuitions about their own uncertainty.</p>
+                    </div>
+
+                    <div class="bias-card">
+                        <span class="bias-tag tag-bias">Status Quo Bias</span>
+                        <h4>Preference for the Current State of Affairs</h4>
+                        <p>People exhibit a strong preference for maintaining the status quo, even when alternative options offer objectively better outcomes. In health policy, this manifests as resistance to adopting new screening protocols, reluctance to change treatment guidelines, or unwillingness to reallocate budgets from established programs to more cost-effective alternatives. Loss aversion partially explains status quo bias: changing from the current state creates the possibility of losses, which are psychologically weighted more heavily than potential gains.</p>
+                        <p><strong>Corrective:</strong> Cost-effectiveness analysis with explicit budget constraints forces comparison of the status quo against all alternatives on a level playing field, making the opportunity cost of inaction visible.</p>
+                    </div>
+
+                    <div class="bias-card">
+                        <span class="bias-tag tag-bias">Sunk Cost Fallacy</span>
+                        <h4>Throwing Good Money After Bad</h4>
+                        <p>The <strong>sunk cost fallacy</strong> is the tendency to continue investing in a course of action because of previously invested resources (time, money, effort), even when the investment cannot be recovered and the prospective returns do not justify continued investment. In health settings, this appears as reluctance to discontinue a treatment that has required significant investment but is not producing benefits, or unwillingness to abandon a costly public health program that is not achieving its targets.</p>
+                        <p><strong>Corrective:</strong> Rational decision analysis considers only future costs and benefits (&ldquo;marginal&rdquo; or &ldquo;incremental&rdquo; analysis). Sunk costs are, by definition, irrelevant to future decisions. The ICER calculation compares incremental costs to incremental effects going forward, ignoring what has already been spent.</p>
+                    </div>
+
+                    <div class="bias-card">
+                        <span class="bias-tag tag-effect">Affect Heuristic</span>
+                        <h4>Emotion-Driven Risk Assessment</h4>
+                        <p>The <strong>affect heuristic</strong> occurs when people base risk judgments on their emotional response rather than on objective evidence. Technologies or health risks that evoke strong negative emotions (nuclear power, genetically modified organisms) are perceived as riskier than the evidence supports, while risks that feel familiar or controllable (driving, sunbathing) are underestimated. In public health, the affect heuristic can drive disproportionate resource allocation toward emotionally salient risks at the expense of more significant but less emotionally evocative health threats.</p>
+                    </div>
+                </section>
+
+                <!-- Debiasing Strategies -->
+                <section id="debiasing">
+                    <h2>Debiasing Strategies for Health Decisions</h2>
+                    <p>Simply knowing about biases does not eliminate them&mdash;System 1 operates automatically and cannot be &ldquo;turned off&rdquo; by awareness alone. However, decision environments and processes can be designed to reduce the impact of biases. The formal tools of decision science serve as powerful debiasing strategies.</p>
+
+                    <table class="debiasing-table">
+                        <thead>
+                            <tr><th>Bias</th><th>Decision Science Tool</th><th>How It Helps</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Availability</td>
+                                <td>Formal probability estimation, Bayes&rsquo; theorem</td>
+                                <td>Replaces intuitive frequency judgments with data-driven estimates; uses base rates explicitly</td>
+                            </tr>
+                            <tr>
+                                <td>Representativeness / Base rate neglect</td>
+                                <td>Bayes&rsquo; theorem, decision trees</td>
+                                <td>Forces incorporation of prior probability; calculates posterior probability from sensitivity and specificity</td>
+                            </tr>
+                            <tr>
+                                <td>Anchoring</td>
+                                <td>Sensitivity analysis, tornado diagrams</td>
+                                <td>Tests the full range of plausible values rather than relying on a single estimate</td>
+                            </tr>
+                            <tr>
+                                <td>Framing effects</td>
+                                <td>Expected utility analysis, QALYs</td>
+                                <td>Evaluates outcomes on a common quantitative scale, making the analysis frame-invariant</td>
+                            </tr>
+                            <tr>
+                                <td>Overconfidence</td>
+                                <td>Probabilistic sensitivity analysis</td>
+                                <td>Uses probability distributions instead of point estimates; Monte Carlo simulation reveals the true range of uncertainty</td>
+                            </tr>
+                            <tr>
+                                <td>Status quo bias</td>
+                                <td>Cost-effectiveness analysis, ICERs</td>
+                                <td>Compares all alternatives including the status quo; makes opportunity costs explicit</td>
+                            </tr>
+                            <tr>
+                                <td>Sunk cost fallacy</td>
+                                <td>Incremental analysis</td>
+                                <td>Focuses on future (marginal) costs and benefits; ignores sunk costs by design</td>
+                            </tr>
+                            <tr>
+                                <td>Confirmation bias</td>
+                                <td>Decision trees, systematic reviews</td>
+                                <td>Forces consideration of all branches and outcomes; aggregates all available evidence</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>General Debiasing Principles</h3>
+                    <div class="step-box">
+                        <p><span class="step-num">1</span> <strong>Make reasoning explicit.</strong> Write down assumptions, probabilities, and value judgments. The process of externalizing thought exposes hidden biases and creates an auditable record of the reasoning process.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">2</span> <strong>Consider the opposite.</strong> Actively generate reasons why your preferred hypothesis might be wrong or why an alternative strategy might be better. This counteracts confirmation bias and anchoring.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">3</span> <strong>Use structured frameworks.</strong> Decision trees, checklists, and formal protocols reduce reliance on unaided judgment. These tools are not a substitute for expertise but a complement to it.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">4</span> <strong>Seek base rates.</strong> Before forming impressions about a specific case, ask &ldquo;What is the general probability of this outcome?&rdquo; Starting from the base rate and then adjusting for case-specific information is more accurate than starting from a case-specific impression.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">5</span> <strong>Use multiple frames.</strong> Present the same information from different perspectives (gains and losses, absolute and relative risk, NNT and risk reduction). If the conclusion changes depending on the frame, the decision may be driven by framing rather than substance.</p>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>The Value of Structured Decision Analysis:</strong> The entire framework of this course&mdash;from decision trees to discounting&mdash;can be understood as a systematic debiasing toolkit. Each method addresses specific cognitive limitations: decision trees counter narrow framing, probability calculus counters availability and representativeness biases, utility measurement counters inconsistent preferences, and cost-effectiveness analysis counters emotional and political pressures on resource allocation. Understanding <em>why</em> we need these tools, not just <em>how</em> to use them, is essential for becoming an effective health decision scientist.
+                    </div>
+                </section>
+
+                <!-- Glossary -->
+                <section id="glossary">
+                    <h2>Key Terms</h2>
+                    <dl class="glossary-list">
+                        <dt>Heuristic</dt>
+                        <dd>A mental shortcut or rule of thumb that simplifies complex judgments. Heuristics are generally adaptive but can produce systematic biases when applied in inappropriate contexts.</dd>
+
+                        <dt>Cognitive Bias</dt>
+                        <dd>A systematic pattern of deviation from normative judgment. Biases are predictable errors that arise from the use of heuristics and other features of human information processing.</dd>
+
+                        <dt>System 1 / System 2</dt>
+                        <dd>Kahneman&rsquo;s dual-process framework. System 1 is fast, automatic, and intuitive; System 2 is slow, deliberate, and analytical. Most cognitive biases arise from System 1 processes that System 2 fails to correct.</dd>
+
+                        <dt>Availability Heuristic</dt>
+                        <dd>Judging the probability of an event based on how easily examples come to mind. Events that are recent, vivid, or emotionally salient are overestimated in frequency.</dd>
+
+                        <dt>Representativeness Heuristic</dt>
+                        <dd>Judging the probability that something belongs to a category based on how closely it resembles the category prototype, often leading to base rate neglect.</dd>
+
+                        <dt>Base Rate Neglect</dt>
+                        <dd>The failure to adequately incorporate the prior probability (base rate) of an event when interpreting diagnostic or other conditional information.</dd>
+
+                        <dt>Anchoring and Adjustment</dt>
+                        <dd>The tendency for an initial value (anchor) to disproportionately influence subsequent estimates, with insufficient adjustment away from the anchor.</dd>
+
+                        <dt>Framing Effect</dt>
+                        <dd>A change in preferences or decisions caused by presenting the same information in different ways (e.g., as gains vs. losses), violating the assumption of descriptive invariance in rational choice theory.</dd>
+
+                        <dt>Prospect Theory</dt>
+                        <dd>A descriptive theory of decision making under risk, developed by Kahneman and Tversky, characterized by reference dependence, loss aversion, and diminishing sensitivity. Explains framing effects and other departures from expected utility theory.</dd>
+
+                        <dt>Loss Aversion</dt>
+                        <dd>The finding that losses are psychologically weighted approximately twice as heavily as equivalent gains. A key component of prospect theory that explains risk-seeking behavior in loss domains.</dd>
+
+                        <dt>Confirmation Bias</dt>
+                        <dd>The tendency to search for, interpret, and recall information in a way that confirms pre-existing beliefs while giving disproportionately less attention to disconfirming evidence.</dd>
+
+                        <dt>Overconfidence Bias</dt>
+                        <dd>The tendency to be excessively certain about one&rsquo;s estimates, predictions, or diagnoses. Manifests as confidence intervals that are too narrow and probabilities that are too extreme.</dd>
+
+                        <dt>Status Quo Bias</dt>
+                        <dd>A preference for the current state of affairs, partly driven by loss aversion (changes involve potential losses) and partly by simple inertia.</dd>
+
+                        <dt>Sunk Cost Fallacy</dt>
+                        <dd>The tendency to continue a course of action because of previously invested resources that cannot be recovered, even when future prospects do not justify continued investment.</dd>
+
+                        <dt>Affect Heuristic</dt>
+                        <dd>Using emotional responses (feelings of dread, comfort, or familiarity) as the basis for risk judgments rather than objective evidence about probability and magnitude.</dd>
+                    </dl>
                 </section>
 
                 <!-- Chapter Summary -->
                 <section class="chapter-summary">
                     <h2>Appendix Summary</h2>
-                    <p>[Summary to be written: synthesize key concepts about cognitive biases in health decision-making and strategies to improve decisions through structured analysis]</p>
+                    <p>Human decision making is shaped by cognitive heuristics&mdash;mental shortcuts that generally serve us well but can produce systematic biases in complex judgment tasks. The availability heuristic leads us to overweight vivid and recent events, the representativeness heuristic causes us to neglect base rates, anchoring makes us insufficiently adjust from initial estimates, and framing effects make our preferences dependent on how information is presented. Prospect theory explains why losses loom larger than gains and why risk preferences reverse between gain and loss domains. Additional biases including confirmation bias, overconfidence, status quo bias, and the sunk cost fallacy further complicate health decision making.</p>
+                    <p>The formal tools of decision science&mdash;decision trees, probability calculus, Bayes&rsquo; theorem, utility theory, cost-effectiveness analysis, and sensitivity analysis&mdash;serve as systematic correctives to these cognitive limitations. Understanding biases and heuristics is not merely an academic exercise: it explains <em>why</em> structured decision analysis improves health outcomes and <em>when</em> unaided human judgment is most likely to fail. By combining the pattern-recognition strengths of System 1 with the analytical rigor of System 2 tools, health decision scientists can make better choices under uncertainty.</p>
                 </section>
 
                 <!-- Navigation -->
@@ -128,6 +519,168 @@
         </div>
     </div>
 
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+    // ── Prospect Theory Value Function Visualization ──
+    (function() {
+        var container = document.getElementById("prospect-viz");
+        if (!container) return;
+
+        var margin = { top: 20, right: 30, bottom: 45, left: 60 };
+        var width = 680 - margin.left - margin.right;
+        var height = 320 - margin.top - margin.bottom;
+
+        var svg = d3.select(container).append("svg")
+            .attr("viewBox", "0 0 680 320")
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .style("width", "100%")
+            .style("max-width", "680px");
+
+        var g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        var lambdaSlider = document.getElementById("lambda-slider");
+        var alphaSlider = document.getElementById("alpha-slider");
+        var lambdaLabel = document.getElementById("lambda-label");
+        var alphaLabel = document.getElementById("alpha-label");
+
+        function valueFunction(x, lambda, alpha) {
+            if (x >= 0) {
+                return Math.pow(x, alpha);
+            } else {
+                return -lambda * Math.pow(-x, alpha);
+            }
+        }
+
+        function update() {
+            var lambda = parseFloat(lambdaSlider.value);
+            var alpha = parseFloat(alphaSlider.value);
+
+            lambdaLabel.textContent = lambda.toFixed(2);
+            alphaLabel.textContent = alpha.toFixed(2);
+
+            // Generate data points
+            var dataGain = [];
+            var dataLoss = [];
+            var maxX = 100;
+            var steps = 100;
+
+            for (var i = 0; i <= steps; i++) {
+                var xGain = (i / steps) * maxX;
+                dataGain.push({ x: xGain, v: valueFunction(xGain, lambda, alpha) });
+                var xLoss = -(i / steps) * maxX;
+                dataLoss.push({ x: xLoss, v: valueFunction(xLoss, lambda, alpha) });
+            }
+            dataLoss.reverse();
+
+            var allData = dataLoss.concat(dataGain);
+
+            var maxV = valueFunction(maxX, lambda, alpha);
+            var minV = valueFunction(-maxX, lambda, alpha);
+            var absMax = Math.max(Math.abs(maxV), Math.abs(minV));
+
+            // Scales
+            var xScale = d3.scaleLinear().domain([-maxX, maxX]).range([0, width]);
+            var yScale = d3.scaleLinear().domain([-absMax * 1.1, absMax * 1.1]).range([height, 0]);
+
+            g.selectAll("*").remove();
+
+            // Axes through origin
+            g.append("line").attr("x1", xScale(-maxX)).attr("x2", xScale(maxX))
+                .attr("y1", yScale(0)).attr("y2", yScale(0))
+                .attr("stroke", "#ccc").attr("stroke-width", 1);
+            g.append("line").attr("x1", xScale(0)).attr("x2", xScale(0))
+                .attr("y1", yScale(-absMax * 1.1)).attr("y2", yScale(absMax * 1.1))
+                .attr("stroke", "#ccc").attr("stroke-width", 1);
+
+            // Gain region (green)
+            var gainLine = d3.line()
+                .x(function(d) { return xScale(d.x); })
+                .y(function(d) { return yScale(d.v); })
+                .curve(d3.curveMonotoneX);
+
+            g.append("path").datum(dataGain)
+                .attr("d", gainLine)
+                .attr("fill", "none")
+                .attr("stroke", "#38a169")
+                .attr("stroke-width", 2.5);
+
+            // Loss region (red)
+            var lossLine = d3.line()
+                .x(function(d) { return xScale(d.x); })
+                .y(function(d) { return yScale(d.v); })
+                .curve(d3.curveMonotoneX);
+
+            g.append("path").datum(dataLoss)
+                .attr("d", lossLine)
+                .attr("fill", "none")
+                .attr("stroke", "#e53e3e")
+                .attr("stroke-width", 2.5);
+
+            // Reference line for linear
+            g.append("line")
+                .attr("x1", xScale(-maxX)).attr("x2", xScale(maxX))
+                .attr("y1", yScale(maxX)).attr("y2", yScale(-maxX))
+                .attr("stroke", "#999").attr("stroke-dasharray", "4,4").attr("stroke-width", 1)
+                .attr("opacity", 0.4);
+
+            // Labels
+            g.append("text").attr("x", xScale(maxX) - 4).attr("y", yScale(0) - 8)
+                .attr("text-anchor", "end").attr("font-size", "11px").attr("fill", "#666")
+                .text("Gains →");
+
+            g.append("text").attr("x", xScale(-maxX) + 4).attr("y", yScale(0) - 8)
+                .attr("text-anchor", "start").attr("font-size", "11px").attr("fill", "#666")
+                .text("← Losses");
+
+            g.append("text").attr("x", xScale(0) + 8).attr("y", yScale(absMax * 0.9))
+                .attr("text-anchor", "start").attr("font-size", "11px").attr("fill", "#38a169").attr("font-weight", "600")
+                .text("Value (+)");
+
+            g.append("text").attr("x", xScale(0) + 8).attr("y", yScale(-absMax * 0.85))
+                .attr("text-anchor", "start").attr("font-size", "11px").attr("fill", "#e53e3e").attr("font-weight", "600")
+                .text("Value (−)");
+
+            // Loss aversion annotation
+            var annotY = valueFunction(-50, lambda, alpha);
+            var annotYGain = valueFunction(50, lambda, alpha);
+            g.append("text").attr("x", xScale(-50)).attr("y", yScale(annotY) + 16)
+                .attr("text-anchor", "middle").attr("font-size", "10px").attr("fill", "#e53e3e")
+                .text("v(−50) = " + annotY.toFixed(1));
+            g.append("text").attr("x", xScale(50)).attr("y", yScale(annotYGain) - 10)
+                .attr("text-anchor", "middle").attr("font-size", "10px").attr("fill", "#38a169")
+                .text("v(50) = " + annotYGain.toFixed(1));
+
+            // Ratio annotation
+            if (Math.abs(annotYGain) > 0.01) {
+                var ratio = Math.abs(annotY / annotYGain);
+                g.append("text").attr("x", width - 4).attr("y", 14)
+                    .attr("text-anchor", "end").attr("font-size", "11px").attr("font-weight", "700")
+                    .attr("fill", "#666")
+                    .text("Loss/Gain ratio at 50: " + ratio.toFixed(2) + "×");
+            }
+        }
+
+        lambdaSlider.addEventListener("input", update);
+        alphaSlider.addEventListener("input", update);
+        update();
+    })();
+
+    }); // end DOMContentLoaded
+    </script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "\\[", right: "\\]", display: true },
+                { left: "\\(", right: "\\)", display: false }
+            ]
+        });
+    });
+    </script>
     <script src="../js/textbook.js"></script>
+    <script src="../js/search-index.js"></script>
+    <script src="../js/search.js"></script>
 </body>
 </html>

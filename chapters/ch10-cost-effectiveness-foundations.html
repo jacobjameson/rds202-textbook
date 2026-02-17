@@ -3,9 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chapter 10: Cost-Effectiveness Analysis: Foundations - Decision Science for Public Health</title>
+    <title>Chapter 10: Cost-Effectiveness Analysis: Foundations | Decision Science for Public Health</title>
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .ce-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+        .ce-table th, .ce-table td { padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-200); text-align: center; }
+        .ce-table th { background: var(--color-primary-dark); color: white; font-weight: 600; }
+        .ce-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .ce-table tr.dominated { background: #fff5f5; color: #999; }
+        .ce-table tr.dominated td { text-decoration: line-through; }
+        .ce-table tr.highlight { background: #f0fff4; font-weight: 600; }
+        .ce-table tr.weak-dom { background: #fffbeb; color: #b7791f; }
+        .ce-table tr.weak-dom td { text-decoration: line-through; }
+        .step-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .step-num { display: inline-block; background: var(--color-primary); color: white; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+        .input-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); margin-bottom: 0.25rem; }
+        .input-group input[type="range"] { width: 100%; }
+        .input-group .range-value { font-weight: 700; color: var(--color-primary-dark); }
+        .result-row { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--color-neutral-100); border-radius: 6px; }
+        .result-label { font-weight: 600; color: var(--color-neutral-700); min-width: 180px; }
+        .result-value { font-size: 1.1rem; font-weight: 700; color: var(--color-primary-dark); }
+        .frontier-controls { background: var(--color-neutral-100); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+        .frontier-legend { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.75rem 0; font-size: 0.85rem; }
+        .frontier-legend-item { display: flex; align-items: center; gap: 0.35rem; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .strategy-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+        .strategy-card { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 1.25rem; transition: border-color 0.2s; }
+        .strategy-card:hover { border-color: var(--color-primary); }
+        .strategy-card h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); font-size: 1rem; }
+        .strategy-card .card-tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.5rem; }
+        .strategy-card .card-tag.optimal { background: #c6f6d5; color: #276749; }
+        .strategy-card .card-tag.dominated { background: #fed7d7; color: #9b2c2c; }
+        .strategy-card .card-tag.frontier { background: #bee3f8; color: #2a4365; }
+        .strategy-card p { margin: 0.3rem 0; font-size: 0.9rem; color: var(--color-neutral-700); }
+        .combined-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+        .combined-table th, .combined-table td { padding: 0.5rem 0.6rem; border: 1px solid var(--color-neutral-200); text-align: center; }
+        .combined-table th { background: var(--color-primary-dark); color: white; font-weight: 600; font-size: 0.82rem; }
+        .combined-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .combined-table tr.selected-row { background: #f0fff4; font-weight: 600; border-left: 3px solid #38a169; }
+        .combined-table .program-type { font-size: 0.75rem; padding: 0.1rem 0.4rem; border-radius: 3px; }
+        .combined-table .type-indep { background: #bee3f8; color: #2a4365; }
+        .combined-table .type-compete { background: #fefcbf; color: #975a16; }
+        .tree-container { background: white; border: 1px solid var(--color-neutral-200); border-radius: 8px; padding: 1rem; margin: 1rem 0; overflow-x: auto; }
+        .dt-param-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+        .dt-param { background: var(--color-neutral-100); padding: 0.6rem 0.8rem; border-radius: 6px; text-align: center; }
+        .dt-param .param-label { font-size: 0.78rem; color: var(--color-neutral-600); }
+        .dt-param .param-value { font-size: 1rem; font-weight: 700; color: var(--color-primary-dark); }
+        .budget-slider-group { background: var(--color-neutral-100); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+        .budget-display { font-size: 1.3rem; font-weight: 800; color: var(--color-primary-dark); text-align: center; margin: 0.5rem 0; }
+        .alloc-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.3rem 0; padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.85rem; transition: all 0.3s; }
+        .alloc-row.funded { background: #f0fff4; border-left: 4px solid #38a169; }
+        .alloc-row.partial { background: #fffff0; border-left: 4px solid #d69e2e; }
+        .alloc-row.unfunded { background: #fff5f5; border-left: 4px solid #e53e3e; opacity: 0.6; }
+        .alloc-name { font-weight: 700; min-width: 120px; }
+        .alloc-bar { height: 18px; border-radius: 4px; transition: width 0.4s; }
+        .alloc-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+        .alloc-stat { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 0.75rem; text-align: center; }
+        .alloc-stat .stat-value { font-size: 1.3rem; font-weight: 800; color: var(--color-primary-dark); }
+        .alloc-stat .stat-label { font-size: 0.78rem; color: var(--color-neutral-600); }
+    </style>
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -20,21 +81,22 @@
             <!-- Sidebar Navigation -->
             <aside class="sidebar">
                 <div class="sidebar-section">
-                    <h3>Chapter 10: Cost-Effectiveness Analysis: Foundations</h3>
+                    <h3>Chapter 10</h3>
                     <ul class="section-links">
                         <li><a href="#introduction">Introduction</a></li>
                         <li><a href="#competing-choice">The Competing Choice Analysis</a></li>
-                        <li><a href="#combining-approaches">Combining Shopping Spree and Competing Choice</a></li>
-                        <li><a href="#practice-case-cea">Practice Case: CEA with Decision Trees</a></li>
+                        <li><a href="#seven-steps">The Seven-Step Algorithm</a></li>
+                        <li><a href="#combining-approaches">Combining Approaches</a></li>
                         <li><a href="#cea-diagnostic-tests">CEA of Diagnostic Tests</a></li>
+                        <li><a href="#practice">Practice Problems</a></li>
+                        <li><a href="#glossary">Glossary</a></li>
                     </ul>
                 </div>
-
                 <div class="sidebar-section">
                     <h3>Other Chapters</h3>
                     <ul class="chapter-links">
-                        <li><a href="ch09-intro-economic-evaluation.html">Chapter 9: Introduction to Economic Evaluation</a></li>
-                        <li><a href="ch11-cost-effectiveness-advanced.html">Chapter 11: Cost-Effectiveness Analysis: Advanced Topics</a></li>
+                        <li><a href="ch09-intro-economic-evaluation.html">Ch 9: Intro to Economic Evaluation</a></li>
+                        <li><a href="ch11-cost-effectiveness-advanced.html">Ch 11: CEA Advanced Topics</a></li>
                     </ul>
                 </div>
             </aside>
@@ -45,125 +107,1102 @@
                 <header class="chapter-header">
                     <div class="part-label">Part IV: Economic Evaluation and Resource Allocation</div>
                     <h1>Chapter 10: Cost-Effectiveness Analysis: Foundations</h1>
-                    <p class="chapter-subtitle">Building on economic evaluation concepts, practitioners must master the practical skills of constructing cost-effectiveness analyses including integrating decision trees, identifying dominated strategies, and evaluating diagnostic testing decisions through an economic lens.</p>
-                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                    <p class="chapter-subtitle">Building on the shopping spree framework, we introduce the <strong>competing choice analysis</strong> for mutually exclusive strategies, learn to combine both approaches, and apply CEA to diagnostic testing decisions.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
                 </header>
 
                 <!-- Learning Objectives -->
                 <section class="learning-objectives">
                     <h2>Learning Objectives</h2>
                     <ul>
-                        <li>Perform competing choice analysis to identify dominant and dominated strategies</li>
-                        <li>Combine shopping spree and competing choice approaches</li>
-                        <li>Construct decision trees for cost-effectiveness analysis</li>
+                        <li>Distinguish between independent programs (shopping spree) and mutually exclusive strategies (competing choice)</li>
+                        <li>Perform the seven-step competing choice algorithm to identify dominated strategies and construct the efficient frontier</li>
+                        <li>Identify both strong dominance and extended (weak) dominance</li>
+                        <li>Combine shopping spree and competing choice approaches for complex resource allocation</li>
+                        <li>Construct decision trees for cost-effectiveness analysis of diagnostic tests</li>
                         <li>Calculate expected costs and expected health outcomes simultaneously</li>
-                        <li>Create and interpret cost-effectiveness frontiers</li>
-                        <li>Apply CEA framework to diagnostic testing decisions</li>
-                        <li>Identify which decisions are cost-effective under different budget constraints</li>
+                        <li>Apply CEA to evaluate diagnostic testing strategies with imperfect sensitivity and specificity</li>
                     </ul>
                 </section>
 
-                <!-- Introduction Section -->
+                <!-- Introduction -->
                 <section id="introduction">
                     <h2>Introduction</h2>
-                    <p>[Content to be written from source materials in source-materials/ch10-cost-effectiveness-foundations/]</p>
+                    <p>In Chapter 9, we introduced the <strong>shopping spree</strong>&mdash;a method for allocating a fixed budget across <em>independent</em> programs by ranking them according to their cost-effectiveness ratio and funding sequentially. But what happens when the programs under consideration are <em>mutually exclusive</em>? For example, you can vaccinate a population using delivery Strategy A <em>or</em> delivery Strategy B, but not both. You can screen for cervical cancer every year <em>or</em> every three years, but you must choose one frequency.</p>
+                    <p>This is the domain of the <strong>competing choice analysis</strong>. Where the shopping spree asks "Which combination of programs gives the most health for our budget?", the competing choice asks "Which <em>single</em> strategy among mutually exclusive alternatives is optimal given our willingness to pay?"</p>
+                    <p>In practice, real-world resource allocation problems often involve <em>both</em> types of decisions simultaneously&mdash;some programs are independent (fund any combination) while others represent mutually exclusive alternatives within a category. This chapter develops the tools to handle both.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Two Fundamental Decision Types:</strong> The shopping spree handles <em>independent</em> programs (you can fund any combination), while the competing choice handles <em>mutually exclusive</em> strategies (you must pick exactly one). Most real decisions involve both types simultaneously.
+                    </div>
                 </section>
 
                 <!-- The Competing Choice Analysis -->
                 <section id="competing-choice">
                     <h2>The Competing Choice Analysis</h2>
-                    <p>[Content to be written from source materials in source-materials/ch10-cost-effectiveness-foundations/]</p>
+                    <p>Consider a health ministry deciding between five mutually exclusive strategies for managing a disease. Unlike the shopping spree where we can fund multiple programs, here we must choose <em>one</em> strategy. The goal is to find the strategy that maximizes health benefit given our willingness to pay for health improvements.</p>
+
+                    <h3>A Worked Example: Strategies H1&ndash;H5</h3>
+                    <p>Suppose we have five mutually exclusive strategies for managing a chronic disease:</p>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Strategy</th><th>Cost</th><th>Effectiveness (QALYs)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>H1</td><td>$100,000</td><td>20.0</td></tr>
+                            <tr><td>H2</td><td>$60,000</td><td>13.0</td></tr>
+                            <tr><td>H3</td><td>$40,000</td><td>10.0</td></tr>
+                            <tr><td>H4</td><td>$20,000</td><td>6.0</td></tr>
+                            <tr><td>H5</td><td>$50,000</td><td>9.0</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Which strategy should we choose? The answer depends on how much we are willing to pay for additional health benefits&mdash;the willingness-to-pay (WTP) threshold. But first, we must eliminate inferior options through a systematic process.</p>
 
                     <div class="definition-box">
-                        <h3>Definition: Dominated Strategy</h3>
-                        <p>[Definition to be written: define strategies that are inferior in both cost and effectiveness]</p>
+                        <h3>Key Distinction: Shopping Spree vs. Competing Choice</h3>
+                        <p>In a <strong>shopping spree</strong>, we rank independent programs by their average cost-effectiveness ratio (C/E) and fund sequentially. In a <strong>competing choice</strong>, we compare mutually exclusive strategies using <strong>incremental</strong> cost-effectiveness ratios (ICERs), because moving from one strategy to another involves trading off <em>additional</em> cost for <em>additional</em> benefit.</p>
                     </div>
                 </section>
 
-                <!-- Combining Shopping Spree and Competing Choice -->
+                <!-- Seven-Step Algorithm -->
+                <section id="seven-steps">
+                    <h2>The Seven-Step Algorithm</h2>
+                    <p>The competing choice analysis follows a rigorous seven-step procedure to identify the <strong>efficient frontier</strong>&mdash;the set of non-dominated strategies from which the optimal choice depends only on the WTP threshold.</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span> <strong>Order strategies by increasing effectiveness.</strong> Arrange all strategies from least effective to most effective. This creates the natural ordering for incremental comparisons.</p>
+                    </div>
+
+                    <p>For our example, ordered by increasing QALYs:</p>
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Order</th><th>Strategy</th><th>Cost</th><th>QALYs</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>H4</td><td>$20,000</td><td>6.0</td></tr>
+                            <tr><td>2</td><td>H5</td><td>$50,000</td><td>9.0</td></tr>
+                            <tr><td>3</td><td>H3</td><td>$40,000</td><td>10.0</td></tr>
+                            <tr><td>4</td><td>H2</td><td>$60,000</td><td>13.0</td></tr>
+                            <tr><td>5</td><td>H1</td><td>$100,000</td><td>20.0</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="step-box">
+                        <p><span class="step-num">2</span> <strong>Check for strong dominance.</strong> A strategy is <em>strongly dominated</em> if another strategy is both <strong>less costly and more effective</strong>. Eliminate all strongly dominated strategies.</p>
+                    </div>
+
+                    <p>Look at H5: it costs $50,000 for 9.0 QALYs. Compare to H3: $40,000 for 10.0 QALYs. H3 is <em>cheaper</em> and <em>more effective</em> than H5. Therefore, <strong>H5 is strongly dominated</strong> by H3 and should be eliminated.</p>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Strategy</th><th>Cost</th><th>QALYs</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>H4</td><td>$20,000</td><td>6.0</td><td>&#10004;</td></tr>
+                            <tr class="dominated"><td>H5</td><td>$50,000</td><td>9.0</td><td>Strongly dominated by H3</td></tr>
+                            <tr><td>H3</td><td>$40,000</td><td>10.0</td><td>&#10004;</td></tr>
+                            <tr><td>H2</td><td>$60,000</td><td>13.0</td><td>&#10004;</td></tr>
+                            <tr><td>H1</td><td>$100,000</td><td>20.0</td><td>&#10004;</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="step-box">
+                        <p><span class="step-num">3</span> <strong>Check for extended (weak) dominance.</strong> A strategy is <em>weakly dominated</em> (or exhibits extended dominance) if a <strong>combination</strong> of two other strategies can achieve the same (or better) effectiveness at lower cost. Graphically, this means the strategy lies <em>above</em> the line connecting its neighbors on the cost-effectiveness frontier.</p>
+                    </div>
+
+                    <p>With the remaining strategies (H4, H3, H2, H1), draw a line from H4 to H2 on the cost-effectiveness plane. Does H3 fall above or below this line? The line from H4 (6, $20k) to H2 (13, $60k) has slope $40,000/7 = $5,714/QALY. At 10 QALYs (where H3 sits), the line predicts a cost of $20,000 + (4 &times; $5,714) = $42,857. Since H3 costs $40,000 &lt; $42,857, H3 lies <em>below</em> the line, so H3 is <strong>not</strong> weakly dominated in this example.</p>
+
+                    <div class="callout callout-note">
+                        <strong>Extended Dominance Intuition:</strong> If a strategy lies above the line connecting its neighbors, you could achieve the same benefit more cheaply by splitting your resources between those neighbors. Even though the dominated strategy isn't directly beaten by any single alternative, a <em>mix</em> of two others achieves more for less.
+                    </div>
+
+                    <div class="step-box">
+                        <p><span class="step-num">4</span> <strong>Calculate ICERs for non-dominated strategies.</strong> For each strategy, compute the incremental cost-effectiveness ratio relative to the next less effective non-dominated strategy.</p>
+                    </div>
+
+                    <p>With our non-dominated set {H4, H3, H2, H1}:</p>
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Strategy</th><th>Cost</th><th>QALYs</th><th>&Delta;Cost</th><th>&Delta;QALYs</th><th>ICER</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="highlight"><td>H4</td><td>$20,000</td><td>6.0</td><td>&mdash;</td><td>&mdash;</td><td>(baseline)</td></tr>
+                            <tr><td>H3</td><td>$40,000</td><td>10.0</td><td>$20,000</td><td>4.0</td><td>$5,000/QALY</td></tr>
+                            <tr><td>H2</td><td>$60,000</td><td>13.0</td><td>$20,000</td><td>3.0</td><td>$6,667/QALY</td></tr>
+                            <tr><td>H1</td><td>$100,000</td><td>20.0</td><td>$40,000</td><td>7.0</td><td>$5,714/QALY</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="step-box">
+                        <p><span class="step-num">5</span> <strong>Check that ICERs are increasing.</strong> In a valid competing choice analysis, ICERs must <em>increase</em> as you move to more effective strategies. If an ICER decreases, the previous strategy is weakly dominated. Here, H1's ICER ($5,714) is <em>less than</em> H2's ($6,667)&mdash;meaning H2 is weakly dominated! The jump from H3 to H1 is more cost-effective than H3 to H2.</p>
+                    </div>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Strategy</th><th>Cost</th><th>QALYs</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="highlight"><td>H4</td><td>$20,000</td><td>6.0</td><td>&#10004; Non-dominated</td></tr>
+                            <tr class="highlight"><td>H3</td><td>$40,000</td><td>10.0</td><td>&#10004; Non-dominated</td></tr>
+                            <tr class="weak-dom"><td>H2</td><td>$60,000</td><td>13.0</td><td>Weakly dominated</td></tr>
+                            <tr class="highlight"><td>H1</td><td>$100,000</td><td>20.0</td><td>&#10004; Non-dominated</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="step-box">
+                        <p><span class="step-num">6</span> <strong>Recalculate ICERs without weakly dominated strategies.</strong> Remove H2, and recalculate:</p>
+                    </div>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Strategy</th><th>Cost</th><th>QALYs</th><th>&Delta;Cost</th><th>&Delta;QALYs</th><th>ICER</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="highlight"><td>H4</td><td>$20,000</td><td>6.0</td><td>&mdash;</td><td>&mdash;</td><td>(baseline)</td></tr>
+                            <tr class="highlight"><td>H3</td><td>$40,000</td><td>10.0</td><td>$20,000</td><td>4.0</td><td>$5,000/QALY</td></tr>
+                            <tr class="highlight"><td>H1</td><td>$100,000</td><td>20.0</td><td>$60,000</td><td>10.0</td><td>$6,000/QALY</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Now ICERs are increasing ($5,000, then $6,000). The efficient frontier is confirmed: {H4, H3, H1}.</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">7</span> <strong>Compare ICERs to the willingness-to-pay threshold.</strong> Choose the most effective strategy whose ICER is below the threshold. At \(\lambda = \$5,500\)/QALY: H3&rarr;H1 has ICER $6,000 &gt; $5,500, so choose <strong>H3</strong>. At \(\lambda = \$10,000\)/QALY: both ICERs are below threshold, so choose <strong>H1</strong> (the most effective non-dominated strategy with ICER &le; &lambda;).</p>
+                    </div>
+
+                    <div class="callout callout-warning">
+                        <strong>Common Misconception:</strong> We do <em>not</em> simply choose the strategy with the lowest ICER. Our goal is to <strong>maximize total benefit</strong> within our willingness to pay. If we can afford the incremental cost of moving to a more effective strategy (ICER &le; &lambda;), we should. Think of it like buying a smartphone: if you have a generous budget, you buy the best phone that fits&mdash;not the cheapest phone with the best price-to-performance ratio.
+                    </div>
+
+                    <!-- Interactive Efficient Frontier Visualization -->
+                    <div class="graph-container">
+                        <h3>Interactive: Efficient Frontier &amp; Competing Choice</h3>
+                        <p>Explore how the seven-step algorithm identifies dominated strategies and the efficient frontier. Adjust the WTP threshold to see which strategy is optimal.</p>
+                        <div class="frontier-controls">
+                            <label for="wtp-threshold-slider"><strong>Willingness-to-Pay Threshold (&lambda;):</strong></label>
+                            <input type="range" id="wtp-threshold-slider" min="0" max="15000" value="5500" step="100" style="width:100%;">
+                            <div class="budget-display" id="wtp-display">$5,500 / QALY</div>
+                            <div class="frontier-legend">
+                                <div class="frontier-legend-item"><div class="legend-dot" style="background:#38a169;"></div> On Efficient Frontier</div>
+                                <div class="frontier-legend-item"><div class="legend-dot" style="background:#e53e3e;"></div> Strongly Dominated</div>
+                                <div class="frontier-legend-item"><div class="legend-dot" style="background:#d69e2e;"></div> Weakly Dominated</div>
+                                <div class="frontier-legend-item"><div class="legend-dot" style="background:#3182ce; border: 3px solid #2b6cb0;"></div> Optimal Choice</div>
+                            </div>
+                        </div>
+                        <div id="frontier-viz"></div>
+                    </div>
+                </section>
+
+                <!-- Combining Approaches -->
                 <section id="combining-approaches">
                     <h2>Combining Shopping Spree and Competing Choice</h2>
-                    <p>[Content to be written from source materials in source-materials/ch10-cost-effectiveness-foundations/]</p>
+                    <p>Real resource allocation decisions rarely involve <em>only</em> independent programs or <em>only</em> mutually exclusive strategies. A health ministry might need to allocate a budget across several independent disease programs (malaria, nutrition, sanitation) while <em>also</em> choosing between mutually exclusive delivery strategies for vaccination.</p>
+
+                    <h3>The Key Insight</h3>
+                    <p>The combined approach works by treating the <em>incremental components</em> of competing choice strategies as if they were separate items on the shopping spree list. Here is the logic:</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span> First, perform the competing choice analysis on the mutually exclusive strategies to identify the efficient frontier and calculate ICERs.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">2</span> Place each <strong>incremental step</strong> along the efficient frontier into the shopping spree ranking, alongside the independent programs, ordered by cost-effectiveness ratio.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">3</span> Fund sequentially through the combined ranked list until the budget is exhausted. The competing choice level you reach determines which mutually exclusive strategy to implement.</p>
+                    </div>
 
                     <div class="callout callout-key-point">
-                        <strong>Integrated Approach:</strong> [Callout content to be written: explain how shopping spree (portfolio approach) and competing choice (pairwise comparison) work together]
+                        <strong>Why Use ICERs (Not Average C/E Ratios) for Competing Choice Items?</strong> When placing competing choice items into a shopping spree, we use the <strong>ICER</strong> (incremental C/E ratio) for ranking, not the average C/E ratio. This is because mutually exclusive options are divisible at the population level: we can shift resources incrementally from one level to the next. The ICER captures the cost-effectiveness of each incremental upgrade, which is what we need for the marginal analysis of the shopping spree.
                     </div>
-                </section>
 
-                <!-- Practice Case: CEA with Decision Trees -->
-                <section id="practice-case-cea">
-                    <h2>Practice Case: CEA with Decision Trees</h2>
-                    <p>[Content to be written from source materials in source-materials/ch10-cost-effectiveness-foundations/]</p>
+                    <h3>Worked Example: Programs A&ndash;E plus Competing Choice H</h3>
+                    <p>A health ministry has $150 for allocation across independent programs A&ndash;E, plus a set of mutually exclusive strategies H4, H2, and H1 (after eliminating dominated options). First, rank everything by cost-effectiveness ratio:</p>
+
+                    <table class="combined-table">
+                        <thead>
+                            <tr><th>Rank</th><th>Item</th><th>Type</th><th>Cost</th><th>Benefit (QALYs)</th><th>C/E or ICER</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>Program A</td><td><span class="program-type type-indep">Indep.</span></td><td>$20</td><td>50</td><td>$0.40</td></tr>
+                            <tr><td>2</td><td>H4 (base)</td><td><span class="program-type type-compete">Compete</span></td><td>$15</td><td>10</td><td>$1.50</td></tr>
+                            <tr><td>3</td><td>Program B</td><td><span class="program-type type-indep">Indep.</span></td><td>$30</td><td>15</td><td>$2.00</td></tr>
+                            <tr><td>4</td><td>H4&rarr;H2</td><td><span class="program-type type-compete">Compete</span></td><td>$25</td><td>8</td><td>$3.13</td></tr>
+                            <tr><td>5</td><td>Program C</td><td><span class="program-type type-indep">Indep.</span></td><td>$40</td><td>10</td><td>$4.00</td></tr>
+                            <tr><td>6</td><td>H2&rarr;H1</td><td><span class="program-type type-compete">Compete</span></td><td>$50</td><td>7</td><td>$7.14</td></tr>
+                            <tr><td>7</td><td>Program D</td><td><span class="program-type type-indep">Indep.</span></td><td>$35</td><td>4</td><td>$8.75</td></tr>
+                            <tr><td>8</td><td>Program E</td><td><span class="program-type type-indep">Indep.</span></td><td>$25</td><td>2</td><td>$12.50</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>With a <strong>$150 budget</strong>, we fund sequentially: A ($20), H4 ($15), B ($30), H4&rarr;H2 upgrade ($25), C ($40)&mdash;total $130. We have $20 remaining, which partially funds the H2&rarr;H1 upgrade. Since H is a competing choice, partial funding means we implement <strong>H2</strong> (we completed the upgrade from H4 to H2 but not from H2 to H1).</p>
+
+                    <p>If the budget were <strong>$200</strong>, we could fully fund through H2&rarr;H1 ($180 cumulative) and still have $20 for Program D. In that case, we implement <strong>H1</strong>.</p>
+
+                    <!-- Interactive Combined Allocation -->
+                    <div class="graph-container">
+                        <h3>Interactive: Combined Shopping Spree &amp; Competing Choice</h3>
+                        <p>Adjust the budget to see how resources are allocated across independent programs and mutually exclusive competing choice levels. Watch how the selected competing choice level changes as the budget grows.</p>
+                        <div id="combined-viz"></div>
+                    </div>
                 </section>
 
                 <!-- CEA of Diagnostic Tests -->
                 <section id="cea-diagnostic-tests">
                     <h2>CEA of Diagnostic Tests</h2>
-                    <p>[Content to be written from source materials in source-materials/ch10-cost-effectiveness-foundations/]</p>
+                    <p>One of the most powerful applications of cost-effectiveness analysis is evaluating <strong>diagnostic testing strategies</strong>. When a disease is serious but uncommon, how should we decide whether to test before treating? And if we test, which test should we use?</p>
 
-                    <div class="graph-container">
-                        <h3>Interactive CEA Frontier with Dominance Identification</h3>
-                        <p><strong>Visualization:</strong> An interactive frontier showing cost-effectiveness frontiers across multiple interventions. The visualization identifies and highlights dominated strategies, allowing users to understand the efficient frontier of cost-effective options. Users can hover over options to see cost and effectiveness values and their relationship to the frontier.</p>
-                        <div id="frontier-viz"></div>
+                    <h3>The Clinical Scenario: Disease Y</h3>
+                    <p>Consider a serious disease with the following characteristics:</p>
+
+                    <div class="dt-param-grid">
+                        <div class="dt-param"><div class="param-label">Prevalence</div><div class="param-value">p(D+) = 0.01</div></div>
+                        <div class="dt-param"><div class="param-label">Survival without Tx (D+)</div><div class="param-value">0.80</div></div>
+                        <div class="dt-param"><div class="param-label">Survival with Tx (D+)</div><div class="param-value">0.90</div></div>
+                        <div class="dt-param"><div class="param-label">Survival without Tx (D&minus;)</div><div class="param-value">1.00</div></div>
+                        <div class="dt-param"><div class="param-label">Survival with Tx (D&minus;)</div><div class="param-value">0.99</div></div>
+                        <div class="dt-param"><div class="param-label">Treatment Cost</div><div class="param-value">$20,000</div></div>
                     </div>
 
-                    <div class="callout callout-warning">
-                        <strong>Testing Considerations:</strong> [Callout content to be written: discuss special considerations when applying CEA to diagnostic testing vs. therapeutic interventions]
+                    <p>Treatment is beneficial for those with disease (survival improves from 0.80 to 0.90), but carries a small risk for those without disease (survival drops from 1.00 to 0.99). Two diagnostic tests are available:</p>
+
+                    <div class="strategy-cards">
+                        <div class="strategy-card">
+                            <h4>Test 1: Inexpensive Screen</h4>
+                            <p><strong>Cost:</strong> $20</p>
+                            <p><strong>Sensitivity:</strong> 0.90 (misses 10% of cases)</p>
+                            <p><strong>Specificity:</strong> 0.95 (5% false positive rate)</p>
+                        </div>
+                        <div class="strategy-card">
+                            <h4>Test 2: Perfect (Gold Standard)</h4>
+                            <p><strong>Cost:</strong> $1,000</p>
+                            <p><strong>Sensitivity:</strong> 1.00 (catches all cases)</p>
+                            <p><strong>Specificity:</strong> 1.00 (no false positives)</p>
+                        </div>
+                    </div>
+
+                    <h3>Five Strategies to Compare</h3>
+                    <p>We evaluate five mutually exclusive testing/treatment strategies:</p>
+
+                    <div class="strategy-cards">
+                        <div class="strategy-card">
+                            <div class="card-tag">Strategy 1</div>
+                            <h4>Treat None</h4>
+                            <p>No testing, no treatment. The baseline comparator.</p>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="card-tag">Strategy 2</div>
+                            <h4>Test 1 Only</h4>
+                            <p>Screen with Test 1. Treat all positives.</p>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="card-tag">Strategy 3</div>
+                            <h4>Test 2 Only</h4>
+                            <p>Use the gold standard test. Treat all positives.</p>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="card-tag">Strategy 4</div>
+                            <h4>Test 1 then Test 2</h4>
+                            <p>Screen with Test 1; confirm positives with Test 2. Treat only confirmed positives.</p>
+                        </div>
+                        <div class="strategy-card">
+                            <div class="card-tag">Strategy 5</div>
+                            <h4>Treat All</h4>
+                            <p>No testing, treat everyone.</p>
+                        </div>
+                    </div>
+
+                    <h3>Calculating Expected Costs and Outcomes</h3>
+                    <p>For each strategy, we roll back the decision tree to compute expected cost and expected survival. Let us walk through the calculations.</p>
+
+                    <h4>Strategy: Treat None</h4>
+                    <p>No one is tested or treated. Expected cost is $0. Expected survival:</p>
+                    <p>\[\text{E[Survival]} = P(D+) \times 0.80 + P(D-) \times 1.00 = 0.01 \times 0.80 + 0.99 \times 1.00 = 0.9980\]</p>
+
+                    <h4>Strategy: Treat All</h4>
+                    <p>Everyone receives treatment regardless of disease status. Expected cost = $20,000 per person.</p>
+                    <p>\[\text{E[Survival]} = 0.01 \times 0.90 + 0.99 \times 0.99 = 0.009 + 0.9801 = 0.9891\]</p>
+                    <p>Notice that Treat All actually has <em>worse</em> expected survival than Treat None! This is because treating the 99% without disease causes 0.99 &times; 0.01 = 0.0099 unnecessary deaths, which outweighs the 0.01 &times; 0.10 = 0.001 lives saved among the diseased.</p>
+
+                    <h4>Strategy: Test 2 Only (Perfect Test)</h4>
+                    <p>With perfect sensitivity and specificity, only true positives are treated:</p>
+                    <p>\[\text{E[Cost]} = \$1{,}000 + P(D+) \times \$20{,}000 = \$1{,}000 + 0.01 \times \$20{,}000 = \$1{,}200\]</p>
+                    <p>\[\text{E[Survival]} = 0.01 \times 0.90 + 0.99 \times 1.00 = 0.9990\]</p>
+
+                    <h4>Strategy: Test 1 Only</h4>
+                    <p>Test 1 is imperfect. We need to compute the probability of testing positive and the outcomes within each branch:</p>
+                    <p>\[P(T1+) = P(T1+ | D+) \times P(D+) + P(T1+ | D-) \times P(D-) = 0.90 \times 0.01 + 0.05 \times 0.99 = 0.0585\]</p>
+                    <p>Among those testing positive: \(P(D+ | T1+) = \frac{0.009}{0.0585} = 0.1538\). Among those testing negative: \(P(D+ | T1-) = \frac{0.001}{0.9415} = 0.00106\).</p>
+                    <p>\[\text{E[Cost]} = \$20 + P(T1+) \times \$20{,}000 = \$20 + 0.0585 \times \$20{,}000 = \$1{,}190\]</p>
+                    <p>\[\text{E[Survival]} = P(T1+)\big[0.1538 \times 0.90 + 0.8462 \times 0.99\big] + P(T1-)\big[0.00106 \times 0.80 + 0.99894 \times 1.00\big]\]</p>
+                    <p>\[= 0.0585 \times 0.9762 + 0.9415 \times 0.99979 = 0.9984\]</p>
+
+                    <h4>Strategy: Test 1 then Test 2 (Sequential Testing)</h4>
+                    <p>Everyone gets Test 1 ($20). Those testing positive on Test 1 get Test 2 ($1,000). Only those positive on <em>both</em> tests are treated.</p>
+                    <p>\[\text{E[Cost]} = \$20 + P(T1+) \times \$1{,}000 + P(T1+ \cap D+) \times \$20{,}000\]</p>
+                    <p>\[= \$20 + 0.0585 \times \$1{,}000 + 0.009 \times \$20{,}000 = \$20 + \$58.50 + \$180 = \$258.50\]</p>
+                    <p>\[\text{E[Survival]} = P(T1+)\big[P(D+|T1+) \times 0.90 + P(D-|T1+) \times 1.00\big] + P(T1-)\big[P(D+|T1-) \times 0.80 + P(D-|T1-) \times 1.00\big]\]</p>
+                    <p>\[= 0.0585 \times 0.9846 + 0.9415 \times 0.99979 = 0.9989\]</p>
+
+                    <div class="callout callout-note">
+                        <strong>Sequential Testing Logic:</strong> The combo strategy uses the cheap Test 1 as a screen and the expensive Test 2 as a confirmatory test. Since only 5.85% test positive on Test 1, we only need Test 2 for that small group&mdash;saving enormous costs compared to giving everyone Test 2. But we miss the 10% of true cases that Test 1 fails to detect.
+                    </div>
+
+                    <h3>Competing Choice Analysis of the Five Strategies</h3>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Strategy</th><th>Cost</th><th>Survival</th><th>&Delta;Cost</th><th>&Delta;Survival</th><th>ICER</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="highlight"><td>Treat None</td><td>$0</td><td>0.9980</td><td>&mdash;</td><td>&mdash;</td><td>(baseline)</td></tr>
+                            <tr class="highlight"><td>Test 1/2 Combo</td><td>$258.50</td><td>0.9989</td><td>$258.50</td><td>0.0009</td><td>$287,222/life</td></tr>
+                            <tr class="dominated"><td>Test 1 Only</td><td>$1,190</td><td>0.9984</td><td colspan="3">Strongly dominated (costs more, less effective than Combo)</td></tr>
+                            <tr class="highlight"><td>Test 2 Only</td><td>$1,200</td><td>0.9990</td><td>$941.50</td><td>0.0001</td><td>$9,415,000/life</td></tr>
+                            <tr class="dominated"><td>Treat All</td><td>$20,000</td><td>0.9891</td><td colspan="3">Strongly dominated (costs more, less effective than all)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Two strategies are strongly dominated: <strong>Test 1 Only</strong> (the combo strategy costs less and is more effective) and <strong>Treat All</strong> (the most expensive strategy with the worst survival). The efficient frontier contains: Treat None, Test 1/2 Combo, and Test 2 Only.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight:</strong> The sequential testing strategy (Test 1 then Test 2) is remarkably cost-effective. It costs only $258.50&mdash;far less than either test alone used as a standalone strategy&mdash;yet achieves nearly the same survival as the perfect test. The ICER of $287,222 per life saved represents the cost-effectiveness of implementing <em>any</em> testing versus no testing.
+                    </div>
+
+                    <!-- Interactive Diagnostic Test CEA -->
+                    <div class="graph-container">
+                        <h3>Interactive: Diagnostic Test CEA Explorer</h3>
+                        <p>Adjust disease prevalence and test characteristics to see how the cost-effectiveness of different testing strategies changes. Watch how the efficient frontier shifts.</p>
+                        <div id="diagnostic-viz"></div>
                     </div>
                 </section>
 
-                <!-- Case Study Switcher -->
+                <!-- Practice Problems -->
+                <section id="practice">
+                    <h2>Practice Problems</h2>
+
+                    <!-- Problem 1: HPV Vaccine Delivery -->
+                    <div class="practice-problem">
+                        <h3>Problem 1: HPV Vaccine Delivery Strategies</h3>
+                        <p>A country is evaluating four mutually exclusive strategies for HPV vaccine delivery:</p>
+                        <table class="ce-table">
+                            <thead><tr><th>Strategy</th><th>Cost per person</th><th>QALYs per person</th></tr></thead>
+                            <tbody>
+                                <tr><td>A: School-based only</td><td>$50</td><td>18.5</td></tr>
+                                <tr><td>B: Community outreach</td><td>$120</td><td>19.2</td></tr>
+                                <tr><td>C: Clinic-based only</td><td>$80</td><td>18.8</td></tr>
+                                <tr><td>D: Mobile units</td><td>$200</td><td>19.0</td></tr>
+                            </tbody>
+                        </table>
+
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>Step 1: Order by increasing effectiveness:</strong> A (18.5), C (18.8), D (19.0), B (19.2).</p>
+                                <p><strong>Step 2: Check strong dominance:</strong> Compare D ($200, 19.0) to B ($120, 19.2). B is cheaper AND more effective than D. <strong>D is strongly dominated.</strong></p>
+                                <p><strong>Steps 3&ndash;4: Calculate ICERs for non-dominated strategies:</strong></p>
+                                <table class="ce-table">
+                                    <thead><tr><th>Strategy</th><th>Cost</th><th>QALYs</th><th>&Delta;C</th><th>&Delta;E</th><th>ICER</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>A</td><td>$50</td><td>18.5</td><td>&mdash;</td><td>&mdash;</td><td>(baseline)</td></tr>
+                                        <tr><td>C</td><td>$80</td><td>18.8</td><td>$30</td><td>0.3</td><td>$100/QALY</td></tr>
+                                        <tr><td>B</td><td>$120</td><td>19.2</td><td>$40</td><td>0.4</td><td>$100/QALY</td></tr>
+                                    </tbody>
+                                </table>
+                                <p><strong>Step 5:</strong> ICERs are non-decreasing ($100, $100). No weak dominance.</p>
+                                <p><strong>Step 7:</strong> At WTP = $100,000/QALY, both ICERs are far below threshold. Choose <strong>B (Community outreach)</strong>&mdash;the most effective non-dominated strategy with all ICERs &le; &lambda;.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Problem 2: Cancer Screening Frequencies -->
+                    <div class="practice-problem">
+                        <h3>Problem 2: Cancer Screening Frequencies</h3>
+                        <p>A generic cancer screening test can be offered at different frequencies. Data per 1,000 people:</p>
+                        <table class="ce-table">
+                            <thead><tr><th>Strategy</th><th>Total Cost</th><th>QALYs</th></tr></thead>
+                            <tbody>
+                                <tr><td>No screening</td><td>$0</td><td>19,500</td></tr>
+                                <tr><td>Every 5 years</td><td>$200,000</td><td>19,780</td></tr>
+                                <tr><td>Every 3 years</td><td>$600,000</td><td>19,850</td></tr>
+                                <tr><td>Every 2 years</td><td>$1,300,000</td><td>19,870</td></tr>
+                                <tr><td>Annual</td><td>$3,000,000</td><td>19,860</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Perform the competing choice analysis. At a WTP of $50,000/QALY, which strategy is optimal? At $100,000/QALY? Why might annual screening produce <em>fewer</em> QALYs than every-2-year screening?</p>
+
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>Step 1: Order by effectiveness:</strong> No screening (19,500), Every 5yr (19,780), Every 3yr (19,850), Annual (19,860), Every 2yr (19,870).</p>
+                                <p><strong>Step 2: Strong dominance:</strong> Annual (19,860 QALYs, $3M) vs. Every 2yr (19,870 QALYs, $1.3M). Every 2yr is cheaper AND more effective. <strong>Annual screening is strongly dominated.</strong></p>
+                                <p><strong>Steps 4&ndash;6: ICERs of non-dominated strategies:</strong></p>
+                                <table class="ce-table">
+                                    <thead><tr><th>Strategy</th><th>&Delta;Cost</th><th>&Delta;QALYs</th><th>ICER</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>No screening</td><td>&mdash;</td><td>&mdash;</td><td>(baseline)</td></tr>
+                                        <tr><td>Every 5yr</td><td>$200,000</td><td>280</td><td>$714/QALY</td></tr>
+                                        <tr><td>Every 3yr</td><td>$400,000</td><td>70</td><td>$5,714/QALY</td></tr>
+                                        <tr><td>Every 2yr</td><td>$700,000</td><td>20</td><td>$35,000/QALY</td></tr>
+                                    </tbody>
+                                </table>
+                                <p>ICERs are increasing. No weak dominance.</p>
+                                <p>At <strong>&lambda; = $50,000/QALY</strong>: All ICERs &le; $50,000, so choose <strong>Every 2 years</strong>.</p>
+                                <p>At <strong>&lambda; = $100,000/QALY</strong>: Same answer&mdash;<strong>Every 2 years</strong> (it is the most effective non-dominated strategy and all ICERs fall below threshold).</p>
+                                <p><strong>Why might annual screening produce fewer QALYs?</strong> More frequent screening means more false positives, leading to unnecessary invasive follow-up procedures (biopsies, surgeries) that carry their own morbidity and mortality risks. The harms from over-testing can outweigh the marginal benefits of detecting a few additional cancers.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Problem 3: Exercise Programs (Competing Choice with Upgrading) -->
+                    <div class="practice-problem">
+                        <h3>Problem 3: Exercise Programs</h3>
+                        <p>A community health center evaluates mutually exclusive exercise programs for diabetes prevention (per participant):</p>
+                        <table class="ce-table">
+                            <thead><tr><th>Program</th><th>Annual Cost</th><th>Cases Prevented</th></tr></thead>
+                            <tbody>
+                                <tr><td>X1: Walking group</td><td>$100</td><td>2</td></tr>
+                                <tr><td>X2: Gym membership</td><td>$300</td><td>5</td></tr>
+                                <tr><td>X3: Personal training</td><td>$800</td><td>8</td></tr>
+                                <tr><td>X4: Intensive coaching</td><td>$1,500</td><td>10</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Perform the competing choice analysis. If the WTP is $150/case prevented, which program is optimal? If &lambda; = $250?</p>
+
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>Step 1:</strong> Already ordered by increasing effectiveness: X1, X2, X3, X4.</p>
+                                <p><strong>Step 2:</strong> No strong dominance (costs and effects both increase).</p>
+                                <p><strong>Step 4: ICERs:</strong></p>
+                                <table class="ce-table">
+                                    <thead><tr><th>Program</th><th>&Delta;Cost</th><th>&Delta;Cases</th><th>ICER</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>X1</td><td>$100</td><td>2</td><td>$50/case (avg)</td></tr>
+                                        <tr><td>X2</td><td>$200</td><td>3</td><td>$66.67/case</td></tr>
+                                        <tr><td>X3</td><td>$500</td><td>3</td><td>$166.67/case</td></tr>
+                                        <tr><td>X4</td><td>$700</td><td>2</td><td>$350/case</td></tr>
+                                    </tbody>
+                                </table>
+                                <p>ICERs are increasing: $50, $66.67, $166.67, $350. No weak dominance. All four are on the efficient frontier.</p>
+                                <p>At <strong>&lambda; = $150/case</strong>: X3&rsquo;s ICER ($166.67) &gt; $150. Choose <strong>X2 (Gym membership)</strong>.</p>
+                                <p>At <strong>&lambda; = $250/case</strong>: X4&rsquo;s ICER ($350) &gt; $250, but X3&rsquo;s ICER ($166.67) &le; $250. Choose <strong>X3 (Personal training)</strong>.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Problem 4: Combined Shopping Spree + Competing Choice -->
+                    <div class="practice-problem">
+                        <h3>Problem 4: Resource Allocation with Combined Approaches</h3>
+                        <p>A health department has independent programs A&ndash;F and a set of mutually exclusive strategies for Program M (with levels M1&ndash;M4). After competing choice analysis, the non-dominated M levels and their ICERs are:</p>
+                        <table class="ce-table">
+                            <thead><tr><th>Item</th><th>Type</th><th>Cost ($M)</th><th>QALYs</th><th>C/E or ICER ($/QALY)</th></tr></thead>
+                            <tbody>
+                                <tr><td>Program A</td><td>Independent</td><td>$5</td><td>10,000</td><td>$500</td></tr>
+                                <tr><td>Program B</td><td>Independent</td><td>$10</td><td>8,000</td><td>$1,250</td></tr>
+                                <tr><td>M1 (base)</td><td>Competing</td><td>$8</td><td>5,000</td><td>$1,600</td></tr>
+                                <tr><td>Program C</td><td>Independent</td><td>$15</td><td>6,000</td><td>$2,500</td></tr>
+                                <tr><td>M1&rarr;M2</td><td>Competing</td><td>$12</td><td>4,000</td><td>$3,000</td></tr>
+                                <tr><td>Program D</td><td>Independent</td><td>$20</td><td>5,000</td><td>$4,000</td></tr>
+                                <tr><td>M2&rarr;M4</td><td>Competing</td><td>$30</td><td>3,000</td><td>$10,000</td></tr>
+                                <tr><td>Program E</td><td>Independent</td><td>$25</td><td>2,000</td><td>$12,500</td></tr>
+                                <tr><td>Program F</td><td>Independent</td><td>$35</td><td>1,500</td><td>$23,333</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Determine the optimal allocation under budgets of $15M, $50M, $60M, $100M, and $150M.</p>
+
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p>Fund sequentially through the ranked list:</p>
+                                <p><strong>$15M:</strong> Fund A ($5M), B ($10M). Total = $15M. M level: none. QALYs = 18,000.</p>
+                                <p><strong>$50M:</strong> A ($5), B ($10), M1 ($8), C ($15), M1&rarr;M2 ($12). Cumulative = $50M. M level: <strong>M2</strong>. QALYs = 33,000.</p>
+                                <p><strong>$60M:</strong> Previous $50M + D ($20M) would need $70M total. Partial D: spend remaining $10M on D (partial). M level: <strong>M2</strong>. QALYs = 33,000 + ($10M/$20M &times; 5,000) = 35,500.</p>
+                                <p><strong>$100M:</strong> A ($5) + B ($10) + M1 ($8) + C ($15) + M1&rarr;M2 ($12) + D ($20) + M2&rarr;M4 ($30) = $100M. M level: <strong>M4</strong>. QALYs = 41,000.</p>
+                                <p><strong>$150M:</strong> Previous $100M + E ($25) + F ($35) = $160M &gt; $150M. Fund E fully ($125M), partial F: $25M of $35M. M level: <strong>M4</strong>. QALYs = 41,000 + 2,000 + ($25M/$35M &times; 1,500) = 44,071.</p>
+                            </div>
+                        </details>
+                    </div>
+                </section>
+
+                <!-- Case Study -->
                 <section class="case-study-section">
-                    <h2>Case Studies Across Health Domains</h2>
+                    <h2>Case Study: Evaluating Diagnostic Strategies for Tuberculosis</h2>
                     <div class="case-study-tabs">
-                        <button class="tab-button active" data-panel-id="cancer-screening">Cancer Screening</button>
-                        <button class="tab-button" data-panel-id="infectious-disease">Infectious Disease</button>
-                        <button class="tab-button" data-panel-id="maternal-health">Maternal Health</button>
-                        <button class="tab-button" data-panel-id="mental-health">Mental Health</button>
+                        <button class="tab-button active" data-panel-id="tb-setup">Setup</button>
+                        <button class="tab-button" data-panel-id="tb-analysis">Analysis</button>
+                        <button class="tab-button" data-panel-id="tb-solution">Solution</button>
                     </div>
 
-                    <div data-panel="cancer-screening" class="case-study-panel active">
-                        <h3>Cancer Screening: CEA of Competing Strategies</h3>
-                        <p>[Case study content to be written: construct CEA frontiers comparing cancer screening approaches]</p>
+                    <div data-panel="tb-setup" class="case-study-panel active">
+                        <h3>Setup</h3>
+                        <p>A clinic in a high-burden setting must decide how to diagnose active tuberculosis (TB). TB prevalence among patients presenting with chronic cough is 15%. Without treatment, 1-year survival for TB patients is 0.60; with treatment, it improves to 0.95. For patients without TB, survival is 0.98 without treatment and 0.97 with treatment (drug side effects).</p>
+                        <p>Three diagnostic options are available: <strong>Sputum smear</strong> ($2, sensitivity 0.60, specificity 0.98), <strong>GeneXpert</strong> ($15, sensitivity 0.95, specificity 0.99), and <strong>Culture</strong> ($50, sensitivity 0.99, specificity 1.00, but takes 6 weeks for results). Treatment costs $500. Consider five strategies: Treat None, Smear only, GeneXpert only, Smear then GeneXpert, and Treat All.</p>
                     </div>
 
-                    <div data-panel="infectious-disease" class="case-study-panel">
-                        <h3>Infectious Disease: Cost-Effectiveness of Diagnostic Testing</h3>
-                        <p>[Case study content to be written: evaluate cost-effectiveness of diagnostic vs. presumptive treatment]</p>
+                    <div data-panel="tb-analysis" class="case-study-panel">
+                        <h3>Analysis Steps</h3>
+                        <p>For each strategy, construct the decision tree and calculate:</p>
+                        <ul>
+                            <li>The probability of testing positive (accounting for prevalence, sensitivity, specificity)</li>
+                            <li>Expected cost per patient (testing + treatment for positives)</li>
+                            <li>Expected 1-year survival per patient</li>
+                        </ul>
+                        <p>Then perform the competing choice analysis: order by effectiveness, check for dominance, calculate ICERs, and identify the efficient frontier.</p>
+                        <p><em>Consider:</em> How does the higher prevalence (15% vs. 1% in the Disease Y example) affect which strategies are dominated? How does the sequential testing strategy compare?</p>
                     </div>
 
-                    <div data-panel="maternal-health" class="case-study-panel">
-                        <h3>Maternal Health: Screening Test Economics</h3>
-                        <p>[Case study content to be written: analyze cost-effectiveness of maternal screening tests]</p>
+                    <div data-panel="tb-solution" class="case-study-panel">
+                        <h3>Solution</h3>
+                        <p><strong>Treat None:</strong> Cost = $0, Survival = 0.15 &times; 0.60 + 0.85 &times; 0.98 = 0.923.</p>
+                        <p><strong>Treat All:</strong> Cost = $500, Survival = 0.15 &times; 0.95 + 0.85 &times; 0.97 = 0.967.</p>
+                        <p><strong>Smear Only:</strong> P(T+) = 0.60&times;0.15 + 0.02&times;0.85 = 0.107. Cost = $2 + 0.107&times;$500 = $55.50. Survival = 0.107&times;[0.8411&times;0.95 + 0.1589&times;0.97] + 0.893&times;[0.0672&times;0.60 + 0.9328&times;0.98] = 0.944.</p>
+                        <p><strong>GeneXpert Only:</strong> P(T+) = 0.95&times;0.15 + 0.01&times;0.85 = 0.151. Cost = $15 + 0.151&times;$500 = $90.50. Survival = 0.963.</p>
+                        <p><strong>Smear then GeneXpert:</strong> Screen everyone ($2), positives get GeneXpert ($15). Cost = $2 + 0.107&times;$15 + (0.09&times;0.15)&times;$500 = $2 + $1.61 + $6.75 = $10.36. But only catches smear-positive AND GeneXpert-confirmed cases. Survival is lower than GeneXpert alone.</p>
+                        <p><strong>Competing choice result:</strong> With 15% prevalence, Treat All is no longer dominated&mdash;the high prevalence means treatment benefits outweigh harms. The efficient frontier is: Treat None, Smear, GeneXpert, Treat All. The optimal choice depends on the WTP threshold.</p>
+                    </div>
+                </section>
+
+                <!-- Glossary -->
+                <section id="glossary">
+                    <h2>Glossary</h2>
+
+                    <div class="definition-box">
+                        <h3>Competing Choice Analysis</h3>
+                        <p>A method for comparing <strong>mutually exclusive</strong> strategies by calculating incremental cost-effectiveness ratios (ICERs) between successively more effective options, after eliminating dominated strategies. The result is an efficient frontier of non-dominated alternatives.</p>
                     </div>
 
-                    <div data-panel="mental-health" class="case-study-panel">
-                        <h3>Mental Health: Screening and Treatment CEA</h3>
-                        <p>[Case study content to be written: evaluate cost-effectiveness of mental health screening and treatment combinations]</p>
+                    <div class="definition-box">
+                        <h3>Strong Dominance</h3>
+                        <p>A strategy is strongly dominated when another strategy is both <strong>less costly</strong> and <strong>more effective</strong>. Strongly dominated strategies should always be eliminated from consideration.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Extended (Weak) Dominance</h3>
+                        <p>A strategy is weakly dominated when a <strong>linear combination</strong> (mix) of two other strategies can achieve the same effectiveness at lower cost. Graphically, the strategy lies above the line connecting its neighbors on the cost-effectiveness frontier. Detected when ICERs decrease rather than increase.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Efficient Frontier</h3>
+                        <p>The set of non-dominated strategies that form the lower boundary of the cost-effectiveness plane. Each strategy on the frontier is optimal for some range of willingness-to-pay thresholds. Strategies above the frontier are dominated.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Incremental Cost-Effectiveness Ratio (ICER)</h3>
+                        <p>\(\text{ICER} = \frac{\Delta C}{\Delta E} = \frac{C_B - C_A}{E_B - E_A}\), where A is the next less effective non-dominated strategy. In a valid competing choice analysis, ICERs must increase along the frontier.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Sequential (Two-Stage) Testing</h3>
+                        <p>A diagnostic strategy that uses an inexpensive screening test first, followed by a more expensive confirmatory test only for those who screen positive. This can dramatically reduce costs while maintaining high diagnostic accuracy.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Sensitivity and Specificity</h3>
+                        <p><strong>Sensitivity</strong> = P(Test+ | Disease+), the probability of correctly detecting disease. <strong>Specificity</strong> = P(Test&minus; | Disease&minus;), the probability of correctly ruling out disease. Higher sensitivity reduces false negatives; higher specificity reduces false positives.</p>
+                    </div>
+
+                    <div class="definition-box">
+                        <h3>Independent vs. Mutually Exclusive Programs</h3>
+                        <p><strong>Independent</strong> programs can be funded in any combination (shopping spree). <strong>Mutually exclusive</strong> programs require choosing exactly one alternative (competing choice). Real allocation problems typically involve both types.</p>
                     </div>
                 </section>
 
                 <!-- Chapter Summary -->
                 <section class="chapter-summary">
                     <h2>Chapter Summary</h2>
-                    <p>[Summary to be written: synthesize key concepts about conducting cost-effectiveness analysis, identifying dominated strategies, constructing frontiers, and applying CEA to decision trees and diagnostic testing]</p>
+                    <p>This chapter introduced the <strong>competing choice analysis</strong> for evaluating mutually exclusive strategies, complementing the shopping spree framework for independent programs. The seven-step algorithm systematically eliminates strongly and weakly dominated strategies to construct the <strong>efficient frontier</strong>&mdash;the set of strategies from which the optimal choice depends solely on the willingness-to-pay threshold. We learned to combine both approaches for realistic resource allocation problems, and applied the full CEA framework to diagnostic testing decisions, where imperfect sensitivity and specificity create important tradeoffs between cost, detection, and harm from unnecessary treatment.</p>
                 </section>
 
                 <!-- Chapter Navigation -->
                 <nav class="chapter-nav">
                     <div class="nav-prev">
                         <span class="nav-label">Previous:</span>
-                        <a href="ch09-intro-economic-evaluation.html" class="nav-link">Chapter 9: Introduction to Economic Evaluation</a>
+                        <a href="ch09-intro-economic-evaluation.html" class="nav-link">Ch 9: Introduction to Economic Evaluation</a>
                     </div>
                     <div class="nav-next">
                         <span class="nav-label">Next:</span>
-                        <a href="ch11-cost-effectiveness-advanced.html" class="nav-link">Chapter 11: Cost-Effectiveness Analysis: Advanced Topics</a>
+                        <a href="ch11-cost-effectiveness-advanced.html" class="nav-link">Ch 11: CEA Advanced Topics</a>
                     </div>
                 </nav>
             </main>
         </div>
     </div>
 
+    <!-- D3 Visualizations -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+    /* ============================================
+       VISUALIZATION 1: Efficient Frontier & Competing Choice
+       ============================================ */
+    (function() {
+        var strategies = [
+            { name: "H4", cost: 20000, qaly: 6, status: "frontier" },
+            { name: "H5", cost: 50000, qaly: 9, status: "strong-dom" },
+            { name: "H3", cost: 40000, qaly: 10, status: "frontier" },
+            { name: "H2", cost: 60000, qaly: 13, status: "weak-dom" },
+            { name: "H1", cost: 100000, qaly: 20, status: "frontier" }
+        ];
+
+        var frontierPts = strategies.filter(function(d) { return d.status === "frontier"; })
+            .sort(function(a, b) { return a.qaly - b.qaly; });
+
+        var margin = { top: 30, right: 30, bottom: 50, left: 80 };
+        var width = 600 - margin.left - margin.right;
+        var height = 400 - margin.top - margin.bottom;
+
+        var container = d3.select("#frontier-viz");
+        var svg = container.append("svg")
+            .attr("viewBox", "0 0 600 400")
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .style("max-width", "600px")
+            .style("width", "100%");
+
+        var g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        var x = d3.scaleLinear().domain([0, 24]).range([0, width]);
+        var y = d3.scaleLinear().domain([0, 120000]).range([height, 0]);
+
+        g.append("g").attr("transform", "translate(0," + height + ")")
+            .call(d3.axisBottom(x).ticks(6))
+            .append("text").attr("x", width / 2).attr("y", 40).attr("fill", "#333")
+            .attr("text-anchor", "middle").attr("font-size", "13px").text("Effectiveness (QALYs)");
+
+        g.append("g").call(d3.axisLeft(y).ticks(6).tickFormat(function(d) { return "$" + d / 1000 + "k"; }))
+            .append("text").attr("transform", "rotate(-90)").attr("x", -height / 2).attr("y", -60)
+            .attr("fill", "#333").attr("text-anchor", "middle").attr("font-size", "13px").text("Cost");
+
+        // Frontier line
+        var frontierLine = g.append("path")
+            .datum(frontierPts)
+            .attr("d", d3.line().x(function(d) { return x(d.qaly); }).y(function(d) { return y(d.cost); }))
+            .attr("fill", "none").attr("stroke", "#38a169").attr("stroke-width", 2.5)
+            .attr("stroke-dasharray", "6,3");
+
+        // WTP line from baseline
+        var wtpLine = g.append("line")
+            .attr("stroke", "#3182ce").attr("stroke-width", 2).attr("stroke-dasharray", "4,4").attr("opacity", 0.7);
+
+        // Strategy dots
+        var dots = g.selectAll(".strat-dot").data(strategies).enter().append("circle")
+            .attr("cx", function(d) { return x(d.qaly); })
+            .attr("cy", function(d) { return y(d.cost); })
+            .attr("r", 8)
+            .attr("stroke", "#333").attr("stroke-width", 1.5);
+
+        // Labels
+        g.selectAll(".strat-label").data(strategies).enter().append("text")
+            .attr("x", function(d) { return x(d.qaly) + 12; })
+            .attr("y", function(d) { return y(d.cost) + 4; })
+            .attr("font-size", "12px").attr("font-weight", "700").attr("fill", "#333")
+            .text(function(d) { return d.name; });
+
+        // Optimal highlight ring
+        var optRing = g.append("circle")
+            .attr("r", 13).attr("fill", "none").attr("stroke", "#2b6cb0").attr("stroke-width", 3);
+
+        // Optimal label
+        var optLabel = g.append("text")
+            .attr("font-size", "12px").attr("font-weight", "700").attr("fill", "#2b6cb0").attr("text-anchor", "middle");
+
+        function colorForStatus(s) {
+            if (s === "frontier") return "#38a169";
+            if (s === "strong-dom") return "#e53e3e";
+            return "#d69e2e";
+        }
+
+        function update(wtp) {
+            dots.attr("fill", function(d) { return colorForStatus(d.status); });
+
+            // Find optimal: most effective frontier strategy where each step ICER <= wtp
+            var optimal = frontierPts[0];
+            for (var i = 1; i < frontierPts.length; i++) {
+                var icer = (frontierPts[i].cost - frontierPts[i - 1].cost) / (frontierPts[i].qaly - frontierPts[i - 1].qaly);
+                if (icer <= wtp) {
+                    optimal = frontierPts[i];
+                } else {
+                    break;
+                }
+            }
+
+            optRing.attr("cx", x(optimal.qaly)).attr("cy", y(optimal.cost));
+            optLabel.attr("x", x(optimal.qaly)).attr("y", y(optimal.cost) - 20)
+                .text("Optimal: " + optimal.name);
+
+            // WTP line from baseline
+            var base = frontierPts[0];
+            var endQaly = 24;
+            var endCost = base.cost + wtp * (endQaly - base.qaly);
+            if (endCost > 120000) {
+                endQaly = base.qaly + (120000 - base.cost) / wtp;
+                endCost = 120000;
+            }
+            wtpLine.attr("x1", x(base.qaly)).attr("y1", y(base.cost))
+                .attr("x2", x(endQaly)).attr("y2", y(endCost));
+        }
+
+        var slider = document.getElementById("wtp-threshold-slider");
+        var display = document.getElementById("wtp-display");
+        slider.addEventListener("input", function() {
+            var val = +this.value;
+            display.textContent = "$" + val.toLocaleString() + " / QALY";
+            update(val);
+        });
+        update(5500);
+    })();
+
+    /* ============================================
+       VISUALIZATION 2: Combined Shopping Spree & Competing Choice
+       ============================================ */
+    (function() {
+        var items = [
+            { name: "Program A", type: "indep", cost: 20, benefit: 50, ratio: 0.40 },
+            { name: "H4 (base)", type: "compete", cost: 15, benefit: 10, ratio: 1.50, level: "H4" },
+            { name: "Program B", type: "indep", cost: 30, benefit: 15, ratio: 2.00 },
+            { name: "H4\u2192H2", type: "compete", cost: 25, benefit: 8, ratio: 3.13, level: "H2" },
+            { name: "Program C", type: "indep", cost: 40, benefit: 10, ratio: 4.00 },
+            { name: "H2\u2192H1", type: "compete", cost: 50, benefit: 7, ratio: 7.14, level: "H1" },
+            { name: "Program D", type: "indep", cost: 35, benefit: 4, ratio: 8.75 },
+            { name: "Program E", type: "indep", cost: 25, benefit: 2, ratio: 12.50 }
+        ];
+
+        var totalCost = items.reduce(function(s, d) { return s + d.cost; }, 0);
+
+        var vizDiv = d3.select("#combined-viz");
+
+        // Budget slider
+        var sliderDiv = vizDiv.append("div").attr("class", "budget-slider-group");
+        sliderDiv.append("label").html("<strong>Total Budget:</strong>");
+        var budgetSlider = sliderDiv.append("input").attr("type", "range")
+            .attr("min", 0).attr("max", totalCost).attr("value", 150).attr("step", 5)
+            .style("width", "100%");
+        var budgetDisp = sliderDiv.append("div").attr("class", "budget-display");
+
+        // Allocation rows
+        var rowsDiv = vizDiv.append("div").style("margin-top", "0.75rem");
+
+        // Summary
+        var summaryDiv = vizDiv.append("div").attr("class", "alloc-summary");
+        var statSpent = summaryDiv.append("div").attr("class", "alloc-stat");
+        statSpent.append("div").attr("class", "stat-value").attr("id", "comb-spent");
+        statSpent.append("div").attr("class", "stat-label").text("Total Spent");
+        var statBenefit = summaryDiv.append("div").attr("class", "alloc-stat");
+        statBenefit.append("div").attr("class", "stat-value").attr("id", "comb-benefit");
+        statBenefit.append("div").attr("class", "stat-label").text("Total QALYs");
+        var statLevel = summaryDiv.append("div").attr("class", "alloc-stat");
+        statLevel.append("div").attr("class", "stat-value").attr("id", "comb-level");
+        statLevel.append("div").attr("class", "stat-label").text("H Level Selected");
+        var statRemain = summaryDiv.append("div").attr("class", "alloc-stat");
+        statRemain.append("div").attr("class", "stat-value").attr("id", "comb-remain");
+        statRemain.append("div").attr("class", "stat-label").text("Remaining");
+
+        function updateCombined(budget) {
+            budgetDisp.text("$" + budget);
+            var remaining = budget;
+            var totalBenefit = 0;
+            var hLevel = "None";
+            var allocations = [];
+
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var funded = 0;
+                if (remaining >= item.cost) {
+                    funded = 1;
+                    remaining -= item.cost;
+                    totalBenefit += item.benefit;
+                    if (item.level) hLevel = item.level;
+                } else if (remaining > 0) {
+                    funded = remaining / item.cost;
+                    totalBenefit += item.benefit * funded;
+                    remaining = 0;
+                }
+                allocations.push({ item: item, funded: funded });
+            }
+
+            rowsDiv.selectAll("*").remove();
+            allocations.forEach(function(a) {
+                var cls = a.funded >= 1 ? "funded" : (a.funded > 0 ? "partial" : "unfunded");
+                var row = rowsDiv.append("div").attr("class", "alloc-row " + cls);
+                row.append("span").attr("class", "alloc-name")
+                    .html(a.item.name + (a.item.type === "compete" ? " <span class='program-type type-compete' style='font-size:0.7rem;'>MC</span>" : ""));
+                var barContainer = row.append("div").style("flex", "1").style("background", "#e2e8f0")
+                    .style("border-radius", "4px").style("height", "18px").style("position", "relative");
+                barContainer.append("div").attr("class", "alloc-bar")
+                    .style("width", (a.funded * 100) + "%")
+                    .style("background", a.funded >= 1 ? "#38a169" : (a.funded > 0 ? "#d69e2e" : "#e53e3e"));
+                row.append("span").style("min-width", "80px").style("text-align", "right").style("font-size", "0.82rem")
+                    .text("$" + (a.item.cost * a.funded).toFixed(0) + " / $" + a.item.cost);
+            });
+
+            document.getElementById("comb-spent").textContent = "$" + (budget - remaining).toFixed(0);
+            document.getElementById("comb-benefit").textContent = totalBenefit.toFixed(1);
+            document.getElementById("comb-level").textContent = hLevel;
+            document.getElementById("comb-remain").textContent = "$" + remaining.toFixed(0);
+        }
+
+        budgetSlider.on("input", function() { updateCombined(+this.value); });
+        updateCombined(150);
+    })();
+
+    /* ============================================
+       VISUALIZATION 3: Diagnostic Test CEA Explorer
+       ============================================ */
+    (function() {
+        var vizDiv = d3.select("#diagnostic-viz");
+
+        // Controls
+        var controls = vizDiv.append("div").attr("class", "frontier-controls");
+        var grid = controls.append("div").attr("class", "input-group");
+
+        function addSlider(parent, id, label, min, max, value, step, fmt) {
+            var div = parent.append("div");
+            div.append("label").attr("for", id).html(label + ": <span class='range-value' id='" + id + "-val'>" + fmt(value) + "</span>");
+            div.append("input").attr("type", "range").attr("id", id)
+                .attr("min", min).attr("max", max).attr("value", value).attr("step", step);
+        }
+
+        addSlider(grid, "prev-slider", "Prevalence", 0.005, 0.30, 0.01, 0.005, function(v) { return (v * 100).toFixed(1) + "%"; });
+        addSlider(grid, "sens1-slider", "Test 1 Sensitivity", 0.50, 1.0, 0.90, 0.01, function(v) { return v.toFixed(2); });
+        addSlider(grid, "spec1-slider", "Test 1 Specificity", 0.80, 1.0, 0.95, 0.01, function(v) { return v.toFixed(2); });
+        addSlider(grid, "cost1-slider", "Test 1 Cost", 1, 200, 20, 1, function(v) { return "$" + v; });
+
+        // Results table
+        var tableDiv = vizDiv.append("div").style("overflow-x", "auto");
+        var table = tableDiv.append("table").attr("class", "ce-table").attr("id", "diag-results");
+
+        // CE Plane
+        var margin = { top: 20, right: 20, bottom: 50, left: 80 };
+        var width = 580 - margin.left - margin.right;
+        var height = 350 - margin.top - margin.bottom;
+
+        var svg = vizDiv.append("svg")
+            .attr("viewBox", "0 0 580 350")
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .style("max-width", "580px").style("width", "100%");
+        var gPlane = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        function computeStrategies(prev, sens1, spec1, costT1) {
+            var pD = prev;
+            var pND = 1 - prev;
+            var costT2 = 1000;
+            var costTx = 20000;
+            var survDnoTx = 0.80;
+            var survDTx = 0.90;
+            var survNDnoTx = 1.00;
+            var survNDTx = 0.99;
+
+            // Treat None
+            var tn = { name: "Treat None", cost: 0, surv: pD * survDnoTx + pND * survNDnoTx };
+
+            // Treat All
+            var ta = { name: "Treat All", cost: costTx, surv: pD * survDTx + pND * survNDTx };
+
+            // Test 2 Only (perfect)
+            var t2 = { name: "Test 2 Only", cost: costT2 + pD * costTx, surv: pD * survDTx + pND * survNDnoTx };
+
+            // Test 1 Only
+            var pT1pos = sens1 * pD + (1 - spec1) * pND;
+            var t1cost = costT1 + pT1pos * costTx;
+            var pDgivenT1pos = (sens1 * pD) / pT1pos;
+            var pNDgivenT1pos = 1 - pDgivenT1pos;
+            var pT1neg = 1 - pT1pos;
+            var pDgivenT1neg = ((1 - sens1) * pD) / pT1neg;
+            var pNDgivenT1neg = 1 - pDgivenT1neg;
+            var survT1pos = pDgivenT1pos * survDTx + pNDgivenT1pos * survNDTx;
+            var survT1neg = pDgivenT1neg * survDnoTx + pNDgivenT1neg * survNDnoTx;
+            var t1surv = pT1pos * survT1pos + pT1neg * survT1neg;
+            var t1 = { name: "Test 1 Only", cost: t1cost, surv: t1surv };
+
+            // Test 1/2 Combo
+            var comboCost = costT1 + pT1pos * costT2 + sens1 * pD * costTx;
+            var survComboPos = pDgivenT1pos * survDTx + pNDgivenT1pos * survNDnoTx;
+            var comboSurv = pT1pos * survComboPos + pT1neg * survT1neg;
+            var combo = { name: "Test 1\u21922", cost: comboCost, surv: comboSurv };
+
+            return [tn, combo, t1, t2, ta];
+        }
+
+        function doCompetingChoice(strats) {
+            var sorted = strats.slice().sort(function(a, b) { return a.cost - b.cost; });
+            // Mark status
+            sorted.forEach(function(s) { s.status = "check"; s.icer = null; s.deltaC = null; s.deltaE = null; });
+
+            // Check strong dominance
+            for (var i = 0; i < sorted.length; i++) {
+                if (sorted[i].status === "dominated") continue;
+                for (var j = i + 1; j < sorted.length; j++) {
+                    if (sorted[j].status === "dominated") continue;
+                    if (sorted[j].cost >= sorted[i].cost && sorted[j].surv <= sorted[i].surv && (sorted[j].cost > sorted[i].cost || sorted[j].surv < sorted[i].surv)) {
+                        sorted[j].status = "dominated";
+                        sorted[j].domBy = sorted[i].name;
+                    }
+                }
+                for (var j = i - 1; j >= 0; j--) {
+                    if (sorted[j].status === "dominated") continue;
+                    if (sorted[j].cost >= sorted[i].cost && sorted[j].surv <= sorted[i].surv && (sorted[j].cost > sorted[i].cost || sorted[j].surv < sorted[i].surv)) {
+                        sorted[j].status = "dominated";
+                        sorted[j].domBy = sorted[i].name;
+                    }
+                }
+            }
+
+            // Get non-dominated, order by effectiveness
+            var nd = sorted.filter(function(s) { return s.status !== "dominated"; })
+                .sort(function(a, b) { return a.surv - b.surv; });
+
+            // Check weak dominance & calculate ICERs iteratively
+            var changed = true;
+            while (changed) {
+                changed = false;
+                for (var i = 1; i < nd.length; i++) {
+                    nd[i].deltaC = nd[i].cost - nd[i - 1].cost;
+                    nd[i].deltaE = nd[i].surv - nd[i - 1].surv;
+                    nd[i].icer = nd[i].deltaE > 0 ? nd[i].deltaC / nd[i].deltaE : Infinity;
+                }
+                for (var i = 2; i < nd.length; i++) {
+                    if (nd[i].icer < nd[i - 1].icer) {
+                        nd[i - 1].status = "weak-dom";
+                        nd.splice(i - 1, 1);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+
+            nd[0].icer = null;
+            nd[0].status = "frontier";
+            for (var i = 1; i < nd.length; i++) { nd[i].status = "frontier"; }
+
+            // Mark frontier in original
+            var frontierNames = {};
+            nd.forEach(function(s) { frontierNames[s.name] = true; });
+            sorted.forEach(function(s) {
+                if (frontierNames[s.name]) s.status = "frontier";
+            });
+
+            return { all: sorted, frontier: nd };
+        }
+
+        function update() {
+            var prev = +document.getElementById("prev-slider").value;
+            var sens1 = +document.getElementById("sens1-slider").value;
+            var spec1 = +document.getElementById("spec1-slider").value;
+            var costT1 = +document.getElementById("cost1-slider").value;
+
+            document.getElementById("prev-slider-val").textContent = (prev * 100).toFixed(1) + "%";
+            document.getElementById("sens1-slider-val").textContent = sens1.toFixed(2);
+            document.getElementById("spec1-slider-val").textContent = spec1.toFixed(2);
+            document.getElementById("cost1-slider-val").textContent = "$" + costT1;
+
+            var strats = computeStrategies(prev, sens1, spec1, costT1);
+            var result = doCompetingChoice(strats);
+
+            // Update table
+            table.selectAll("*").remove();
+            var thead = table.append("thead").append("tr");
+            ["Strategy", "Cost", "Survival", "\u0394Cost", "\u0394Surv", "ICER", "Status"].forEach(function(h) {
+                thead.append("th").text(h);
+            });
+            var tbody = table.append("tbody");
+
+            // Show in frontier order first, then dominated
+            var frontierItems = result.frontier.slice();
+            var domItems = result.all.filter(function(s) { return s.status === "dominated" || s.status === "weak-dom"; });
+
+            frontierItems.forEach(function(s) {
+                var tr = tbody.append("tr").attr("class", "highlight");
+                tr.append("td").text(s.name);
+                tr.append("td").text("$" + s.cost.toFixed(2));
+                tr.append("td").text(s.surv.toFixed(6));
+                tr.append("td").text(s.deltaC != null ? "$" + s.deltaC.toFixed(2) : "\u2014");
+                tr.append("td").text(s.deltaE != null ? s.deltaE.toFixed(6) : "\u2014");
+                tr.append("td").text(s.icer != null ? "$" + Math.round(s.icer).toLocaleString() + "/life" : "(baseline)");
+                tr.append("td").text("\u2714 Frontier");
+            });
+            domItems.forEach(function(s) {
+                var cls = s.status === "dominated" ? "dominated" : "weak-dom";
+                var tr = tbody.append("tr").attr("class", cls);
+                tr.append("td").text(s.name);
+                tr.append("td").text("$" + s.cost.toFixed(2));
+                tr.append("td").text(s.surv.toFixed(6));
+                tr.append("td").text("\u2014");
+                tr.append("td").text("\u2014");
+                tr.append("td").text("\u2014");
+                var statusText = s.status === "dominated" ? "Dominated" : "Weakly dom.";
+                if (s.domBy) statusText += " by " + s.domBy;
+                tr.append("td").text(statusText);
+            });
+
+            // Update CE Plane
+            gPlane.selectAll("*").remove();
+            var allPts = result.all;
+            var survMin = d3.min(allPts, function(d) { return d.surv; }) - 0.001;
+            var survMax = d3.max(allPts, function(d) { return d.surv; }) + 0.001;
+            var costMax = d3.max(allPts, function(d) { return d.cost; }) * 1.1;
+
+            var xScale = d3.scaleLinear().domain([survMin, survMax]).range([0, width]);
+            var yScale = d3.scaleLinear().domain([0, costMax]).range([height, 0]);
+
+            gPlane.append("g").attr("transform", "translate(0," + height + ")")
+                .call(d3.axisBottom(xScale).ticks(5).tickFormat(d3.format(".4f")));
+            gPlane.append("text").attr("x", width / 2).attr("y", height + 42)
+                .attr("text-anchor", "middle").attr("font-size", "12px").attr("fill", "#333").text("Expected Survival");
+
+            gPlane.append("g").call(d3.axisLeft(yScale).ticks(5).tickFormat(function(d) { return "$" + d3.format(",.0f")(d); }));
+            gPlane.append("text").attr("transform", "rotate(-90)").attr("x", -height / 2).attr("y", -65)
+                .attr("text-anchor", "middle").attr("font-size", "12px").attr("fill", "#333").text("Expected Cost");
+
+            // Frontier line
+            var fp = result.frontier.sort(function(a, b) { return a.surv - b.surv; });
+            if (fp.length > 1) {
+                gPlane.append("path").datum(fp)
+                    .attr("d", d3.line().x(function(d) { return xScale(d.surv); }).y(function(d) { return yScale(d.cost); }))
+                    .attr("fill", "none").attr("stroke", "#38a169").attr("stroke-width", 2.5).attr("stroke-dasharray", "5,3");
+            }
+
+            // Points
+            gPlane.selectAll(".diag-pt").data(allPts).enter().append("circle")
+                .attr("cx", function(d) { return xScale(d.surv); })
+                .attr("cy", function(d) { return yScale(d.cost); })
+                .attr("r", 7)
+                .attr("fill", function(d) {
+                    if (d.status === "frontier") return "#38a169";
+                    if (d.status === "dominated") return "#e53e3e";
+                    return "#d69e2e";
+                })
+                .attr("stroke", "#333").attr("stroke-width", 1.5);
+
+            // Labels
+            gPlane.selectAll(".diag-label").data(allPts).enter().append("text")
+                .attr("x", function(d) { return xScale(d.surv) + 10; })
+                .attr("y", function(d) { return yScale(d.cost) - 8; })
+                .attr("font-size", "11px").attr("font-weight", "600").attr("fill", "#333")
+                .text(function(d) { return d.name; });
+        }
+
+        ["prev-slider", "sens1-slider", "spec1-slider", "cost1-slider"].forEach(function(id) {
+            document.getElementById(id).addEventListener("input", update);
+        });
+        update();
+    })();
+
+    }); // end DOMContentLoaded
+    </script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "\\[", right: "\\]", display: true },
+                { left: "\\(", right: "\\)", display: false }
+            ]
+        });
+    });
+    </script>
     <script src="../js/textbook.js"></script>
+    <script src="../js/search-index.js"></script>
+    <script src="../js/search.js"></script>
 </body>
 </html>

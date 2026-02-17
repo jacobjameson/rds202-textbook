@@ -3,9 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chapter 9: Introduction to Economic Evaluation - Decision Science for Public Health</title>
+    <title>Chapter 9: Introduction to Economic Evaluation | Decision Science for Public Health</title>
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .eval-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+        .eval-card { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 1.25rem; transition: border-color 0.2s; }
+        .eval-card:hover { border-color: var(--color-primary); }
+        .eval-card h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); font-size: 1rem; }
+        .eval-card .card-abbrev { display: inline-block; background: var(--color-primary); color: white; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .eval-card p { margin: 0.3rem 0; font-size: 0.9rem; color: var(--color-neutral-700); }
+        .eval-card .card-formula { background: var(--color-neutral-100); padding: 0.5rem 0.75rem; border-radius: 4px; margin-top: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; text-align: center; }
+        .quadrant-label { font-weight: 700; font-size: 0.85rem; }
+        .ce-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+        .ce-table th, .ce-table td { padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-200); text-align: center; }
+        .ce-table th { background: var(--color-primary-dark); color: white; font-weight: 600; }
+        .ce-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .ce-table tr.dominated { background: #fff5f5; text-decoration: line-through; color: #999; }
+        .ce-table tr.highlight { background: #f0fff4; font-weight: 600; }
+        .step-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .step-num { display: inline-block; background: var(--color-primary); color: white; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+        .input-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); margin-bottom: 0.25rem; }
+        .input-group input[type="range"] { width: 100%; }
+        .input-group .range-value { font-weight: 700; color: var(--color-primary-dark); }
+        .result-row { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--color-neutral-100); border-radius: 6px; }
+        .result-label { font-weight: 600; color: var(--color-neutral-700); min-width: 180px; }
+        .result-value { font-size: 1.1rem; font-weight: 700; color: var(--color-primary-dark); }
+        .compare-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+        .compare-table th, .compare-table td { padding: 0.6rem 0.75rem; border: 1px solid var(--color-neutral-200); }
+        .compare-table th { background: var(--color-primary-dark); color: white; text-align: left; }
+        .compare-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .budget-slider-group { background: var(--color-neutral-100); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+        .budget-display { font-size: 1.3rem; font-weight: 800; color: var(--color-primary-dark); text-align: center; margin: 0.5rem 0; }
+        .program-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.3rem 0; padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.88rem; transition: all 0.3s; }
+        .program-row.funded { background: #f0fff4; border-left: 4px solid #38a169; }
+        .program-row.partial { background: #fffff0; border-left: 4px solid #d69e2e; }
+        .program-row.unfunded { background: #fff5f5; border-left: 4px solid #e53e3e; opacity: 0.6; }
+        .program-name { font-weight: 700; min-width: 90px; }
+        .program-bar { height: 20px; border-radius: 4px; transition: width 0.4s; }
+        .spree-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .spree-stat { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 0.75rem; text-align: center; }
+        .spree-stat .stat-value { font-size: 1.4rem; font-weight: 800; color: var(--color-primary-dark); }
+        .spree-stat .stat-label { font-size: 0.8rem; color: var(--color-neutral-600); }
+    </style>
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -20,21 +64,27 @@
             <!-- Sidebar Navigation -->
             <aside class="sidebar">
                 <div class="sidebar-section">
-                    <h3>Chapter 9: Introduction to Economic Evaluation</h3>
+                    <h3>Chapter 9</h3>
                     <ul class="section-links">
                         <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#why-economic-evaluation">Why Economic Evaluation?</a></li>
                         <li><a href="#types-evaluation">Types of Economic Evaluation</a></li>
-                        <li><a href="#icer-analysis">Incremental Cost-Effectiveness Analysis</a></li>
-                        <li><a href="#shopping-spree">The Shopping Spree Analysis</a></li>
-                        <li><a href="#interpreting-results">Interpreting Cost-Effectiveness Results</a></li>
+                        <li><a href="#opportunity-cost">Opportunity Cost</a></li>
+                        <li><a href="#incremental-cea">Incremental Cost-Effectiveness</a></li>
+                        <li><a href="#ce-plane">The Cost-Effectiveness Plane</a></li>
+                        <li><a href="#dominance">Dominance</a></li>
+                        <li><a href="#shopping-spree">The Shopping Spree</a></li>
+                        <li><a href="#interpreting-results">Interpreting Results</a></li>
+                        <li><a href="#practice">Practice Problems</a></li>
+                        <li><a href="#glossary">Glossary</a></li>
                     </ul>
                 </div>
 
                 <div class="sidebar-section">
                     <h3>Other Chapters</h3>
                     <ul class="chapter-links">
-                        <li><a href="ch08-population-health-outcomes.html">Chapter 8: Population Health Outcomes</a></li>
-                        <li><a href="ch10-cost-effectiveness-foundations.html">Chapter 10: Cost-Effectiveness Analysis: Foundations</a></li>
+                        <li><a href="ch08-population-health-outcomes.html">Ch 8: Population Health Outcomes</a></li>
+                        <li><a href="ch10-cost-effectiveness-foundations.html">Ch 10: CEA Foundations</a></li>
                     </ul>
                 </div>
             </aside>
@@ -45,108 +95,501 @@
                 <header class="chapter-header">
                     <div class="part-label">Part IV: Economic Evaluation and Resource Allocation</div>
                     <h1>Chapter 9: Introduction to Economic Evaluation</h1>
-                    <p class="chapter-subtitle">Public health resources are limited, requiring systematic comparison of how different interventions generate health benefits relative to their costs. Economic evaluation frameworks help practitioners make evidence-based resource allocation decisions that maximize population health with available budgets.</p>
-                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                    <p class="chapter-subtitle">Public health resources are limited, requiring systematic comparison of how different interventions generate health benefits relative to their costs. Economic evaluation frameworks help practitioners make evidence-based resource allocation decisions that maximize population health within available budgets.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
                 </header>
 
                 <!-- Learning Objectives -->
                 <section class="learning-objectives">
                     <h2>Learning Objectives</h2>
                     <ul>
-                        <li>Distinguish between cost-effectiveness analysis, cost-utility analysis, and cost-benefit analysis</li>
-                        <li>Calculate incremental cost-effectiveness ratios (ICERs)</li>
-                        <li>Interpret and apply the cost-effectiveness plane</li>
-                        <li>Use willingness-to-pay thresholds in decision-making</li>
-                        <li>Perform shopping spree analysis for portfolio allocation</li>
-                        <li>Evaluate and compare cost-effectiveness results across interventions</li>
-                        <li>Recognize appropriate uses and limitations of different evaluation types</li>
+                        <li>Explain why economic evaluation is essential for public health resource allocation</li>
+                        <li>Distinguish between cost-effectiveness analysis (CEA), cost-benefit analysis (CBA), and cost-minimization analysis (CMA)</li>
+                        <li>Define and apply the concept of opportunity cost</li>
+                        <li>Calculate and interpret incremental cost-effectiveness ratios (ICERs)</li>
+                        <li>Use the cost-effectiveness plane to classify and compare interventions</li>
+                        <li>Identify strong dominance and apply dominance reasoning</li>
+                        <li>Perform a shopping spree analysis to allocate a fixed budget across independent programs</li>
+                        <li>Determine willingness-to-pay thresholds implied by budget constraints</li>
                     </ul>
                 </section>
 
-                <!-- Introduction Section -->
+                <!-- Introduction -->
                 <section id="introduction">
                     <h2>Introduction</h2>
-                    <p>[Content to be written from source materials in source-materials/ch09-intro-economic-evaluation/]</p>
+                    <p>In previous chapters, we developed tools for structuring decisions under uncertainty, measuring diagnostic test accuracy, and valuing health outcomes using utilities, QALYs, and DALYs. We now turn to a central challenge in public health: <strong>how should society allocate limited resources across competing health programs to maximize health?</strong></p>
+
+                    <p>Every dollar spent on one health intervention is a dollar that cannot be spent on another. A new screening program may save lives, but if the same resources could save more lives through a vaccination campaign, the screening program carries an implicit cost&mdash;the health gains forgone by not funding the alternative. Economic evaluation provides the analytic framework for making these tradeoffs explicit, transparent, and systematic.</p>
+
+                    <p>This chapter introduces the fundamental concepts of economic evaluation in public health. We begin by motivating <em>why</em> economic evaluation matters, then distinguish the major types of analysis. We develop the mechanics of incremental cost-effectiveness analysis, introduce the cost-effectiveness plane as a visual framework, and culminate with the <strong>shopping spree</strong>&mdash;a powerful method for allocating a fixed budget across multiple independent programs to maximize total health.</p>
+                </section>
+
+                <!-- Why Economic Evaluation -->
+                <section id="why-economic-evaluation">
+                    <h2>Why Economic Evaluation?</h2>
+
+                    <p>Consider the challenge facing a ministry of health with a fixed annual budget. Dozens of programs compete for funding: childhood vaccination, HIV treatment, cancer screening, maternal care, mental health services, tobacco control, and more. Each program has documented health benefits, but the ministry cannot fund them all. How should it decide?</p>
+
+                    <p>Without economic evaluation, decisions often default to political influence, historical inertia, or emotional appeal. A program that generates dramatic media coverage may receive funding over a program that quietly prevents far more disease. Economic evaluation does not replace values or politics, but it ensures that decision-makers understand the health consequences of their choices.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>The Core Question:</strong> Economic evaluation asks: "Given that resources are limited, how can we get the most health for the money we have?" This is fundamentally a question about <em>efficiency</em>&mdash;not about whether health is important, but about how to produce as much of it as possible.
+                    </div>
+
+                    <p>Economic evaluation is particularly important in public health because public health interventions typically affect entire populations. Small differences in cost-effectiveness per person can translate into enormous differences in total health when multiplied across millions of people. A screening test that costs $5 more per person than an alternative may seem trivial, but applied to a population of 50 million, that difference represents $250 million&mdash;resources that could fund entirely separate programs.</p>
                 </section>
 
                 <!-- Types of Economic Evaluation -->
                 <section id="types-evaluation">
                     <h2>Types of Economic Evaluation</h2>
-                    <p>[Content to be written from source materials in source-materials/ch09-intro-economic-evaluation/]</p>
+
+                    <p>Economic evaluation always involves comparing at least two alternatives on both their <strong>costs</strong> and their <strong>consequences</strong>. What distinguishes the different types of economic evaluation is how they measure consequences. There are three major types:</p>
+
+                    <div class="eval-cards">
+                        <div class="eval-card">
+                            <span class="card-abbrev">CEA</span>
+                            <h4>Cost-Effectiveness Analysis</h4>
+                            <p>Measures outcomes in <strong>natural health units</strong>: life-years gained, cases prevented, QALYs gained, DALYs averted. The most common form in public health.</p>
+                            <div class="card-formula">Cost per QALY gained<br>Cost per case prevented</div>
+                            <p style="margin-top: 0.5rem; font-size: 0.82rem; color: var(--color-neutral-500);">When outcomes are measured in QALYs or DALYs, sometimes called <strong>cost-utility analysis (CUA)</strong>.</p>
+                        </div>
+                        <div class="eval-card">
+                            <span class="card-abbrev" style="background: var(--color-accent);">CBA</span>
+                            <h4>Cost-Benefit Analysis</h4>
+                            <p>Measures <strong>all</strong> outcomes in <strong>monetary terms</strong> (dollars). Both costs and benefits expressed in the same unit, allowing direct comparison of whether benefits exceed costs.</p>
+                            <div class="card-formula">Net benefit = Benefits($) &minus; Costs($)<br>Benefit-cost ratio = Benefits / Costs</div>
+                            <p style="margin-top: 0.5rem; font-size: 0.82rem; color: var(--color-neutral-500);">Can compare across sectors (health vs. education vs. infrastructure). Requires monetizing health outcomes.</p>
+                        </div>
+                        <div class="eval-card">
+                            <span class="card-abbrev" style="background: var(--color-neutral-500);">CMA</span>
+                            <h4>Cost-Minimization Analysis</h4>
+                            <p>Used when outcomes are <strong>equivalent</strong> between alternatives. Simply identifies the <strong>least costly</strong> option.</p>
+                            <div class="card-formula">Choose: min(Cost<sub>A</sub>, Cost<sub>B</sub>)</div>
+                            <p style="margin-top: 0.5rem; font-size: 0.82rem; color: var(--color-neutral-500);">Requires strong evidence that outcomes are truly identical. Rarely appropriate in practice.</p>
+                        </div>
+                    </div>
+
+                    <h3>CEA vs. CBA: A Key Distinction</h3>
+
+                    <p>The most important distinction is between CEA and CBA. In cost-effectiveness analysis, we measure health outcomes in natural units (QALYs, life-years, cases prevented) and express results as a ratio: dollars per unit of health gained. This means CEA can compare interventions <em>within</em> the health sector but cannot directly tell us whether a health program is "worth it" compared to spending on education or transportation.</p>
+
+                    <p>Cost-benefit analysis converts everything&mdash;including health outcomes&mdash;into dollars. This allows comparison across sectors: is $1 million better spent on a vaccination program or a highway safety improvement? However, CBA requires placing a dollar value on health and life, which raises profound ethical and methodological challenges. Approaches include <strong>willingness to pay (WTP)</strong>, <strong>human capital</strong> methods, and the <strong>value of a statistical life (VSL)</strong>.</p>
+
+                    <div class="callout callout-note">
+                        <strong>In This Course:</strong> We focus primarily on CEA (and its variant, cost-utility analysis with QALYs), as it is the dominant framework in public health decision-making. CBA is more common in environmental policy, transportation, and regulatory analysis. The shopping spree analysis we develop later in this chapter uses the CEA framework.
+                    </div>
+
+                    <table class="compare-table">
+                        <thead>
+                            <tr><th>Feature</th><th>CEA</th><th>CBA</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Outcome measure</td><td>Natural units (QALYs, life-years, cases)</td><td>Monetary ($)</td></tr>
+                            <tr><td>Result format</td><td>Cost per unit of effect (e.g., $/QALY)</td><td>Net benefit ($) or benefit-cost ratio</td></tr>
+                            <tr><td>Cross-sector comparison</td><td>No (health sector only)</td><td>Yes (any sector)</td></tr>
+                            <tr><td>Requires monetizing health</td><td>No</td><td>Yes</td></tr>
+                            <tr><td>Decision rule</td><td>Fund if ICER &lt; threshold</td><td>Fund if net benefit &gt; 0</td></tr>
+                            <tr><td>Primary use in public health</td><td>Very common</td><td>Less common</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Opportunity Cost -->
+                <section id="opportunity-cost">
+                    <h2>Opportunity Cost</h2>
+
+                    <p>At the heart of economic evaluation lies the concept of <strong>opportunity cost</strong>: the value of the best alternative forgone when a choice is made. In public health, the opportunity cost of funding Program A is the health that <em>could have been</em> produced by using those same resources for the next-best alternative.</p>
 
                     <div class="definition-box">
-                        <h3>Definition: Cost-Effectiveness Ratio</h3>
-                        <p>[Definition to be written: define cost per unit of health benefit in relevant units (QALY, DALY, case averted)]</p>
+                        <h3>Definition: Opportunity Cost</h3>
+                        <p>The <strong>opportunity cost</strong> of a resource allocation decision is the benefit that would have been obtained from the best alternative use of those resources. It represents the health gains sacrificed when resources are committed to one program rather than another.</p>
                     </div>
+
+                    <p>Opportunity cost is not just an abstract economic concept&mdash;it has real consequences measured in lives and health. If a health department spends $10 million on a cancer screening program that gains 50 QALYs, but could have gained 200 QALYs by spending that $10 million on childhood vaccination, the opportunity cost of the screening program is 200 QALYs. The screening program may be beneficial in absolute terms, but it is <em>inefficient</em> because the same resources could have produced four times as much health.</p>
+
+                    <div class="callout callout-warning">
+                        <strong>Opportunity Cost Is Always Present:</strong> Even when budgets are growing, every dollar has an opportunity cost. The question is never "does this program produce benefits?" but rather "does this program produce <em>more</em> benefits than the alternative uses of these resources?"
+                    </div>
+
+                    <p>This insight motivates the entire framework of incremental analysis that follows. We do not ask whether a program is "good" or "bad" in isolation&mdash;we ask how it compares to the alternatives, considering both costs and health effects.</p>
                 </section>
 
                 <!-- Incremental Cost-Effectiveness Analysis -->
-                <section id="icer-analysis">
+                <section id="incremental-cea">
                     <h2>Incremental Cost-Effectiveness Analysis</h2>
-                    <p>[Content to be written from source materials in source-materials/ch09-intro-economic-evaluation/]</p>
 
-                    <div class="callout callout-key-point">
-                        <strong>Incremental Thinking:</strong> [Callout content to be written: explain why comparing one option to the next best alternative matters more than comparing to no intervention]
+                    <p>The foundation of cost-effectiveness analysis is <strong>incremental thinking</strong>. Rather than evaluating each intervention in isolation, we compare alternatives to each other and ask: "What additional cost is required to gain one additional unit of health benefit?"</p>
+
+                    <h3>The Incremental Cost-Effectiveness Ratio (ICER)</h3>
+
+                    <p>The ICER compares two mutually exclusive strategies by calculating the ratio of their difference in costs to their difference in health effects:</p>
+
+                    <div class="definition-box">
+                        <h3>The ICER Formula</h3>
+                        <p>\[\text{ICER} = \frac{\Delta C}{\Delta E} = \frac{C_B - C_A}{E_B - E_A}\]</p>
+                        <p>where \(C_B\) and \(C_A\) are the costs of strategies B and A, and \(E_B\) and \(E_A\) are their health effects. The ICER tells us the additional cost per additional unit of health effect gained by choosing strategy B over strategy A.</p>
+                    </div>
+
+                    <h3>A Worked Example: Three Programs</h3>
+
+                    <p>Consider three mutually exclusive programs for managing a health condition. Each has been evaluated for its total cost and total health effects (in QALYs):</p>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Program</th><th>Cost</th><th>Effect (QALYs)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>A</strong></td><td>$100,000</td><td>110</td></tr>
+                            <tr><td><strong>B</strong></td><td>$200,000</td><td>80</td></tr>
+                            <tr><td><strong>C</strong></td><td>$350,000</td><td>162</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>How should we compare these programs? A naive approach would compute the average cost-effectiveness ratio (total cost divided by total effect) for each. But this can be misleading. The correct approach is <strong>incremental</strong>.</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span><strong>Order by increasing effectiveness:</strong> B (80 QALYs), A (110 QALYs), C (162 QALYs).</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">2</span><strong>Check for dominance:</strong> Compare B to A. Program A produces more QALYs (110 vs. 80) <em>and</em> costs less ($100,000 vs. $200,000). <strong>A dominates B</strong>&mdash;A is better on both dimensions. We eliminate B from further consideration.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">3</span><strong>Compute ICERs for remaining programs:</strong> Compare C to A.</p>
+                        <p style="margin-top: 0.5rem;">\[\text{ICER}_{C \text{ vs } A} = \frac{\$350{,}000 - \$100{,}000}{162 - 110} = \frac{\$250{,}000}{52} \approx \$4{,}808 \text{ per QALY}\]</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">4</span><strong>Interpret:</strong> Moving from A to C costs an additional $250,000 to gain 52 additional QALYs, or about $4,808 per additional QALY. Whether this is "cost-effective" depends on the decision-maker's willingness to pay for a QALY.</p>
+                    </div>
+
+                    <!-- Interactive ICER Calculator -->
+                    <div class="graph-container">
+                        <h3>Interactive ICER Calculator</h3>
+                        <p>Adjust the costs and effects of two strategies to compute the ICER. Observe how the ICER changes as you modify the inputs.</p>
+                        <div id="icer-calculator-viz"></div>
                     </div>
                 </section>
 
-                <!-- The Shopping Spree Analysis -->
-                <section id="shopping-spree">
-                    <h2>The Shopping Spree Analysis</h2>
-                    <p>[Content to be written from source materials in source-materials/ch09-intro-economic-evaluation/]</p>
+                <!-- The Cost-Effectiveness Plane -->
+                <section id="ce-plane">
+                    <h2>The Cost-Effectiveness Plane</h2>
 
+                    <p>The <strong>cost-effectiveness plane</strong> is a powerful graphical tool for understanding incremental cost-effectiveness. It places one strategy at the origin and plots the alternative in terms of its <em>incremental</em> cost (vertical axis) and <em>incremental</em> effect (horizontal axis). This creates four quadrants, each with a different interpretation:</p>
+
+                    <!-- Interactive CE Plane -->
                     <div class="graph-container">
                         <h3>Interactive Cost-Effectiveness Plane</h3>
-                        <p><strong>Visualization:</strong> An interactive cost-effectiveness (CE) plane showing different intervention options plotted by cost and effectiveness. A willingness-to-pay (WTP) threshold line can be adjusted by users, showing which interventions are cost-effective at different threshold values. The visualization helps illustrate how cost-effectiveness determinations depend on budget constraints.</p>
+                        <p>Drag the intervention point to explore the four quadrants. Adjust the willingness-to-pay (WTP) threshold to see which region of the plane is considered cost-effective.</p>
                         <div id="ce-plane-viz"></div>
                     </div>
+
+                    <p>The four quadrants convey fundamentally different stories:</p>
+
+                    <table class="compare-table">
+                        <thead>
+                            <tr><th>Quadrant</th><th>&Delta;Cost</th><th>&Delta;Effect</th><th>Interpretation</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>I (NE)</strong></td><td>Higher</td><td>Better</td><td>More effective but more costly. Cost-effective if ICER &lt; WTP threshold.</td></tr>
+                            <tr><td><strong>II (NW)</strong></td><td>Higher</td><td>Worse</td><td>More costly <em>and</em> less effective. <strong>Dominated.</strong> Never choose.</td></tr>
+                            <tr><td><strong>III (SW)</strong></td><td>Lower</td><td>Worse</td><td>Less costly but less effective. Accept if savings are "worth" the health loss.</td></tr>
+                            <tr><td><strong>IV (SE)</strong></td><td>Lower</td><td>Better</td><td>Less costly <em>and</em> more effective. <strong>Dominant.</strong> Always choose.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Most interesting policy decisions fall in <strong>Quadrant I</strong> (northeast): the new intervention is more effective but also more expensive. In this quadrant, the decision depends on whether the additional health benefit is "worth" the additional cost&mdash;which brings us to the concept of a willingness-to-pay (WTP) threshold. If the ICER falls below the WTP threshold, the intervention is considered cost-effective.</p>
                 </section>
 
-                <!-- Interpreting Cost-Effectiveness Results -->
+                <!-- Dominance -->
+                <section id="dominance">
+                    <h2>Dominance</h2>
+
+                    <p>Dominance is one of the most powerful concepts in cost-effectiveness analysis because it allows us to eliminate options without needing any information about willingness to pay.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Strong Dominance</h3>
+                        <p>Strategy B is <strong>strongly dominated</strong> by strategy A if A is both <em>less costly</em> and <em>more effective</em> than B. A dominated strategy should never be chosen&mdash;there exists an alternative that is better on every dimension.</p>
+                    </div>
+
+                    <p>In our three-program example above, Program B was dominated by Program A: A cost less and produced more QALYs. Graphically, a dominated strategy falls in the northwest quadrant of the cost-effectiveness plane when plotted against the dominating strategy.</p>
+
+                    <p>Dominance reasoning is powerful because it is <em>value-free</em>: you do not need to know the willingness-to-pay threshold, the decision-maker's preferences, or any other subjective inputs. If one option dominates another, the dominated option is inefficient, period.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Extended (Weak) Dominance:</strong> A strategy is <em>extendedly dominated</em> if it is dominated by a <strong>linear combination</strong> (mixture) of two other strategies. Intuitively, you could achieve better cost-effectiveness by splitting resources between two other programs rather than funding the extendedly dominated one. We will explore extended dominance in detail in <a href="ch10-cost-effectiveness-foundations.html">Chapter 10</a>.
+                    </div>
+                </section>
+
+                <!-- The Shopping Spree -->
+                <section id="shopping-spree">
+                    <h2>The Shopping Spree Analysis</h2>
+
+                    <p>So far, we have compared <em>mutually exclusive</em> strategies&mdash;alternatives where you must choose one or the other. But many real-world resource allocation decisions involve <strong>independent</strong> programs: you can fund any combination, and funding one does not preclude funding another. The question becomes: given a fixed budget, which combination of programs maximizes total health?</p>
+
+                    <p>This is the <strong>shopping spree</strong> problem. Imagine you have been given a gift card to a health intervention store. Each program has a price tag (cost) and a benefit (health effect). Your goal is to fill your shopping cart with the combination of programs that gives you the most total health benefit without exceeding your budget.</p>
+
+                    <h3>The Shopping Spree Algorithm</h3>
+
+                    <p>The shopping spree analysis follows a systematic procedure. The key insight is that when programs are independent (and divisible), the optimal strategy is to fund programs in order of their cost-effectiveness ratio, from lowest (most efficient) to highest, until the budget is exhausted.</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span><strong>Calculate the average C/E ratio</strong> for each program: divide each program's net cost by its net effect. This tells you the "price" per unit of health for each program.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">2</span><strong>Rank programs</strong> from lowest C/E ratio (most cost-effective) to highest. Programs that save money (negative costs) go first&mdash;they are cost-saving.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">3</span><strong>Fund programs sequentially</strong> starting from the most cost-effective, accumulating costs until the budget is exhausted.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">4</span><strong>If a program is partially fundable</strong> (the budget runs out partway through), fund the fractional amount. We assume programs are <em>divisible</em>&mdash;funding 60% of a program yields 60% of its benefits at 60% of its cost.</p>
+                    </div>
+
+                    <h3>Worked Example</h3>
+
+                    <p>Consider six independent public health programs. Each has been evaluated for its net cost and net effect compared to doing nothing:</p>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Program</th><th>Net Cost ($)</th><th>Net Effect (QALYs)</th><th>C/E Ratio ($/QALY)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>A</strong></td><td>20</td><td>10</td><td>2.0</td></tr>
+                            <tr><td><strong>B</strong></td><td>30</td><td>20</td><td>1.5</td></tr>
+                            <tr><td><strong>C</strong></td><td>50</td><td>20</td><td>2.5</td></tr>
+                            <tr><td><strong>D</strong></td><td>80</td><td>20</td><td>4.0</td></tr>
+                            <tr><td><strong>E</strong></td><td>10</td><td>5</td><td>2.0</td></tr>
+                            <tr><td><strong>F</strong></td><td>50</td><td>10</td><td>5.0</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Ranking by C/E ratio: <strong>B</strong> (1.5) &rarr; <strong>A</strong> (2.0) &rarr; <strong>E</strong> (2.0) &rarr; <strong>C</strong> (2.5) &rarr; <strong>D</strong> (4.0) &rarr; <strong>F</strong> (5.0).</p>
+
+                    <!-- Interactive Shopping Spree -->
+                    <div class="graph-container">
+                        <h3>Interactive Shopping Spree</h3>
+                        <p>Adjust the budget slider to see which programs get funded. Programs are funded in order of cost-effectiveness (lowest C/E ratio first). The last program funded may be only partially funded.</p>
+                        <div id="shopping-spree-viz"></div>
+                    </div>
+
+                    <h3>The Implied Willingness to Pay</h3>
+
+                    <p>The shopping spree reveals something profound: the budget itself <em>implies</em> a willingness-to-pay (WTP) threshold. The WTP threshold equals the C/E ratio of the last program funded (or the marginal program). Any program with a C/E ratio below this threshold gets funded; any program above it does not.</p>
+
+                    <p>For example, with a budget of $110 (enough to fund B, A, E, and C), the last program fully funded is C with a C/E ratio of $2.50/QALY. The implied WTP is $2.50/QALY. If you increase the budget to $190 (adding D), the implied WTP rises to $4.00/QALY.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Budget Determines WTP, Not the Other Way Around:</strong> In the shopping spree framework, you do not choose a WTP threshold first. Instead, the budget <em>determines</em> the threshold. A larger budget means you can afford to fund less cost-effective programs, which raises the implied WTP threshold.
+                    </div>
+
+                    <h3>Adding a New Program</h3>
+
+                    <p>What happens when a new program becomes available? Suppose a new <strong>Program G</strong> appears with a cost of $70 and an effect of 28 QALYs, giving it a C/E ratio of $2.50/QALY. We simply insert it into the ranked list at its appropriate position (tied with C at $2.50/QALY) and re-run the shopping spree. The arrival of a new cost-effective program may displace a previously funded program if the budget is tight.</p>
+
+                    <h3>Evaluating Program H: What's the Maximum Cost?</h3>
+
+                    <p>Sometimes we know a new program's <em>effect</em> but need to determine the maximum it can cost to be worth funding. If Program H would produce 35 QALYs of benefit, what is the most it can cost and still be included in the funded portfolio? The answer depends on the implied WTP threshold under the current budget. If the threshold is $2.50/QALY, then Program H can cost at most \(35 \times \$2.50 = \$87.50\) and still qualify for funding.</p>
+                </section>
+
+                <!-- Interpreting Results -->
                 <section id="interpreting-results">
                     <h2>Interpreting Cost-Effectiveness Results</h2>
-                    <p>[Content to be written from source materials in source-materials/ch09-intro-economic-evaluation/]</p>
+
+                    <p>Economic evaluation results must be interpreted carefully. Several key principles guide proper interpretation:</p>
+
+                    <h3>The WTP Threshold</h3>
+
+                    <p>A cost-effectiveness ratio is meaningless without a reference point. The <strong>willingness-to-pay (WTP) threshold</strong> represents the maximum amount a decision-maker is willing to pay per unit of health effect (e.g., per QALY). If the ICER is below the threshold, the intervention is considered cost-effective; if above, it is not.</p>
+
+                    <p>Common WTP thresholds vary by context. In the United States, a threshold of $50,000&ndash;$150,000 per QALY is often cited (though there is no official threshold). The WHO has suggested using 1&ndash;3 times a country's GDP per capita as a threshold, though this recommendation has been debated. Low- and middle-income countries may have much lower implicit thresholds.</p>
+
+                    <h3>Context Matters</h3>
+
+                    <p>Cost-effectiveness results depend heavily on context: the population studied, the comparator chosen, the perspective adopted, the time horizon, and the discount rate. A program that is cost-effective in one setting may not be in another. Results from one country cannot be directly transferred to another without careful adaptation.</p>
 
                     <div class="callout callout-warning">
-                        <strong>Interpretation Caution:</strong> [Callout content to be written: discuss how cost-effectiveness results depend on context-specific values and thresholds]
+                        <strong>Limitations of Economic Evaluation:</strong> Economic evaluation informs decisions but does not make them. Equity considerations, political feasibility, ethical values, and distributional concerns all matter but are not fully captured by CEA. A program targeting a disadvantaged population may be worth funding even if its ICER is higher than alternatives, because society values equity alongside efficiency.
+                    </div>
+
+                    <h3>The "League Table" Approach</h3>
+
+                    <p>A <strong>league table</strong> ranks diverse interventions by their cost-effectiveness ratios, creating a single ranked list. While appealing in its simplicity, league tables have important limitations: they may compare interventions evaluated under different assumptions, in different populations, with different comparators. Direct comparison is only valid when analyses share consistent methods. We will return to these issues in later chapters when we discuss analytic perspective, discounting, and sensitivity analysis.</p>
+                </section>
+
+                <!-- Case Study -->
+                <section class="case-study-section">
+                    <h2>Case Study: The Tanzania Health Budget</h2>
+                    <div class="case-study-tabs">
+                        <button class="tab-button active" data-panel-id="case-setup">Setup</button>
+                        <button class="tab-button" data-panel-id="case-analysis">Analysis</button>
+                        <button class="tab-button" data-panel-id="case-solution">Solution</button>
+                    </div>
+
+                    <div data-panel="case-setup" class="case-study-panel active">
+                        <h3>The Problem</h3>
+                        <p>You have been contacted by the Tanzanian Ministry of Health. They have received a <strong>$10 million grant</strong> from several UN agencies and have developed a list of programs for consideration. The total cost of all programs exceeds $30 million, so they need your advice on which programs to fund.</p>
+                        <p>All proposed programs are <strong>independent</strong> (none affects any other in terms of costs or benefits), <strong>divisible</strong> (partial funding yields proportional benefits), and all costs and benefits are already discounted to present value.</p>
+                        <p>This is a classic shopping spree problem. The approach: calculate C/E ratios, rank programs from most to least cost-effective, and fund sequentially until the budget is exhausted.</p>
+                        <p><em>Note:</em> Some programs have negative costs (they save money) and some have negative effects (they cause net harm). Programs that save money <em>and</em> improve health should always be funded first. Programs that cause harm should generally not be funded.</p>
+                    </div>
+
+                    <div data-panel="case-analysis" class="case-study-panel">
+                        <h3>Walking Through the Analysis</h3>
+                        <p>The shopping spree analysis proceeds in stages:</p>
+                        <div class="step-box">
+                            <p><span class="step-num">1</span><strong>Identify cost-saving programs</strong> (negative net cost, positive net effect). These should always be funded because they save money while improving health&mdash;they effectively <em>expand</em> the budget.</p>
+                        </div>
+                        <div class="step-box">
+                            <p><span class="step-num">2</span><strong>Eliminate harmful programs</strong> (negative net effect). Programs that cause net harm should generally be excluded unless there is a compelling reason.</p>
+                        </div>
+                        <div class="step-box">
+                            <p><span class="step-num">3</span><strong>Rank the remaining programs</strong> by their C/E ratio (cost per QALY) from lowest to highest.</p>
+                        </div>
+                        <div class="step-box">
+                            <p><span class="step-num">4</span><strong>Fund sequentially</strong> until the budget is exhausted. Remember that cost-saving programs add to your available budget!</p>
+                        </div>
+                        <p>After implementing the cost-saving programs, your effective budget may be larger than the original grant. Then you simply work down the ranked list of remaining programs, funding each one until the budget constraint binds.</p>
+                    </div>
+
+                    <div data-panel="case-solution" class="case-study-panel">
+                        <h3>Key Insights</h3>
+                        <p>The Tanzania case illustrates several important principles:</p>
+                        <p><strong>Cost-saving programs come first.</strong> Any program that both saves money and improves health should be funded regardless of the budget, because it frees up resources for other programs.</p>
+                        <p><strong>The budget determines the WTP threshold.</strong> With $10 million, the implied threshold might be $X per QALY. If the presidency increases the budget to $20 million, the threshold rises because you can now afford to fund less cost-effective programs.</p>
+                        <p><strong>Negative-effect programs are excluded.</strong> Programs that cause net harm are never efficient to fund, even if they save money. Spending money to worsen health violates the fundamental objective of maximizing health.</p>
+                        <p><strong>Incremental budget analysis.</strong> When the budget expands from $10M to $20M, only the <em>additional</em> programs need to be identified. Everything funded under $10M remains funded; the additional $10M buys the next programs on the ranked list.</p>
                     </div>
                 </section>
 
-                <!-- Case Study Switcher -->
-                <section class="case-study-section">
-                    <h2>Case Studies Across Health Domains</h2>
-                    <div class="case-study-tabs">
-                        <button class="tab-button active" data-panel-id="cancer-screening">Cancer Screening</button>
-                        <button class="tab-button" data-panel-id="infectious-disease">Infectious Disease</button>
-                        <button class="tab-button" data-panel-id="maternal-health">Maternal Health</button>
-                        <button class="tab-button" data-panel-id="mental-health">Mental Health</button>
-                    </div>
+                <!-- Practice Problems -->
+                <section id="practice" class="practice-problems">
+                    <h2>Practice Problems</h2>
 
-                    <div data-panel="cancer-screening" class="case-study-panel active">
-                        <h3>Cancer Screening: Cost-Effectiveness of Screening Programs</h3>
-                        <p>[Case study content to be written: perform CEA comparing cancer screening strategies]</p>
-                    </div>
+                    <div class="problem-set">
+                        <div class="problem">
+                            <h3>Problem 1: ICER Calculation</h3>
+                            <p>A health department is comparing two strategies for hypertension management:</p>
+                            <table class="ce-table">
+                                <thead>
+                                    <tr><th>Strategy</th><th>Cost</th><th>QALYs</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Standard Care</td><td>$4,200</td><td>6.8</td></tr>
+                                    <tr><td>Intensive Management</td><td>$9,500</td><td>7.9</td></tr>
+                                </tbody>
+                            </table>
+                            <p>(a) Calculate the ICER of Intensive Management compared to Standard Care.</p>
+                            <p>(b) If the WTP threshold is $50,000 per QALY, is Intensive Management cost-effective?</p>
+                            <p>(c) What if a third option, "Moderate Care," costs $6,000 and produces 7.0 QALYs? Recalculate ICERs for all non-dominated strategies.</p>
 
-                    <div data-panel="infectious-disease" class="case-study-panel">
-                        <h3>Infectious Disease: Vaccination Program Economics</h3>
-                        <p>[Case study content to be written: evaluate cost-effectiveness of vaccination interventions]</p>
-                    </div>
+                            <details class="solution">
+                                <summary>View Solution</summary>
+                                <p><strong>(a)</strong> \[\text{ICER} = \frac{\$9{,}500 - \$4{,}200}{7.9 - 6.8} = \frac{\$5{,}300}{1.1} \approx \$4{,}818 \text{ per QALY}\]</p>
+                                <p><strong>(b)</strong> Yes. The ICER of $4,818/QALY is well below the $50,000/QALY threshold, so Intensive Management is cost-effective.</p>
+                                <p><strong>(c)</strong> With Moderate Care added, order by effectiveness: Standard (6.8), Moderate (7.0), Intensive (7.9).</p>
+                                <p>ICER of Moderate vs. Standard: \(\frac{\$6{,}000 - \$4{,}200}{7.0 - 6.8} = \frac{\$1{,}800}{0.2} = \$9{,}000/\text{QALY}\)</p>
+                                <p>ICER of Intensive vs. Moderate: \(\frac{\$9{,}500 - \$6{,}000}{7.9 - 7.0} = \frac{\$3{,}500}{0.9} \approx \$3{,}889/\text{QALY}\)</p>
+                                <p>Notice the ICER of Intensive vs. Moderate ($3,889) is <em>lower</em> than Moderate vs. Standard ($9,000). This signals that Moderate Care is <strong>extendedly dominated</strong>&mdash;you can skip it and go from Standard directly to Intensive. We'll explore this concept further in Chapter 10.</p>
+                            </details>
+                        </div>
 
-                    <div data-panel="maternal-health" class="case-study-panel">
-                        <h3>Maternal Health: Antenatal Care Cost-Effectiveness</h3>
-                        <p>[Case study content to be written: analyze cost-effectiveness of prenatal interventions]</p>
-                    </div>
+                        <div class="problem">
+                            <h3>Problem 2: Shopping Spree</h3>
+                            <p>A state health agency has $500 million designated for obesity prevention. The following independent, divisible programs are available:</p>
+                            <table class="ce-table">
+                                <thead>
+                                    <tr><th>Program</th><th>Net Cost ($M)</th><th>Cases Prevented</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>A: School nutrition</td><td>100</td><td>40,000</td></tr>
+                                    <tr><td>B: Tax on sugary beverages</td><td>&minus;50</td><td>10,000</td></tr>
+                                    <tr><td>C: Community exercise</td><td>200</td><td>50,000</td></tr>
+                                    <tr><td>D: Media campaign</td><td>150</td><td>25,000</td></tr>
+                                    <tr><td>E: Workplace wellness</td><td>100</td><td>30,000</td></tr>
+                                    <tr><td>F: Primary care counseling</td><td>300</td><td>45,000</td></tr>
+                                    <tr><td>G: Menu labeling</td><td>25</td><td>8,000</td></tr>
+                                </tbody>
+                            </table>
+                            <p>(a) Rank the programs by cost-effectiveness ratio. Which programs should be funded with a $500M budget?</p>
+                            <p>(b) How many total cases of obesity would be prevented?</p>
+                            <p>(c) A new Program H would prevent 35,000 cases. What is the maximum it can cost and still receive funding?</p>
 
-                    <div data-panel="mental-health" class="case-study-panel">
-                        <h3>Mental Health: Treatment Program Economics</h3>
-                        <p>[Case study content to be written: assess cost-effectiveness of mental health interventions]</p>
+                            <details class="solution">
+                                <summary>View Solution</summary>
+                                <p><strong>(a)</strong> First, calculate C/E ratios ($/case prevented):</p>
+                                <p>B: cost-saving (&minus;$5,000/case) &rarr; always fund first. E: $3,333. G: $3,125. A: $2,500. C: $4,000. D: $6,000. F: $6,667.</p>
+                                <p>Rank: <strong>B</strong> (saves $50M) &rarr; <strong>A</strong> ($2,500) &rarr; <strong>G</strong> ($3,125) &rarr; <strong>E</strong> ($3,333) &rarr; <strong>C</strong> ($4,000) &rarr; <strong>D</strong> ($6,000) &rarr; <strong>F</strong> ($6,667).</p>
+                                <p>Funding B first saves $50M, so effective budget becomes $550M. Then fund A ($100M, cumulative $50M spent), G ($25M, cumulative $75M), E ($100M, cumulative $175M), C ($200M, cumulative $375M). Remaining: $550M &minus; $375M = $175M. Next is D at $150M &rarr; fully funded (cumulative $525M). Remaining $25M goes partially to F: $25M/$300M = 8.33% of F.</p>
+                                <p><strong>(b)</strong> Total cases prevented: 10,000 (B) + 40,000 (A) + 8,000 (G) + 30,000 (E) + 50,000 (C) + 25,000 (D) + 8.33% &times; 45,000 (F) = 163,000 + 3,750 = <strong>166,750 cases</strong>.</p>
+                                <p><strong>(c)</strong> The implied WTP threshold is determined by the last program funded. The marginal program is F at $6,667/case. So Program H can cost at most \(35{,}000 \times \$6{,}667 = \$233.3\text{M}\). But if H's C/E ratio is better than some currently funded programs, the portfolio would shift. At the threshold: max cost = $233.3M.</p>
+                            </details>
+                        </div>
+
+                        <div class="problem">
+                            <h3>Problem 3: Dominance and the CE Plane</h3>
+                            <p>Four strategies for colorectal cancer screening have been evaluated:</p>
+                            <table class="ce-table">
+                                <thead>
+                                    <tr><th>Strategy</th><th>Cost</th><th>QALYs</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>No screening</td><td>$0</td><td>20.00</td></tr>
+                                    <tr><td>Annual FOBT</td><td>$1,200</td><td>20.25</td></tr>
+                                    <tr><td>Colonoscopy q10yr</td><td>$800</td><td>20.40</td></tr>
+                                    <tr><td>CT Colonography q5yr</td><td>$2,500</td><td>20.30</td></tr>
+                                </tbody>
+                            </table>
+                            <p>(a) Which strategies are dominated? By what?</p>
+                            <p>(b) Calculate the ICER for each non-dominated strategy (relative to the next less effective option).</p>
+                            <p>(c) Plot these on the CE plane with "No screening" at the origin. Which quadrant does each strategy fall in?</p>
+
+                            <details class="solution">
+                                <summary>View Solution</summary>
+                                <p><strong>(a)</strong> Order by effectiveness: No screening (20.00), Annual FOBT (20.25), CT Colonography (20.30), Colonoscopy q10yr (20.40).</p>
+                                <p><strong>Annual FOBT is dominated by Colonoscopy q10yr:</strong> Colonoscopy costs less ($800 vs. $1,200) and produces more QALYs (20.40 vs. 20.25).</p>
+                                <p><strong>CT Colonography is dominated by Colonoscopy q10yr:</strong> Colonoscopy costs less ($800 vs. $2,500) and produces more QALYs (20.40 vs. 20.30).</p>
+                                <p><strong>(b)</strong> After eliminating dominated strategies, only No Screening and Colonoscopy q10yr remain.</p>
+                                <p>ICER of Colonoscopy vs. No Screening: \(\frac{\$800 - \$0}{20.40 - 20.00} = \frac{\$800}{0.40} = \$2{,}000/\text{QALY}\)</p>
+                                <p><strong>(c)</strong> Relative to No Screening: Colonoscopy is in Quadrant I (more costly, more effective). FOBT is in Quadrant I but dominated. CT Colonography is in Quadrant I but dominated. Only Colonoscopy lies on the efficient frontier.</p>
+                            </details>
+                        </div>
                     </div>
                 </section>
 
                 <!-- Chapter Summary -->
                 <section class="chapter-summary">
                     <h2>Chapter Summary</h2>
-                    <p>[Summary to be written: synthesize key concepts about types of economic evaluation, ICER interpretation, and using cost-effectiveness evidence for public health resource allocation]</p>
+                    <p>Economic evaluation provides the analytic foundation for allocating limited health resources efficiently. The three major types&mdash;CEA, CBA, and CMA&mdash;differ in how they measure consequences, with CEA being the dominant approach in public health. The ICER compares alternatives incrementally, asking what additional cost buys what additional health benefit. The cost-effectiveness plane provides a visual framework with four quadrants, and dominance allows elimination of inefficient options without needing subjective inputs. The shopping spree analysis extends these concepts to portfolio allocation, showing how to maximize total health from a fixed budget by funding programs in order of cost-effectiveness. The budget itself implies a willingness-to-pay threshold. In the chapters that follow, we will deepen these foundations by exploring the efficient frontier, analytic perspective, sensitivity analysis, and discounting.</p>
+                </section>
+
+                <!-- Glossary -->
+                <section id="glossary">
+                    <h2>Glossary</h2>
+                    <table class="compare-table">
+                        <thead>
+                            <tr><th>Term</th><th>Definition</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Average cost-effectiveness ratio</strong></td><td>Total cost of a program divided by its total effect, compared to doing nothing. Used in shopping spree analysis for independent programs.</td></tr>
+                            <tr><td><strong>Benefit-cost ratio</strong></td><td>In CBA, the ratio of total monetary benefits to total costs. A ratio greater than 1 indicates benefits exceed costs.</td></tr>
+                            <tr><td><strong>Cost-benefit analysis (CBA)</strong></td><td>An economic evaluation method that measures both costs and outcomes in monetary terms, allowing comparison across sectors.</td></tr>
+                            <tr><td><strong>Cost-effectiveness analysis (CEA)</strong></td><td>An economic evaluation method that compares costs (in dollars) to health outcomes measured in natural units (QALYs, life-years, cases prevented).</td></tr>
+                            <tr><td><strong>Cost-effectiveness plane</strong></td><td>A graphical framework plotting incremental cost (y-axis) against incremental effect (x-axis), creating four quadrants for interpreting cost-effectiveness results.</td></tr>
+                            <tr><td><strong>Cost-minimization analysis (CMA)</strong></td><td>An economic evaluation used when outcomes are equivalent between alternatives; simply identifies the least costly option.</td></tr>
+                            <tr><td><strong>Cost-utility analysis (CUA)</strong></td><td>A form of CEA where health outcomes are measured in QALYs or DALYs, allowing comparison across different health conditions.</td></tr>
+                            <tr><td><strong>Divisibility</strong></td><td>The assumption that a program can be partially funded, with costs and effects scaling proportionally.</td></tr>
+                            <tr><td><strong>Dominance (strong)</strong></td><td>Strategy A dominates strategy B if A is both less costly and more effective. B should never be chosen.</td></tr>
+                            <tr><td><strong>Extended dominance</strong></td><td>A strategy is extendedly dominated if a linear combination (mixture) of two other strategies produces the same effect at lower cost.</td></tr>
+                            <tr><td><strong>ICER (Incremental Cost-Effectiveness Ratio)</strong></td><td>The ratio of the difference in costs to the difference in health effects between two strategies: &Delta;C/&Delta;E.</td></tr>
+                            <tr><td><strong>Independence</strong></td><td>Programs are independent if funding one does not affect the costs or benefits of another.</td></tr>
+                            <tr><td><strong>League table</strong></td><td>A ranked list of diverse interventions ordered by their cost-effectiveness ratios, used to compare across health domains.</td></tr>
+                            <tr><td><strong>Marginal program</strong></td><td>In a shopping spree, the last program (partially or fully) funded at a given budget level. Its C/E ratio equals the implied WTP threshold.</td></tr>
+                            <tr><td><strong>Net benefit</strong></td><td>In CBA, total monetary benefits minus total costs. Positive net benefit indicates the program is worthwhile.</td></tr>
+                            <tr><td><strong>Opportunity cost</strong></td><td>The value of the best alternative forgone when a resource allocation decision is made.</td></tr>
+                            <tr><td><strong>Shopping spree</strong></td><td>A method for allocating a fixed budget across multiple independent programs to maximize total health, by funding programs in order of their average cost-effectiveness ratio.</td></tr>
+                            <tr><td><strong>Value of a statistical life (VSL)</strong></td><td>The monetary value placed on a small reduction in mortality risk, often used in CBA for transportation and environmental policy.</td></tr>
+                            <tr><td><strong>Willingness to pay (WTP)</strong></td><td>The maximum amount a decision-maker is willing to pay per unit of health effect. Used as a threshold to determine whether an intervention is cost-effective.</td></tr>
+                        </tbody>
+                    </table>
                 </section>
 
                 <!-- Chapter Navigation -->
@@ -164,6 +607,275 @@
         </div>
     </div>
 
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // =============================================
+        // VISUALIZATION 1: Interactive ICER Calculator
+        // =============================================
+        (function() {
+            var container = d3.select("#icer-calculator-viz");
+            var div = container.append("div");
+
+            var state = { costA: 4200, costB: 9500, effA: 6.8, effB: 7.9 };
+
+            function makeSlider(parent, label, min, max, step, value, key, fmt) {
+                var row = parent.append("div").style("margin-bottom", "0.75rem");
+                var lbl = row.append("label").style("display", "flex").style("justify-content", "space-between").style("font-size", "0.88rem").style("font-weight", "600").style("margin-bottom", "0.2rem");
+                lbl.append("span").text(label);
+                var valSpan = lbl.append("span").style("color", "var(--color-primary-dark)");
+                var inp = row.append("input").attr("type", "range").attr("min", min).attr("max", max).attr("step", step).attr("value", value).style("width", "100%");
+                inp.on("input", function() { state[key] = +this.value; valSpan.text(fmt(+this.value)); update(); });
+                valSpan.text(fmt(value));
+                return inp;
+            }
+
+            var fmt$ = function(v) { return "$" + v.toLocaleString(); };
+            var fmtQ = function(v) { return v.toFixed(1) + " QALYs"; };
+
+            var grid = div.append("div").style("display", "grid").style("grid-template-columns", "1fr 1fr").style("gap", "1.5rem");
+            var colA = grid.append("div");
+            colA.append("h4").style("margin", "0 0 0.5rem").style("color", "var(--color-primary-dark)").text("Strategy A (Comparator)");
+            makeSlider(colA, "Cost A", 0, 20000, 100, state.costA, "costA", fmt$);
+            makeSlider(colA, "Effect A", 0, 15, 0.1, state.effA, "effA", fmtQ);
+
+            var colB = grid.append("div");
+            colB.append("h4").style("margin", "0 0 0.5rem").style("color", "#2b6cb0").text("Strategy B (New)");
+            makeSlider(colB, "Cost B", 0, 20000, 100, state.costB, "costB", fmt$);
+            makeSlider(colB, "Effect B", 0, 15, 0.1, state.effB, "effB", fmtQ);
+
+            var resultDiv = div.append("div").style("margin-top", "1rem").style("padding", "1rem 1.25rem").style("background", "var(--color-neutral-100)").style("border-radius", "8px");
+
+            function update() {
+                var dC = state.costB - state.costA;
+                var dE = state.effB - state.effA;
+                var html = "";
+                html += "<div style='display:flex;gap:2rem;flex-wrap:wrap;align-items:center;'>";
+                html += "<div><strong>&Delta;Cost:</strong> <span style='font-size:1.1rem;font-weight:700;color:" + (dC > 0 ? "#e53e3e" : "#38a169") + ";'>" + (dC >= 0 ? "+" : "") + "$" + dC.toLocaleString() + "</span></div>";
+                html += "<div><strong>&Delta;Effect:</strong> <span style='font-size:1.1rem;font-weight:700;color:" + (dE > 0 ? "#38a169" : "#e53e3e") + ";'>" + (dE >= 0 ? "+" : "") + dE.toFixed(2) + " QALYs</span></div>";
+                html += "<div><strong>ICER:</strong> <span style='font-size:1.2rem;font-weight:800;color:var(--color-primary-dark);'>";
+                if (dE === 0) {
+                    html += dC === 0 ? "No difference" : "Undefined (&Delta;E = 0)";
+                } else if (dC <= 0 && dE > 0) {
+                    html += "Dominant (saves money, better outcomes)";
+                } else if (dC > 0 && dE < 0) {
+                    html += "Dominated (costs more, worse outcomes)";
+                } else {
+                    var icer = dC / dE;
+                    html += "$" + Math.abs(icer).toLocaleString(undefined, {maximumFractionDigits: 0}) + "/QALY";
+                    if (dE < 0) html += " (less effective, but saves money)";
+                }
+                html += "</span></div></div>";
+
+                var quadrant = "";
+                if (dC > 0 && dE > 0) quadrant = "Quadrant I (NE): More costly, more effective";
+                else if (dC > 0 && dE < 0) quadrant = "Quadrant II (NW): More costly, less effective &mdash; DOMINATED";
+                else if (dC < 0 && dE < 0) quadrant = "Quadrant III (SW): Less costly, less effective";
+                else if (dC < 0 && dE > 0) quadrant = "Quadrant IV (SE): Less costly, more effective &mdash; DOMINANT";
+                else quadrant = "On an axis";
+                html += "<div style='margin-top:0.5rem;font-size:0.88rem;color:var(--color-neutral-600);'>" + quadrant + "</div>";
+                resultDiv.html(html);
+            }
+            update();
+        })();
+
+        // =============================================
+        // VISUALIZATION 2: Interactive CE Plane
+        // =============================================
+        (function() {
+            var margin = {top: 30, right: 30, bottom: 50, left: 70};
+            var width = 580 - margin.left - margin.right;
+            var height = 480 - margin.top - margin.bottom;
+
+            var container = d3.select("#ce-plane-viz");
+            var controls = container.append("div").style("margin-bottom", "0.75rem");
+            controls.append("label").style("font-weight", "600").style("font-size", "0.88rem").text("WTP Threshold ($/QALY): ");
+            var wtpVal = controls.append("span").style("font-weight", "700").style("color", "var(--color-primary-dark)").text("$50,000");
+            var wtpSlider = controls.append("div").append("input").attr("type", "range").attr("min", 0).attr("max", 200000).attr("step", 5000).attr("value", 50000).style("width", "100%");
+
+            var svg = container.append("svg")
+                .attr("viewBox", "0 0 " + (width + margin.left + margin.right) + " " + (height + margin.top + margin.bottom))
+                .style("max-width", "100%")
+                .append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+            var xScale = d3.scaleLinear().domain([-5, 5]).range([0, width]);
+            var yScale = d3.scaleLinear().domain([-60000, 60000]).range([height, 0]);
+
+            // Quadrant backgrounds
+            svg.append("rect").attr("x", xScale(0)).attr("y", 0).attr("width", width - xScale(0)).attr("height", yScale(0)).attr("fill", "#fff8e1").attr("opacity", 0.5);
+            svg.append("rect").attr("x", 0).attr("y", 0).attr("width", xScale(0)).attr("height", yScale(0)).attr("fill", "#ffebee").attr("opacity", 0.5);
+            svg.append("rect").attr("x", 0).attr("y", yScale(0)).attr("width", xScale(0)).attr("height", height - yScale(0)).attr("fill", "#e8f5e9").attr("opacity", 0.4);
+            svg.append("rect").attr("x", xScale(0)).attr("y", yScale(0)).attr("width", width - xScale(0)).attr("height", height - yScale(0)).attr("fill", "#e8f5e9").attr("opacity", 0.7);
+
+            // Quadrant labels
+            svg.append("text").attr("x", xScale(2.5)).attr("y", yScale(45000)).attr("text-anchor", "middle").attr("class", "quadrant-label").attr("fill", "#b7791f").text("I: Tradeoff");
+            svg.append("text").attr("x", xScale(-2.5)).attr("y", yScale(45000)).attr("text-anchor", "middle").attr("class", "quadrant-label").attr("fill", "#c53030").text("II: Dominated");
+            svg.append("text").attr("x", xScale(-2.5)).attr("y", yScale(-45000)).attr("text-anchor", "middle").attr("class", "quadrant-label").attr("fill", "#718096").text("III: Tradeoff");
+            svg.append("text").attr("x", xScale(2.5)).attr("y", yScale(-45000)).attr("text-anchor", "middle").attr("class", "quadrant-label").attr("fill", "#276749").text("IV: Dominant");
+
+            // Axes
+            svg.append("g").attr("transform", "translate(0," + yScale(0) + ")").call(d3.axisBottom(xScale).ticks(10)).selectAll("text").style("font-size", "0.75rem");
+            svg.append("g").attr("transform", "translate(" + xScale(0) + ",0)").call(d3.axisLeft(yScale).ticks(8).tickFormat(function(d) { return d === 0 ? "0" : (d/1000) + "k"; })).selectAll("text").style("font-size", "0.75rem");
+
+            svg.append("text").attr("x", width / 2).attr("y", height + 40).attr("text-anchor", "middle").style("font-size", "0.85rem").style("font-weight", "600").text("Incremental Effect (QALYs)");
+            svg.append("text").attr("transform", "rotate(-90)").attr("x", -height / 2).attr("y", -55).attr("text-anchor", "middle").style("font-size", "0.85rem").style("font-weight", "600").text("Incremental Cost ($)");
+
+            // WTP line
+            var wtpLine = svg.append("line").attr("stroke", "#e53e3e").attr("stroke-width", 2).attr("stroke-dasharray", "6,3");
+
+            // Origin marker
+            svg.append("circle").attr("cx", xScale(0)).attr("cy", yScale(0)).attr("r", 5).attr("fill", "var(--color-neutral-500)");
+            svg.append("text").attr("x", xScale(0) + 8).attr("y", yScale(0) - 8).style("font-size", "0.78rem").style("font-weight", "600").text("Comparator");
+
+            // Draggable point
+            var ptData = {x: 2.5, y: 30000};
+            var point = svg.append("circle").attr("cx", xScale(ptData.x)).attr("cy", yScale(ptData.y)).attr("r", 10).attr("fill", "#2b6cb0").attr("stroke", "white").attr("stroke-width", 2).style("cursor", "grab");
+            var ptLabel = svg.append("text").attr("text-anchor", "middle").style("font-size", "0.8rem").style("font-weight", "700").attr("fill", "#2b6cb0");
+
+            var drag = d3.drag()
+                .on("drag", function(event) {
+                    var nx = xScale.invert(Math.max(0, Math.min(width, event.x)));
+                    var ny = yScale.invert(Math.max(0, Math.min(height, event.y)));
+                    ptData.x = nx;
+                    ptData.y = ny;
+                    updatePlane();
+                });
+            point.call(drag);
+
+            function updatePlane() {
+                var wtp = +wtpSlider.node().value;
+                wtpVal.text("$" + wtp.toLocaleString());
+
+                point.attr("cx", xScale(ptData.x)).attr("cy", yScale(ptData.y));
+                ptLabel.attr("x", xScale(ptData.x)).attr("y", yScale(ptData.y) - 16);
+
+                if (ptData.x !== 0) {
+                    var icer = ptData.y / ptData.x;
+                    ptLabel.text("ICER: $" + Math.round(icer).toLocaleString() + "/QALY");
+                } else {
+                    ptLabel.text("&Delta;E = 0");
+                }
+
+                // WTP line from origin
+                var x1 = xScale.domain()[0], x2 = xScale.domain()[1];
+                wtpLine.attr("x1", xScale(x1)).attr("y1", yScale(x1 * wtp)).attr("x2", xScale(x2)).attr("y2", yScale(x2 * wtp));
+
+                // Color point based on cost-effectiveness
+                if (ptData.x > 0 && ptData.y > 0) {
+                    var ratio = ptData.y / ptData.x;
+                    point.attr("fill", ratio <= wtp ? "#38a169" : "#e53e3e");
+                } else if (ptData.x > 0 && ptData.y <= 0) {
+                    point.attr("fill", "#276749");
+                } else if (ptData.x <= 0 && ptData.y > 0) {
+                    point.attr("fill", "#c53030");
+                } else {
+                    point.attr("fill", "#718096");
+                }
+            }
+            wtpSlider.on("input", updatePlane);
+            updatePlane();
+        })();
+
+        // =============================================
+        // VISUALIZATION 3: Interactive Shopping Spree
+        // =============================================
+        (function() {
+            var programs = [
+                {name: "B", cost: 30, effect: 20, color: "#2b6cb0"},
+                {name: "A", cost: 20, effect: 10, color: "#38a169"},
+                {name: "E", cost: 10, effect: 5, color: "#805ad5"},
+                {name: "C", cost: 50, effect: 20, color: "#d69e2e"},
+                {name: "D", cost: 80, effect: 20, color: "#e53e3e"},
+                {name: "F", cost: 50, effect: 10, color: "#718096"}
+            ];
+            programs.forEach(function(p) { p.ceRatio = p.cost / p.effect; });
+
+            var container = d3.select("#shopping-spree-viz");
+
+            // Budget slider
+            var sliderDiv = container.append("div").attr("class", "budget-slider-group");
+            sliderDiv.append("label").style("font-weight", "700").style("font-size", "0.9rem").text("Total Budget ($):");
+            var budgetDisplay = sliderDiv.append("div").attr("class", "budget-display");
+            var budgetSlider = sliderDiv.append("input").attr("type", "range").attr("min", 0).attr("max", 250).attr("step", 5).attr("value", 110).style("width", "100%");
+
+            // Program rows
+            var rowsDiv = container.append("div").style("margin", "1rem 0");
+
+            // Summary stats
+            var summaryDiv = container.append("div").attr("class", "spree-summary");
+
+            function updateSpree() {
+                var budget = +budgetSlider.node().value;
+                budgetDisplay.text("$" + budget);
+
+                var remaining = budget;
+                var totalCost = 0;
+                var totalEffect = 0;
+                var funded = [];
+                var marginalCE = null;
+
+                programs.forEach(function(p) {
+                    var fraction = 0;
+                    if (remaining >= p.cost) {
+                        fraction = 1;
+                        remaining -= p.cost;
+                    } else if (remaining > 0) {
+                        fraction = remaining / p.cost;
+                        remaining = 0;
+                    }
+                    totalCost += p.cost * fraction;
+                    totalEffect += p.effect * fraction;
+                    if (fraction > 0) marginalCE = p.ceRatio;
+                    funded.push({name: p.name, cost: p.cost, effect: p.effect, ceRatio: p.ceRatio, fraction: fraction, color: p.color});
+                });
+
+                rowsDiv.html("");
+                funded.forEach(function(f) {
+                    var status = f.fraction >= 1 ? "funded" : (f.fraction > 0 ? "partial" : "unfunded");
+                    var row = rowsDiv.append("div").attr("class", "program-row " + status);
+                    row.append("span").attr("class", "program-name").style("color", f.color).text("Program " + f.name);
+                    row.append("span").style("min-width", "90px").style("font-size", "0.82rem").text("C/E: $" + f.ceRatio.toFixed(1) + "/QALY");
+                    row.append("span").style("min-width", "70px").style("font-size", "0.82rem").text("Cost: $" + f.cost);
+
+                    var barContainer = row.append("div").style("flex", "1").style("background", "#eee").style("border-radius", "4px").style("height", "20px").style("position", "relative").style("overflow", "hidden");
+                    barContainer.append("div").attr("class", "program-bar").style("width", (f.fraction * 100) + "%").style("height", "100%").style("background", f.color).style("opacity", f.fraction > 0 ? 0.7 : 0.2);
+
+                    row.append("span").style("min-width", "50px").style("text-align", "right").style("font-weight", "700").style("font-size", "0.82rem").text(f.fraction >= 1 ? "100%" : (f.fraction > 0 ? Math.round(f.fraction * 100) + "%" : "—"));
+                });
+
+                summaryDiv.html("");
+                var stats = [
+                    {label: "Total Spent", value: "$" + totalCost.toFixed(0)},
+                    {label: "Total QALYs", value: totalEffect.toFixed(1)},
+                    {label: "Budget Remaining", value: "$" + Math.max(0, budget - totalCost).toFixed(0)},
+                    {label: "Implied WTP", value: marginalCE ? "$" + marginalCE.toFixed(1) + "/QALY" : "—"}
+                ];
+                stats.forEach(function(s) {
+                    var card = summaryDiv.append("div").attr("class", "spree-stat");
+                    card.append("div").attr("class", "stat-value").text(s.value);
+                    card.append("div").attr("class", "stat-label").text(s.label);
+                });
+            }
+
+            budgetSlider.on("input", updateSpree);
+            updateSpree();
+        })();
+    });
+    </script>
+
+    <!-- KaTeX Auto-render -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+                {left: "\\[", right: "\\]", display: true},
+                {left: "\\(", right: "\\)", display: false}
+            ]
+        });
+    });
+    </script>
+
     <script src="../js/textbook.js"></script>
+    <script src="../js/search-index.js"></script>
+    <script src="../js/search.js"></script>
 </body>
 </html>

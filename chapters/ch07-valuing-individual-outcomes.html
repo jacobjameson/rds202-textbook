@@ -3,9 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chapter 7: Valuing Individual Health Outcomes - Decision Science for Public Health</title>
+    <title>Chapter 7: Valuing Individual Health Outcomes | Decision Science for Public Health</title>
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .utility-scale { position: relative; height: 50px; background: linear-gradient(to right, #e53e3e, #ecc94b, #48bb78); border-radius: 8px; margin: 1.5rem 0 0.5rem 0; }
+        .utility-marker { position: absolute; top: -8px; width: 4px; height: 66px; background: var(--color-primary-dark); border-radius: 2px; transform: translateX(-2px); transition: left 0.3s; }
+        .utility-marker::after { content: attr(data-label); position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: 700; white-space: nowrap; color: var(--color-primary-dark); }
+        .scale-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--color-neutral-600); margin-top: 0.25rem; }
+        .gamble-box { background: white; border: 2px solid var(--color-neutral-300); border-radius: 10px; padding: 1.5rem; margin: 1rem 0; text-align: center; }
+        .gamble-box.certain { border-color: var(--color-accent); background: #fffff0; }
+        .gamble-box.lottery { border-color: var(--color-primary); background: var(--color-primary-light); }
+        .gamble-vs { font-size: 1.5rem; font-weight: 800; color: var(--color-neutral-500); margin: 0.5rem 0; }
+        .gamble-layout { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; margin: 1.5rem 0; }
+        .prob-display { font-size: 2rem; font-weight: 800; color: var(--color-primary-dark); }
+        .result-row { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--color-neutral-100); border-radius: 6px; }
+        .result-label { font-weight: 600; color: var(--color-neutral-700); min-width: 140px; }
+        .result-value { font-size: 1.1rem; font-weight: 700; color: var(--color-primary-dark); }
+        .input-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); margin-bottom: 0.25rem; }
+        .input-group input[type="range"] { width: 100%; }
+        .input-group .range-value { font-weight: 700; color: var(--color-primary-dark); }
+        .method-card { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 1.25rem; margin: 0.75rem 0; transition: border-color 0.2s; }
+        .method-card:hover { border-color: var(--color-primary); }
+        .method-card h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); }
+        .method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .axiom-card { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 0.75rem 0; border-radius: 0 6px 6px 0; }
+        .axiom-card h4 { margin: 0 0 0.4rem 0; color: var(--color-primary-dark); font-size: 1rem; }
+        .tto-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .tto-bar { position: relative; height: 40px; border-radius: 6px; overflow: hidden; }
+        .tto-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.9rem; transition: width 0.3s; }
+        .tto-option { text-align: center; padding: 1rem; background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; }
+        .tto-option h4 { margin: 0 0 0.5rem 0; }
+        .tree-node-label { font-size: 0.8rem; fill: var(--color-neutral-700); }
+        .tree-value-label { font-size: 0.85rem; font-weight: 700; }
+        .step-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .step-num { display: inline-block; background: var(--color-primary); color: white; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+    </style>
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -20,23 +57,27 @@
             <!-- Sidebar Navigation -->
             <aside class="sidebar">
                 <div class="sidebar-section">
-                    <h3>Chapter 7: Valuing Individual Health Outcomes</h3>
+                    <h3>Chapter 7</h3>
                     <ul class="section-links">
                         <li><a href="#introduction">Introduction</a></li>
-                        <li><a href="#quality-of-life">Beyond Survival: Including Quality of Life</a></li>
-                        <li><a href="#standard-gamble">Standard Gamble Method</a></li>
-                        <li><a href="#tradeoff-vas">Time Trade-Off and Visual Analogue Scale</a></li>
-                        <li><a href="#utilities-trees">Putting Utilities Into Decision Trees</a></li>
-                        <li><a href="#individual-differences">What Utilities Mean for Different Individuals</a></li>
-                        <li><a href="#comparing-methods">Comparing Utility Elicitation Methods</a></li>
+                        <li><a href="#beyond-mortality">Beyond Mortality</a></li>
+                        <li><a href="#utility-theory">Expected Utility Theory</a></li>
+                        <li><a href="#standard-gamble">The Standard Gamble</a></li>
+                        <li><a href="#time-tradeoff">Time Trade-Off</a></li>
+                        <li><a href="#vas">Visual Analog Scale</a></li>
+                        <li><a href="#utilities-in-trees">Utilities in Decision Trees</a></li>
+                        <li><a href="#individual-variation">Individual Variation</a></li>
+                        <li><a href="#comparing-methods">Comparing Methods</a></li>
+                        <li><a href="#practice">Practice Problems</a></li>
+                        <li><a href="#glossary">Glossary</a></li>
                     </ul>
                 </div>
 
                 <div class="sidebar-section">
                     <h3>Other Chapters</h3>
                     <ul class="chapter-links">
-                        <li><a href="ch06-screening-diagnostic-strategies.html">Chapter 6: Screening and Diagnostic Strategies</a></li>
-                        <li><a href="ch08-population-health-outcomes.html">Chapter 8: Population Health Outcomes</a></li>
+                        <li><a href="ch06-screening-diagnostic-strategies.html">Ch 6: Screening Strategies</a></li>
+                        <li><a href="ch08-population-health-outcomes.html">Ch 8: Population Health</a></li>
                     </ul>
                 </div>
             </aside>
@@ -47,127 +88,537 @@
                 <header class="chapter-header">
                     <div class="part-label">Part III: Measuring and Valuing Health Outcomes</div>
                     <h1>Chapter 7: Valuing Individual Health Outcomes</h1>
-                    <p class="chapter-subtitle">Health outcomes extend beyond survival time to include quality of life and patient preferences. Public health practitioners must understand how to measure and incorporate individual values and preferences into decision analyses through utility assessment methods.</p>
-                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                    <p class="chapter-subtitle">Health decisions involve more than just survival. When outcomes differ in quality of life, we need systematic ways to measure how individuals value different health states — and to incorporate those preferences into our decision analyses.</p>
+                    <div class="chapter-authors">Based on course materials by Eve Wittenberg, Sue Goldie &amp; Jacob Jameson</div>
                 </header>
 
                 <!-- Learning Objectives -->
                 <section class="learning-objectives">
                     <h2>Learning Objectives</h2>
                     <ul>
-                        <li>Explain why quality of life matters in health decisions alongside survival time</li>
-                        <li>Perform standard gamble elicitation for preference-based utilities</li>
-                        <li>Conduct time trade-off assessments</li>
-                        <li>Understand visual analogue scale and rating methods</li>
+                        <li>Explain why mortality alone is insufficient for evaluating health decisions</li>
+                        <li>Define utility and describe the utility scale anchored at 0 (death) and 1 (perfect health)</li>
+                        <li>State the axioms of expected utility theory and explain their implications</li>
+                        <li>Perform a standard gamble elicitation to derive a utility value</li>
+                        <li>Conduct a time trade-off assessment</li>
+                        <li>Describe the visual analog scale and its relationship to other methods</li>
                         <li>Incorporate utility values into decision tree analysis</li>
-                        <li>Recognize how individual values and preferences affect utilities</li>
-                        <li>Compare strengths and limitations of different utility elicitation approaches</li>
+                        <li>Explain why different individuals may assign different utilities to the same health state</li>
+                        <li>Compare the strengths and limitations of utility elicitation methods</li>
                     </ul>
                 </section>
 
-                <!-- Introduction Section -->
+                <!-- Introduction -->
                 <section id="introduction">
-                    <h2>Introduction</h2>
-                    <p>[Content to be written from source materials in source-materials/ch07-valuing-individual-outcomes/]</p>
+                    <h2>7.1 Introduction</h2>
+                    <p>In the chapters so far, we have built decision trees and evaluated strategies using outcomes like "disease detected," "disease missed," or simply "survives" versus "dies." These binary outcomes served us well for understanding the structure of decision analysis. But many real-world health decisions involve outcomes that cannot be captured by survival alone.</p>
+
+                    <p>Consider a patient with a serious leg injury who faces a choice between amputation and reconstructive surgery. Both options may lead to survival — but the resulting health states differ enormously in terms of pain, mobility, independence, and overall quality of life. How should a decision analyst compare these outcomes? And how can we incorporate the patient's own values and preferences into the analysis?</p>
+
+                    <p>This chapter introduces <strong>health utilities</strong> — preference-based measures that quantify the value individuals place on different health states. Utilities allow us to move beyond simple survival and incorporate quality of life into our decision analyses, setting the stage for quality-adjusted life years (QALYs) and cost-effectiveness analysis in later chapters.</p>
                 </section>
 
-                <!-- Beyond Survival: Including Quality of Life -->
-                <section id="quality-of-life">
-                    <h2>Beyond Survival: Including Quality of Life</h2>
-                    <p>[Content to be written from source materials in source-materials/ch07-valuing-individual-outcomes/]</p>
+                <!-- Beyond Mortality -->
+                <section id="beyond-mortality">
+                    <h2>7.2 Beyond Mortality: Why Quality of Life Matters</h2>
+
+                    <div class="callout callout-case-study">
+                        <strong>Case: The Motor Vehicle Accident</strong>
+                        <p>A 35-year-old patient is brought to the emergency department after a severe motor vehicle accident with a badly crushed leg. The orthopedic surgeon presents two options:</p>
+                        <p><strong>Option A: Amputation.</strong> The leg is removed below the knee. Recovery is relatively predictable: the patient will be fitted with a prosthetic limb, undergo rehabilitation, and achieve stable mobility within 6–12 months. There is a small surgical risk of mortality (1%).</p>
+                        <p><strong>Option B: Reconstructive Surgery.</strong> An attempt is made to save the leg through complex reconstruction. If successful (60% chance), the patient regains near-normal function after extensive rehabilitation, though with some chronic pain and stiffness. If the reconstruction fails (40% chance), the patient eventually requires amputation anyway — but after a longer, more painful recovery. The immediate surgical mortality risk is also slightly higher (2%).</p>
+                        <p>Both options lead to survival in most scenarios. The question is not <em>whether</em> the patient lives, but <em>how</em> the patient lives.</p>
+                    </div>
+
+                    <p>This case illustrates a fundamental limitation of using mortality as our only outcome measure. If we built a decision tree using only "alive" versus "dead," both options would look nearly identical — both have survival rates above 98%. But any patient facing this decision would tell you the outcomes are very different.</p>
+
+                    <p>We need a way to place outcomes on a common scale that captures quality of life, not just quantity. This scale must be:</p>
+
+                    <ul>
+                        <li><strong>Quantitative</strong> — so we can use it in mathematical calculations (expected values, etc.)</li>
+                        <li><strong>Bounded</strong> — with clear anchors for the best and worst outcomes</li>
+                        <li><strong>Preference-based</strong> — reflecting how individuals actually value different health states</li>
+                        <li><strong>Comparable</strong> — allowing us to compare across different health conditions and interventions</li>
+                    </ul>
 
                     <div class="definition-box">
-                        <h3>Definition: Health Utility</h3>
-                        <p>[Definition to be written: define utility as a preference-based measure of the value of a health state]</p>
+                        <h3>Definition: Utility</h3>
+                        <p>A <strong>utility</strong> is a number that represents the preference or value an individual assigns to a particular health state, measured on a scale typically anchored at <strong>0 = death</strong> and <strong>1 = perfect health</strong>. Utilities are derived from preference-based elicitation methods and can be used in expected value calculations within decision trees.</p>
                     </div>
-                </section>
 
-                <!-- Standard Gamble Method -->
-                <section id="standard-gamble">
-                    <h2>Standard Gamble Method</h2>
-                    <p>[Content to be written from source materials in source-materials/ch07-valuing-individual-outcomes/]</p>
-
-                    <div class="callout callout-key-point">
-                        <strong>Preference Measurement:</strong> [Callout content to be written: explain how standard gamble captures risk preferences in health valuation]
-                    </div>
-                </section>
-
-                <!-- Time Trade-Off and Visual Analogue Scale -->
-                <section id="tradeoff-vas">
-                    <h2>Time Trade-Off and Visual Analogue Scale</h2>
-                    <p>[Content to be written from source materials in source-materials/ch07-valuing-individual-outcomes/]</p>
-                </section>
-
-                <!-- Putting Utilities Into Decision Trees -->
-                <section id="utilities-trees">
-                    <h2>Putting Utilities Into Decision Trees</h2>
-                    <p>[Content to be written from source materials in source-materials/ch07-valuing-individual-outcomes/]</p>
-                </section>
-
-                <!-- What Utilities Mean for Different Individuals -->
-                <section id="individual-differences">
-                    <h2>What Utilities Mean for Different Individuals</h2>
-                    <p>[Content to be written from source materials in source-materials/ch07-valuing-individual-outcomes/]</p>
+                    <p>The utility scale gives us a common currency for comparing outcomes. An outcome with a utility of 0.80 means the individual values that health state at 80% of perfect health. An outcome with a utility of 0.50 is valued at only half of perfect health. By assigning utilities to each terminal node of a decision tree, we can calculate expected utilities (rather than just expected probabilities of survival) and identify the strategy that maximizes the patient's overall well-being.</p>
 
                     <div class="graph-container">
-                        <h3>Interactive Standard Gamble Demonstration</h3>
-                        <p><strong>Visualization:</strong> An interactive tool demonstrating the standard gamble method. Users adjust the probability of perfect health in the gamble and see how this relates to utility values. The visualization shows the relationship between risk tolerance and utility assignments, helping illustrate why different individuals assign different utilities to the same health state.</p>
-                        <div id="gamble-demo-viz"></div>
+                        <h3>Interactive: The Utility Scale</h3>
+                        <p>The utility scale runs from 0 (death) to 1 (perfect health). Drag the markers below to explore where different health states might fall on this scale. Note how the placement reflects subjective preferences — reasonable people may disagree about where these states belong.</p>
+                        <div id="utility-scale-viz"></div>
                     </div>
                 </section>
 
-                <!-- Comparing Utility Elicitation Methods -->
-                <section id="comparing-methods">
-                    <h2>Comparing Utility Elicitation Methods</h2>
-                    <p>[Content to be written from source materials in source-materials/ch07-valuing-individual-outcomes/]</p>
+                <!-- Expected Utility Theory -->
+                <section id="utility-theory">
+                    <h2>7.3 Expected Utility Theory</h2>
+
+                    <p>The use of utilities in decision analysis is grounded in <strong>expected utility theory</strong>, developed by John von Neumann and Oskar Morgenstern in 1944. This theory provides the mathematical foundation for rational decision-making under uncertainty when outcomes differ in quality, not just probability.</p>
+
+                    <p>Expected utility theory rests on a set of axioms — assumptions about how a rational decision-maker's preferences behave. If these axioms hold, then it can be shown mathematically that there exists a utility function that represents the individual's preferences, and the individual should choose the option that maximizes expected utility.</p>
+
+                    <h3>The Axioms</h3>
+
+                    <div class="axiom-card">
+                        <h4>1. Completeness (Ordering)</h4>
+                        <p>For any two health states A and B, the individual can state a preference: either A is preferred to B, B is preferred to A, or the individual is indifferent between them. No health state is "incomparable." In our motor vehicle case, the patient can compare life with amputation versus life with successful reconstruction.</p>
+                    </div>
+
+                    <div class="axiom-card">
+                        <h4>2. Transitivity</h4>
+                        <p>If the individual prefers A to B, and prefers B to C, then the individual must prefer A to C. Preferences are logically consistent. If a patient prefers successful reconstruction over amputation, and prefers amputation over failed reconstruction, then the patient must prefer successful reconstruction over failed reconstruction.</p>
+                    </div>
+
+                    <div class="axiom-card">
+                        <h4>3. Independence (Substitutability)</h4>
+                        <p>If the individual is indifferent between outcomes A and B, then the individual should be indifferent between any two lotteries that are identical except that one includes A where the other includes B. Preferences between outcomes do not depend on what other outcomes might also occur.</p>
+                    </div>
+
+                    <div class="axiom-card">
+                        <h4>4. Continuity</h4>
+                        <p>For any three outcomes ranked A > B > C, there exists some probability \(p\) such that the individual is indifferent between receiving B for certain and a gamble offering A with probability \(p\) and C with probability \(1 - p\). This axiom is the direct basis for the standard gamble method of utility elicitation.</p>
+                    </div>
 
                     <div class="callout callout-warning">
-                        <strong>Method Differences:</strong> [Callout content to be written: note that different elicitation methods can produce different utility values for the same health state]
+                        <strong>Do People Actually Follow These Axioms?</strong>
+                        <p>In practice, human preferences often violate expected utility theory. People exhibit framing effects, loss aversion, and other cognitive biases (see Appendix A). However, expected utility theory remains the normative standard for rational decision-making — it tells us how a perfectly rational agent <em>should</em> behave. Understanding when and how real preferences deviate from the theory is important, but the framework remains our best tool for structuring complex health decisions.</p>
                     </div>
                 </section>
 
-                <!-- Case Study Switcher -->
-                <section class="case-study-section">
-                    <h2>Case Studies Across Health Domains</h2>
-                    <div class="case-study-tabs">
-                        <button class="tab-button active" data-panel-id="cancer-screening">Cancer Screening</button>
-                        <button class="tab-button" data-panel-id="infectious-disease">Infectious Disease</button>
-                        <button class="tab-button" data-panel-id="maternal-health">Maternal Health</button>
-                        <button class="tab-button" data-panel-id="mental-health">Mental Health</button>
+                <!-- Standard Gamble -->
+                <section id="standard-gamble">
+                    <h2>7.4 The Standard Gamble</h2>
+
+                    <p>The <strong>standard gamble</strong> is the classical method for eliciting utilities. It directly operationalizes the continuity axiom of expected utility theory. The procedure presents the individual with a choice between a certain outcome and a lottery (gamble), then systematically adjusts the lottery until the individual is indifferent between the two options.</p>
+
+                    <h3>The Setup</h3>
+
+                    <p>To elicit the utility of a health state (say, "life with below-knee amputation"), we present the individual with two options:</p>
+
+                    <div class="gamble-layout">
+                        <div class="gamble-box certain">
+                            <strong>Option A: Certainty</strong>
+                            <p>Live the rest of your life in the health state being valued (e.g., below-knee amputation)</p>
+                            <p style="font-size:0.85rem; color: var(--color-neutral-600);">Probability = 100%</p>
+                        </div>
+                        <div class="gamble-vs">vs.</div>
+                        <div class="gamble-box lottery">
+                            <strong>Option B: The Gamble</strong>
+                            <p>With probability <em>p</em>: <strong>Perfect health</strong></p>
+                            <p>With probability <em>1 − p</em>: <strong>Immediate death</strong></p>
+                        </div>
                     </div>
 
-                    <div data-panel="cancer-screening" class="case-study-panel active">
-                        <h3>Cancer Outcomes: Treatment Impact on Quality of Life</h3>
-                        <p>[Case study content to be written: elicit utilities for cancer treatment outcomes with different quality-of-life impacts]</p>
+                    <h3>The Procedure: Titration</h3>
+
+                    <p>We systematically vary the probability \(p\) until we find the <strong>indifference point</strong> — the probability at which the individual cannot decide between the certain outcome and the gamble.</p>
+
+                    <div class="step-box">
+                        <span class="step-num">1</span>
+                        <strong>Start high.</strong> Set \(p = 0.99\). Almost everyone prefers the gamble when there is a 99% chance of perfect health and only a 1% chance of death.
                     </div>
 
-                    <div data-panel="infectious-disease" class="case-study-panel">
-                        <h3>Infectious Disease: Treatment Side Effects and Utilities</h3>
-                        <p>[Case study content to be written: assess utilities for treatment outcomes with varying side effect profiles]</p>
+                    <div class="step-box">
+                        <span class="step-num">2</span>
+                        <strong>Lower gradually.</strong> Decrease \(p\) step by step. At some point, the gamble becomes less attractive as the risk of death increases.
                     </div>
 
-                    <div data-panel="maternal-health" class="case-study-panel">
-                        <h3>Maternal Health: Pregnancy Outcome Preferences</h3>
-                        <p>[Case study content to be written: elicit utilities for different pregnancy and birth outcomes]</p>
+                    <div class="step-box">
+                        <span class="step-num">3</span>
+                        <strong>Find indifference.</strong> The value of \(p\) at which the individual says "I truly cannot choose — both options are equally acceptable" is the indifference probability \(p^*\).
                     </div>
 
-                    <div data-panel="mental-health" class="case-study-panel">
-                        <h3>Mental Health: Functional Outcome Preferences</h3>
-                        <p>[Case study content to be written: assess utilities for mental health functional states and remission]</p>
+                    <div class="step-box">
+                        <span class="step-num">4</span>
+                        <strong>Read off the utility.</strong> At indifference, the expected utility of the gamble must equal the utility of the certain outcome. Since \(U(\text{perfect health}) = 1\) and \(U(\text{death}) = 0\):
                     </div>
+
+                    <p style="text-align:center; margin: 1.5rem 0;">
+                        \[U(\text{health state}) = p^* \cdot U(\text{perfect health}) + (1 - p^*) \cdot U(\text{death}) = p^* \cdot 1 + (1 - p^*) \cdot 0 = p^*\]
+                    </p>
+
+                    <p>The utility of the health state <em>equals</em> the indifference probability. If a patient is indifferent when \(p^* = 0.80\), then the utility of life with amputation is 0.80.</p>
+
+                    <div class="callout callout-key-point">
+                        <strong>Key Insight: Utility = Indifference Probability</strong>
+                        <p>In a standard gamble with anchors of perfect health (\(U = 1\)) and death (\(U = 0\)), the utility of any intermediate health state is exactly equal to the probability of perfect health at which the individual is indifferent between the certain intermediate state and the gamble. A higher indifference probability means the health state is valued less (the person requires a better gamble to give up certainty).</p>
+                    </div>
+
+                    <div class="graph-container">
+                        <h3>Interactive: Standard Gamble Elicitation</h3>
+                        <p>Use the slider to adjust the probability of perfect health in the gamble. Find the point where you are indifferent between the certain health state and the gamble — that probability is the utility of the health state.</p>
+                        <div id="standard-gamble-viz"></div>
+                    </div>
+
+                    <h3>Worked Example</h3>
+
+                    <p>Returning to our motor vehicle accident case, suppose we ask the patient to consider life with a below-knee amputation (using a prosthetic). We conduct the standard gamble:</p>
+
+                    <ul>
+                        <li>At \(p = 0.95\): Patient prefers the gamble ("A 95% chance of perfect health is worth the 5% risk of death.")</li>
+                        <li>At \(p = 0.90\): Patient still prefers the gamble.</li>
+                        <li>At \(p = 0.85\): Patient hesitates — the risk is getting substantial.</li>
+                        <li>At \(p = 0.80\): Patient says "I truly cannot decide. Both options seem equal."</li>
+                        <li>At \(p = 0.75\): Patient prefers the certain outcome — the gamble is too risky.</li>
+                    </ul>
+
+                    <p>The indifference point is \(p^* = 0.80\), so \(U(\text{amputation}) = 0.80\).</p>
+
+                    <p>Similarly, suppose we elicit the utility of successful reconstruction (some residual pain and stiffness). The patient finds their indifference point at \(p^* = 0.90\), so \(U(\text{successful reconstruction}) = 0.90\). And for failed reconstruction leading to delayed amputation (worse functional outcome and more suffering), \(p^* = 0.65\), so \(U(\text{failed reconstruction}) = 0.65\).</p>
+                </section>
+
+                <!-- Time Trade-Off -->
+                <section id="time-tradeoff">
+                    <h2>7.5 Time Trade-Off</h2>
+
+                    <p>The <strong>time trade-off (TTO)</strong> method provides an alternative to the standard gamble that avoids asking individuals to contemplate a risk of immediate death. Instead, it asks: how many years of life would you be willing to give up in exchange for living in perfect health?</p>
+
+                    <h3>The Setup</h3>
+
+                    <p>The individual chooses between two options:</p>
+
+                    <div class="gamble-layout">
+                        <div class="tto-option">
+                            <h4 style="color: var(--color-accent-dark);">Option A</h4>
+                            <p>Live for <strong>\(t\)</strong> years in the health state being valued</p>
+                            <p style="font-size:0.85rem; color: var(--color-neutral-600);">Full duration, reduced quality</p>
+                        </div>
+                        <div class="gamble-vs">vs.</div>
+                        <div class="tto-option">
+                            <h4 style="color: var(--color-primary-dark);">Option B</h4>
+                            <p>Live for <strong>\(x\)</strong> years in <strong>perfect health</strong> (where \(x \leq t\))</p>
+                            <p style="font-size:0.85rem; color: var(--color-neutral-600);">Shorter duration, full quality</p>
+                        </div>
+                    </div>
+
+                    <p>We vary \(x\) until the individual is indifferent. At the indifference point, the utility of \(t\) years in the health state equals the utility of \(x\) years in perfect health. This gives us:</p>
+
+                    <p style="text-align:center; margin: 1.5rem 0;">
+                        \[U(\text{health state}) = \frac{x}{t}\]
+                    </p>
+
+                    <p>For example, if a patient says they would accept 8 years of perfect health instead of 10 years with a below-knee amputation, then \(U(\text{amputation}) = 8/10 = 0.80\).</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive: Time Trade-Off</h3>
+                        <p>Adjust the number of years in perfect health you would accept instead of 10 years in the given health state. The resulting utility is calculated as the ratio.</p>
+                        <div id="tto-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>TTO Intuition</strong>
+                        <p>The time trade-off essentially asks: "What fraction of your remaining life would you give up to live in perfect health instead of this health state?" If you would give up 20% of your life (i.e., accept 8 out of 10 years), the health state has a utility of 0.80. If the health state is very mild (say, needing reading glasses), you might give up almost nothing — yielding a utility near 1.0. If the health state is very severe, you might give up many years — yielding a lower utility.</p>
+                    </div>
+                </section>
+
+                <!-- Visual Analog Scale -->
+                <section id="vas">
+                    <h2>7.6 Visual Analog Scale</h2>
+
+                    <p>The <strong>visual analog scale (VAS)</strong>, also called a rating scale, is the simplest method for eliciting health state values. The individual is presented with a line or thermometer anchored at 0 ("worst imaginable health state" or death) and 100 ("best imaginable health state" or perfect health), and asked to place the health state at the appropriate point on the scale.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive: Visual Analog Scale</h3>
+                        <p>Click or drag on the scale below to rate a health state. Compare your VAS rating with the utilities you might assign using the standard gamble or time trade-off methods above.</p>
+                        <div id="vas-viz"></div>
+                    </div>
+
+                    <p>The VAS is easy to administer and understand, but it has an important limitation: it does not involve any trade-off or choice. The individual is simply placing a mark on a line rather than making a decision that reveals their true preferences. As a result, VAS scores are generally considered <em>less valid</em> as utility measures than standard gamble or time trade-off values.</p>
+
+                    <div class="callout callout-warning">
+                        <strong>VAS vs. True Utility</strong>
+                        <p>Strictly speaking, VAS scores are <em>valuations</em> rather than <em>utilities</em>, because they do not involve the kind of choice-based elicitation that expected utility theory requires. However, VAS scores are sometimes used as approximations for utility in practice, especially in large surveys where the standard gamble or TTO may be too time-consuming. When reading the literature, pay attention to which method was used — the distinction matters.</p>
+                    </div>
+                </section>
+
+                <!-- Putting Utilities into Decision Trees -->
+                <section id="utilities-in-trees">
+                    <h2>7.7 Putting Utilities Into Decision Trees</h2>
+
+                    <p>Now that we can assign utility values to health states, we can revisit our motor vehicle accident decision tree and replace the simple survival/death outcomes with utilities. This transforms the tree from a survival analysis into a quality-of-life analysis.</p>
+
+                    <h3>Revisiting the Motor Vehicle Accident Decision</h3>
+
+                    <p>Using the utilities we elicited earlier, let us populate the decision tree with the following values:</p>
+
+                    <table class="data-table" style="max-width: 500px; margin: 1rem auto;">
+                        <thead>
+                            <tr><th>Outcome</th><th>Utility</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Perfect health</td><td>1.00</td></tr>
+                            <tr><td>Successful reconstruction</td><td>0.90</td></tr>
+                            <tr><td>Life with amputation (primary)</td><td>0.80</td></tr>
+                            <tr><td>Failed recon → delayed amputation</td><td>0.65</td></tr>
+                            <tr><td>Death</td><td>0.00</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="graph-container">
+                        <h3>Interactive: Motor Vehicle Accident Decision Tree with Utilities</h3>
+                        <p>This decision tree shows the motor vehicle accident scenario with utility values at each terminal node. Adjust the utility values and probabilities using the controls below to see how the expected utility of each strategy changes.</p>
+                        <div id="decision-tree-viz"></div>
+                    </div>
+
+                    <h3>Calculating Expected Utility</h3>
+
+                    <p>We fold back the tree just as before, but now using utility values instead of simple survival probabilities.</p>
+
+                    <div class="step-box">
+                        <span class="step-num">1</span>
+                        <strong>Amputation branch:</strong>
+                        \[\text{EU}(\text{Amputation}) = 0.99 \times 0.80 + 0.01 \times 0 = 0.792\]
+                    </div>
+
+                    <div class="step-box">
+                        <span class="step-num">2</span>
+                        <strong>Reconstruction branch — first calculate the outcomes conditional on survival:</strong>
+                        \[\text{EU}(\text{Recon}|\text{Survive}) = 0.60 \times 0.90 + 0.40 \times 0.65 = 0.54 + 0.26 = 0.80\]
+                    </div>
+
+                    <div class="step-box">
+                        <span class="step-num">3</span>
+                        <strong>Reconstruction branch — incorporate surgical mortality:</strong>
+                        \[\text{EU}(\text{Reconstruction}) = 0.98 \times 0.80 + 0.02 \times 0 = 0.784\]
+                    </div>
+
+                    <div class="step-box">
+                        <span class="step-num">4</span>
+                        <strong>Compare:</strong> EU(Amputation) = 0.792 vs. EU(Reconstruction) = 0.784. With these particular utilities, amputation has a slightly higher expected utility. But the difference is small — and highly sensitive to the specific utility values assigned.
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>The Power of Utility Analysis</strong>
+                        <p>Notice how different this analysis is from a simple mortality comparison. By survival probability alone, amputation (99%) and reconstruction (98%) are nearly identical. But the utility analysis reveals that the <em>quality</em> of the outcomes — particularly the possibility of a failed reconstruction leading to a worse functional state — is what drives the decision. Different patients with different utility values could easily reach different optimal decisions.</p>
+                    </div>
+                </section>
+
+                <!-- Individual Variation -->
+                <section id="individual-variation">
+                    <h2>7.8 What Utilities Mean for Different Individuals</h2>
+
+                    <p>One of the most important features of utility measurement is that utilities are <strong>inherently subjective</strong>. Different individuals may assign very different utility values to the same health state, based on their own values, life circumstances, risk tolerance, and personal priorities.</p>
+
+                    <p>Consider three different patients facing the motor vehicle accident decision:</p>
+
+                    <div class="method-grid">
+                        <div class="method-card">
+                            <h4>Patient 1: The Marathon Runner</h4>
+                            <p>An avid marathon runner may place enormous value on having two functional legs. They might assign a relatively low utility to amputation (\(U = 0.60\)) and a high utility to successful reconstruction (\(U = 0.95\)). For this patient, reconstruction might be clearly preferred despite the risks.</p>
+                        </div>
+                        <div class="method-card">
+                            <h4>Patient 2: The Office Worker</h4>
+                            <p>A person whose daily life does not require high physical function might view amputation with a prosthetic as quite manageable (\(U = 0.85\)) and value reconstruction only slightly higher (\(U = 0.90\)). This patient might prefer the more predictable amputation outcome.</p>
+                        </div>
+                        <div class="method-card">
+                            <h4>Patient 3: The Risk-Averse Parent</h4>
+                            <p>A parent with young children may be especially averse to any risk of death, even if small. They might assign similar utilities to both outcomes but strongly prefer the option with lower surgical mortality, making amputation clearly preferred.</p>
+                        </div>
+                    </div>
+
+                    <p>These differences are not errors — they are a feature of the utility framework. The goal is not to find a single "correct" utility for amputation, but to understand how <em>this particular individual's</em> preferences should guide <em>their</em> decision. This makes utility-based analysis inherently patient-centered.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive: How Utility Values Change the Optimal Decision</h3>
+                        <p>Adjust the utility values for each outcome to see how different patient preferences can lead to different optimal strategies. Explore how sensitive the decision is to the specific utility assigned to each health state.</p>
+                        <div id="sensitivity-viz"></div>
+                    </div>
+
+                    <h3>Adaptation and Changing Utilities</h3>
+
+                    <p>An important phenomenon in health utility measurement is <strong>adaptation</strong>: individuals who actually live with a health condition often assign higher utility values to that condition than do healthy people imagining the condition. A person with a below-knee amputation who has adapted to life with a prosthetic may rate their quality of life much higher than a healthy person imagines they would. This raises important methodological questions about <em>whose</em> utilities should be used in a decision analysis — the patient's current experienced utilities, or the general public's hypothetical valuations.</p>
+                </section>
+
+                <!-- Comparing Methods -->
+                <section id="comparing-methods">
+                    <h2>7.9 Comparing Utility Elicitation Methods</h2>
+
+                    <p>The three main methods for eliciting health state utilities — standard gamble, time trade-off, and visual analog scale — generally produce different numerical values for the same health state. Understanding these differences is important for interpreting published utility data and for choosing appropriate methods in practice.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive: Utility Values Across Methods</h3>
+                        <p>This chart compares typical utility values obtained by different methods for the same health states. Notice the systematic pattern: standard gamble tends to produce the highest values, VAS the lowest, with TTO in between.</p>
+                        <div id="method-comparison-viz"></div>
+                    </div>
+
+                    <h3>Why Do Methods Differ?</h3>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Typical Values</th>
+                                <th>Why</th>
+                                <th>Strengths</th>
+                                <th>Limitations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Standard Gamble</strong></td>
+                                <td>Highest</td>
+                                <td>Risk aversion inflates values — people accept poor health states rather than gamble with death</td>
+                                <td>Theoretically grounded in expected utility theory; the "gold standard"</td>
+                                <td>Cognitively demanding; probability concept is hard; risk aversion biases results upward</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Time Trade-Off</strong></td>
+                                <td>Middle</td>
+                                <td>Trades time rather than mortality risk, reducing risk aversion effects</td>
+                                <td>Easier to understand than SG; involves a real choice/trade-off</td>
+                                <td>Time preference can bias results; assumes constant utility over time</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Visual Analog Scale</strong></td>
+                                <td>Lowest</td>
+                                <td>No trade-off or choice; people use the full scale, spreading values more than other methods</td>
+                                <td>Simple, fast, easy to administer in surveys</td>
+                                <td>Not choice-based; "end-aversion" bias; not a true utility measure</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="callout callout-key-point">
+                        <strong>The Systematic Ordering</strong>
+                        <p>For the same health state, we typically observe: \(U_{\text{SG}} > U_{\text{TTO}} > U_{\text{VAS}}\). This pattern holds across a wide range of health states and populations. The primary explanation is that the standard gamble involves a risk of death, and because most people are risk-averse, they will accept a fairly poor health state rather than take a gamble that might result in death — leading to higher utility values.</p>
+                    </div>
+                </section>
+
+                <!-- Practice Problems -->
+                <section id="practice">
+                    <h2>Practice Problems</h2>
+
+                    <div class="graph-container">
+                        <h3>Problem 1: Standard Gamble Calculation</h3>
+                        <p>A patient with chronic lower back pain is presented with a standard gamble. The gamble offers perfect health with probability \(p\) and death with probability \(1 - p\). The patient reports indifference at \(p^* = 0.85\).</p>
+
+                        <div class="step-box">
+                            <strong>a)</strong> What is the utility of chronic lower back pain for this patient?
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p>The utility equals the indifference probability: \(U(\text{back pain}) = p^* = 0.85\). The patient values life with chronic back pain at 85% of perfect health.</p>
+                        </details>
+
+                        <div class="step-box" style="margin-top: 1rem;">
+                            <strong>b)</strong> A second patient with the same condition reports indifference at \(p^* = 0.70\). What does this tell us about the two patients' preferences?
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p>The second patient assigns a lower utility (0.70 vs. 0.85) to chronic back pain, meaning they view the condition as having a greater impact on their quality of life. They are willing to accept a higher risk of death (30% vs. 15%) for a chance at perfect health. This could reflect differences in pain severity, coping ability, lifestyle impact, or risk tolerance.</p>
+                        </details>
+                    </div>
+
+                    <div class="graph-container">
+                        <h3>Problem 2: Time Trade-Off</h3>
+                        <p>A 50-year-old patient with moderate hearing loss is asked: "Would you prefer 20 more years with your current hearing loss, or \(x\) years in perfect health?" Through titration, the patient is indifferent at \(x = 17\) years.</p>
+
+                        <div class="step-box">
+                            <strong>a)</strong> Calculate the TTO utility of moderate hearing loss for this patient.
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p>\(U(\text{hearing loss}) = x/t = 17/20 = 0.85\). The patient values moderate hearing loss at 85% of perfect health — the same numerical utility as Patient 1's standard gamble result for back pain, even though the conditions and methods differ.</p>
+                        </details>
+
+                        <div class="step-box" style="margin-top: 1rem;">
+                            <strong>b)</strong> If a different patient with the same hearing loss reports indifference at \(x = 20\), what is their utility? What does this mean?
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p>\(U = 20/20 = 1.00\). This patient is not willing to give up any life years to eliminate their hearing loss, meaning they rate the condition as equivalent to perfect health. This might reflect successful adaptation to the hearing loss, use of hearing aids, or genuinely minimal impact on their quality of life.</p>
+                        </details>
+                    </div>
+
+                    <div class="graph-container">
+                        <h3>Problem 3: Decision Tree with Utilities</h3>
+                        <p>A patient with advanced knee arthritis must choose between total knee replacement and conservative management (physical therapy + medication). Use the following data:</p>
+
+                        <table class="data-table" style="max-width: 550px; margin: 1rem auto;">
+                            <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+                            <tbody>
+                                <tr><td>P(surgical success)</td><td>0.90</td></tr>
+                                <tr><td>P(surgical complication)</td><td>0.08</td></tr>
+                                <tr><td>P(surgical death)</td><td>0.02</td></tr>
+                                <tr><td>U(successful replacement)</td><td>0.90</td></tr>
+                                <tr><td>U(complication)</td><td>0.60</td></tr>
+                                <tr><td>U(conservative management)</td><td>0.70</td></tr>
+                                <tr><td>U(death)</td><td>0.00</td></tr>
+                            </tbody>
+                        </table>
+
+                        <div class="step-box">
+                            <strong>a)</strong> Calculate the expected utility of each strategy.
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p><strong>Knee replacement:</strong></p>
+                            <p>\[\text{EU} = 0.90 \times 0.90 + 0.08 \times 0.60 + 0.02 \times 0 = 0.81 + 0.048 + 0 = 0.858\]</p>
+                            <p><strong>Conservative management:</strong></p>
+                            <p>\[\text{EU} = 1.0 \times 0.70 = 0.70\]</p>
+                            <p>Knee replacement (EU = 0.858) is preferred over conservative management (EU = 0.70).</p>
+                        </details>
+
+                        <div class="step-box" style="margin-top: 1rem;">
+                            <strong>b)</strong> At what utility for conservative management would the patient be indifferent between the two strategies?
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p>Set EU(conservative) = EU(surgery): \(U(\text{conservative}) = 0.858\). If the patient values life with arthritis and conservative management at 0.858, the two strategies have equal expected utility. Any utility above 0.858 makes conservative management preferred.</p>
+                        </details>
+                    </div>
+                </section>
+
+                <!-- Glossary -->
+                <section id="glossary">
+                    <h2>Glossary</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Term</th><th>Definition</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Adaptation</strong></td><td>The phenomenon whereby individuals who live with a health condition often assign higher utility to that condition than healthy people imagining it, reflecting psychological adjustment to the condition.</td></tr>
+                            <tr><td><strong>Axioms of Expected Utility Theory</strong></td><td>The assumptions (completeness, transitivity, independence, continuity) under which a rational decision-maker's preferences can be represented by a utility function.</td></tr>
+                            <tr><td><strong>Completeness</strong></td><td>The axiom stating that for any two outcomes, the individual can express a preference or indifference — no two outcomes are incomparable.</td></tr>
+                            <tr><td><strong>Continuity</strong></td><td>The axiom stating that for any three ranked outcomes, there exists a probability mixture of the best and worst that is equivalent to the middle outcome.</td></tr>
+                            <tr><td><strong>Expected Utility</strong></td><td>The probability-weighted average of utilities across all possible outcomes of a strategy, analogous to expected value but using utility instead of monetary or survival outcomes.</td></tr>
+                            <tr><td><strong>Health-Related Quality of Life (HRQOL)</strong></td><td>A multidimensional concept encompassing physical, mental, emotional, and social functioning as they are affected by a health condition or its treatment.</td></tr>
+                            <tr><td><strong>Independence (Substitutability)</strong></td><td>The axiom stating that preferences between outcomes are unaffected by other outcomes that might occur with equal probability in both options.</td></tr>
+                            <tr><td><strong>Indifference Point</strong></td><td>The probability (in standard gamble) or time (in TTO) at which an individual cannot choose between two options, indicating equal perceived value.</td></tr>
+                            <tr><td><strong>Preference Weight</strong></td><td>A numerical value reflecting the desirability of a health state relative to perfect health and death, derived through choice-based elicitation methods.</td></tr>
+                            <tr><td><strong>Quality of Life</strong></td><td>An individual's overall well-being and functional capacity, encompassing physical, psychological, and social domains.</td></tr>
+                            <tr><td><strong>Risk Aversion</strong></td><td>The tendency to prefer a certain outcome over a risky gamble with the same expected value, leading to higher utility values in standard gamble elicitations.</td></tr>
+                            <tr><td><strong>Standard Gamble</strong></td><td>A utility elicitation method that asks individuals to choose between a certain intermediate health state and a gamble between perfect health and death, with the indifference probability equal to the utility.</td></tr>
+                            <tr><td><strong>Time Trade-Off (TTO)</strong></td><td>A utility elicitation method that asks how many years of life an individual would trade for perfect health, with \(U = x/t\) at the indifference point.</td></tr>
+                            <tr><td><strong>Titration</strong></td><td>The process of systematically adjusting a parameter (probability in SG, time in TTO) to converge on an individual's indifference point.</td></tr>
+                            <tr><td><strong>Transitivity</strong></td><td>The axiom stating that if A is preferred to B and B is preferred to C, then A must be preferred to C.</td></tr>
+                            <tr><td><strong>Utility</strong></td><td>A number representing the value an individual places on a health state, typically measured on a scale from 0 (death) to 1 (perfect health).</td></tr>
+                            <tr><td><strong>Utility Function</strong></td><td>A mathematical function that assigns a real number to each possible outcome, representing an individual's preferences in a way consistent with expected utility theory.</td></tr>
+                            <tr><td><strong>Utility Scale</strong></td><td>The conventional scale for health utilities anchored at 0 (death) and 1 (perfect health). Some health states may have utilities below 0 (worse than death).</td></tr>
+                            <tr><td><strong>Visual Analog Scale (VAS)</strong></td><td>A simple rating method where individuals place health states on a line from 0 to 100, providing a valuation (though not a true utility) of the health state.</td></tr>
+                            <tr><td><strong>Von Neumann–Morgenstern Utility</strong></td><td>The formal utility theory (1944) showing that if preferences satisfy certain axioms, they can be represented by a utility function, and the rational choice is to maximize expected utility.</td></tr>
+                            <tr><td><strong>Well-being</strong></td><td>A broad concept encompassing an individual's overall life satisfaction, happiness, and fulfillment, of which health-related quality of life is one component.</td></tr>
+                        </tbody>
+                    </table>
                 </section>
 
                 <!-- Chapter Summary -->
                 <section class="chapter-summary">
                     <h2>Chapter Summary</h2>
-                    <p>[Summary to be written: synthesize key concepts about measuring health utilities, incorporating preferences into decisions, and understanding how individual values affect optimal choices]</p>
+                    <p>Health decisions often involve outcomes that differ in quality of life, not just survival. <strong>Utilities</strong> provide a preference-based measure of health state value on a 0–1 scale. The <strong>standard gamble</strong> is the theoretically grounded "gold standard," directly rooted in expected utility theory — the utility equals the probability of perfect health at which the individual is indifferent between a certain health state and a gamble. The <strong>time trade-off</strong> asks how many life years one would sacrifice for perfect health, while the <strong>visual analog scale</strong> provides a simple but less rigorous rating. These methods systematically produce different values (SG > TTO > VAS) due to risk aversion and other factors. By replacing simple outcomes with utilities in decision trees, we can identify strategies that maximize quality-adjusted well-being rather than just survival. In the next chapter, we extend these individual-level concepts to population health by introducing quality-adjusted life years (QALYs) and disability-adjusted life years (DALYs).</p>
                 </section>
 
                 <!-- Chapter Navigation -->
                 <nav class="chapter-nav">
                     <div class="nav-prev">
                         <span class="nav-label">Previous:</span>
-                        <a href="ch06-screening-diagnostic-strategies.html" class="nav-link">Chapter 6: Screening and Diagnostic Strategies</a>
+                        <a href="ch06-screening-diagnostic-strategies.html" class="nav-link">Chapter 6: Screening &amp; Diagnostic Strategies</a>
                     </div>
                     <div class="nav-next">
                         <span class="nav-label">Next:</span>
@@ -178,6 +629,670 @@
         </div>
     </div>
 
+    <!-- D3 Visualizations -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // ============================================================
+        // VISUALIZATION 1: Interactive Utility Scale
+        // ============================================================
+        (function() {
+            const container = d3.select('#utility-scale-viz');
+            const width = Math.min(container.node().getBoundingClientRect().width, 700);
+
+            const healthStates = [
+                { name: 'Death', value: 0, color: '#e53e3e', fixed: true },
+                { name: 'Severe disability', value: 0.30, color: '#c05621' },
+                { name: 'Amputation', value: 0.80, color: '#2b6cb0' },
+                { name: 'Mild chronic pain', value: 0.88, color: '#2f855a' },
+                { name: 'Perfect health', value: 1.0, color: '#276749', fixed: true }
+            ];
+
+            const margin = { left: 40, right: 40 };
+            const barWidth = width - margin.left - margin.right;
+
+            // Scale bar
+            const scaleDiv = container.append('div').style('position', 'relative').style('margin', '0 auto').style('width', width + 'px');
+
+            const bar = scaleDiv.append('div')
+                .style('position', 'relative')
+                .style('margin', '30px ' + margin.left + 'px 10px ' + margin.left + 'px')
+                .style('height', '24px')
+                .style('background', 'linear-gradient(to right, #e53e3e, #ecc94b, #48bb78, #276749)')
+                .style('border-radius', '12px')
+                .style('box-shadow', 'inset 0 2px 4px rgba(0,0,0,0.1)');
+
+            // Labels row
+            const labelsDiv = scaleDiv.append('div')
+                .style('position', 'relative')
+                .style('margin', '0 ' + margin.left + 'px')
+                .style('height', '0px');
+
+            const scaleLabels = scaleDiv.append('div')
+                .style('display', 'flex')
+                .style('justify-content', 'space-between')
+                .style('margin', '8px ' + margin.left + 'px 0 ' + margin.left + 'px')
+                .style('font-size', '0.8rem')
+                .style('color', '#718096');
+            scaleLabels.append('span').text('0 — Death');
+            scaleLabels.append('span').text('1 — Perfect Health');
+
+            // Markers
+            const markers = bar.selectAll('.marker')
+                .data(healthStates)
+                .enter()
+                .append('div')
+                .style('position', 'absolute')
+                .style('top', '-6px')
+                .style('width', '16px')
+                .style('height', '36px')
+                .style('background', d => d.color)
+                .style('border-radius', '8px')
+                .style('border', '2px solid white')
+                .style('box-shadow', '0 2px 4px rgba(0,0,0,0.2)')
+                .style('cursor', d => d.fixed ? 'default' : 'ew-resize')
+                .style('left', d => (d.value * barWidth - 8) + 'px')
+                .style('z-index', 2);
+
+            // Tooltip labels
+            const tooltips = bar.selectAll('.tooltip-label')
+                .data(healthStates)
+                .enter()
+                .append('div')
+                .style('position', 'absolute')
+                .style('top', '-28px')
+                .style('font-size', '0.72rem')
+                .style('font-weight', '700')
+                .style('white-space', 'nowrap')
+                .style('color', d => d.color)
+                .style('pointer-events', 'none')
+                .text(d => d.name + ' (' + d.value.toFixed(2) + ')')
+                .each(function(d) {
+                    const tw = this.getBoundingClientRect().width;
+                    d3.select(this).style('left', (d.value * barWidth - tw / 2) + 'px');
+                });
+
+            // Drag behavior
+            const drag = d3.drag()
+                .on('drag', function(event, d) {
+                    if (d.fixed) return;
+                    const newX = Math.max(0, Math.min(barWidth, event.x));
+                    d.value = Math.round((newX / barWidth) * 100) / 100;
+                    d.value = Math.max(0.05, Math.min(0.99, d.value));
+                    d3.select(this).style('left', (d.value * barWidth - 8) + 'px');
+
+                    tooltips.filter(t => t === d)
+                        .text(d.name + ' (' + d.value.toFixed(2) + ')')
+                        .each(function() {
+                            const tw = this.getBoundingClientRect().width;
+                            d3.select(this).style('left', (d.value * barWidth - tw / 2) + 'px');
+                        });
+                });
+
+            markers.call(drag);
+
+            container.append('p')
+                .style('font-size', '0.85rem')
+                .style('color', '#718096')
+                .style('text-align', 'center')
+                .style('margin-top', '0.5rem')
+                .text('Drag the colored markers to explore where different health states fall on the utility scale.');
+        })();
+
+        // ============================================================
+        // VISUALIZATION 2: Interactive Standard Gamble
+        // ============================================================
+        (function() {
+            const container = d3.select('#standard-gamble-viz');
+
+            const controls = container.append('div').attr('class', 'input-group');
+
+            const pGroup = controls.append('div');
+            pGroup.append('label').html('Probability of Perfect Health (p): <span class="range-value" id="sg-p-val">0.80</span>');
+            pGroup.append('input').attr('type', 'range').attr('id', 'sg-p-slider')
+                .attr('min', '0').attr('max', '100').attr('value', '80').style('width', '100%');
+
+            const stateGroup = controls.append('div');
+            stateGroup.append('label').text('Health state being valued:');
+            const stateSelect = stateGroup.append('select').attr('id', 'sg-state-select')
+                .style('width', '100%').style('padding', '0.4rem').style('border-radius', '4px').style('border', '1px solid #cbd5e0');
+            stateSelect.append('option').attr('value', 'Below-knee amputation').text('Below-knee amputation');
+            stateSelect.append('option').attr('value', 'Chronic back pain').text('Chronic back pain');
+            stateSelect.append('option').attr('value', 'Moderate hearing loss').text('Moderate hearing loss');
+            stateSelect.append('option').attr('value', 'Mild arthritis').text('Mild arthritis');
+
+            // Visual display
+            const display = container.append('div').attr('class', 'gamble-layout');
+
+            const certainBox = display.append('div').attr('class', 'gamble-box certain');
+            certainBox.append('div').style('font-weight', '700').style('margin-bottom', '0.3rem').text('Certain Outcome');
+            certainBox.append('div').attr('id', 'sg-certain-label').text('Below-knee amputation');
+            certainBox.append('div').style('font-size', '0.85rem').style('margin-top', '0.5rem').style('color', '#718096').text('100% chance');
+
+            display.append('div').attr('class', 'gamble-vs').text('vs.');
+
+            const lotteryBox = display.append('div').attr('class', 'gamble-box lottery');
+            lotteryBox.append('div').style('font-weight', '700').style('margin-bottom', '0.3rem').text('The Gamble');
+            lotteryBox.append('div').attr('id', 'sg-lottery-good').html('<span style="color:#276749">Perfect health</span>: <strong id="sg-p-good">80%</strong>');
+            lotteryBox.append('div').attr('id', 'sg-lottery-bad').html('<span style="color:#e53e3e">Death</span>: <strong id="sg-p-bad">20%</strong>');
+
+            // Result
+            const result = container.append('div').style('text-align', 'center').style('margin-top', '1rem')
+                .style('padding', '1rem').style('background', 'var(--color-primary-light)').style('border-radius', '8px');
+            result.append('div').style('font-size', '0.9rem').style('color', '#718096').text('If you are indifferent at this probability:');
+            result.append('div').attr('id', 'sg-utility-result').attr('class', 'prob-display').text('U = 0.80');
+
+            // Update function
+            function updateSG() {
+                const p = +document.getElementById('sg-p-slider').value / 100;
+                const state = document.getElementById('sg-state-select').value;
+                document.getElementById('sg-p-val').textContent = p.toFixed(2);
+                document.getElementById('sg-certain-label').textContent = state;
+                document.getElementById('sg-p-good').textContent = (p * 100).toFixed(0) + '%';
+                document.getElementById('sg-p-bad').textContent = ((1 - p) * 100).toFixed(0) + '%';
+                document.getElementById('sg-utility-result').textContent = 'U(' + state + ') = ' + p.toFixed(2);
+            }
+
+            document.getElementById('sg-p-slider').addEventListener('input', updateSG);
+            document.getElementById('sg-state-select').addEventListener('change', updateSG);
+        })();
+
+        // ============================================================
+        // VISUALIZATION 3: Time Trade-Off Interactive
+        // ============================================================
+        (function() {
+            const container = d3.select('#tto-viz');
+
+            const controls = container.append('div').attr('class', 'input-group');
+
+            const tGroup = controls.append('div');
+            tGroup.append('label').html('Years in health state (t): <span class="range-value" id="tto-t-val">10</span>');
+            tGroup.append('input').attr('type', 'range').attr('id', 'tto-t-slider')
+                .attr('min', '5').attr('max', '30').attr('value', '10').style('width', '100%');
+
+            const xGroup = controls.append('div');
+            xGroup.append('label').html('Years in perfect health (x): <span class="range-value" id="tto-x-val">8</span>');
+            xGroup.append('input').attr('type', 'range').attr('id', 'tto-x-slider')
+                .attr('min', '0').attr('max', '30').attr('value', '8').style('width', '100%');
+
+            // Visual bars
+            const barsDiv = container.append('div').attr('class', 'tto-layout');
+
+            const optA = barsDiv.append('div').attr('class', 'tto-option');
+            optA.append('h4').style('color', 'var(--color-accent-dark)').text('Option A: Health State');
+            optA.append('div').attr('class', 'tto-bar').style('background', '#e2e8f0')
+                .append('div').attr('class', 'tto-fill').attr('id', 'tto-bar-a')
+                .style('background', '#b7791f').style('width', '100%').text('10 years');
+
+            const optB = barsDiv.append('div').attr('class', 'tto-option');
+            optB.append('h4').style('color', 'var(--color-primary-dark)').text('Option B: Perfect Health');
+            optB.append('div').attr('class', 'tto-bar').style('background', '#e2e8f0')
+                .append('div').attr('class', 'tto-fill').attr('id', 'tto-bar-b')
+                .style('background', '#276749').style('width', '80%').text('8 years');
+
+            // Result
+            const result = container.append('div').style('text-align', 'center').style('margin-top', '1rem')
+                .style('padding', '1rem').style('background', 'var(--color-primary-light)').style('border-radius', '8px');
+            result.append('div').style('font-size', '0.9rem').style('color', '#718096').text('At indifference:');
+            result.append('div').attr('id', 'tto-result').attr('class', 'prob-display').text('U = 8/10 = 0.80');
+
+            function updateTTO() {
+                const t = +document.getElementById('tto-t-slider').value;
+                let x = +document.getElementById('tto-x-slider').value;
+                if (x > t) { x = t; document.getElementById('tto-x-slider').value = t; }
+                document.getElementById('tto-x-slider').max = t;
+                document.getElementById('tto-t-val').textContent = t;
+                document.getElementById('tto-x-val').textContent = x;
+
+                document.getElementById('tto-bar-a').style.width = '100%';
+                document.getElementById('tto-bar-a').textContent = t + ' years';
+                document.getElementById('tto-bar-b').style.width = (x / t * 100) + '%';
+                document.getElementById('tto-bar-b').textContent = x + ' years';
+
+                const u = t > 0 ? (x / t) : 0;
+                document.getElementById('tto-result').textContent = 'U = ' + x + '/' + t + ' = ' + u.toFixed(2);
+            }
+
+            document.getElementById('tto-t-slider').addEventListener('input', updateTTO);
+            document.getElementById('tto-x-slider').addEventListener('input', updateTTO);
+        })();
+
+        // ============================================================
+        // VISUALIZATION 4: Visual Analog Scale
+        // ============================================================
+        (function() {
+            const container = d3.select('#vas-viz');
+            const width = Math.min(container.node().getBoundingClientRect().width, 600);
+            const margin = { left: 40, right: 40 };
+            const barW = width - margin.left - margin.right;
+
+            const wrapper = container.append('div').style('position', 'relative').style('width', width + 'px').style('margin', '0 auto');
+
+            // VAS bar
+            const bar = wrapper.append('div')
+                .style('position', 'relative')
+                .style('margin', '20px ' + margin.left + 'px 10px ' + margin.left + 'px')
+                .style('height', '40px')
+                .style('background', 'linear-gradient(to right, #e53e3e, #ecc94b 30%, #48bb78 70%, #276749)')
+                .style('border-radius', '20px')
+                .style('cursor', 'pointer')
+                .style('box-shadow', 'inset 0 2px 6px rgba(0,0,0,0.12)');
+
+            // Marker
+            const marker = bar.append('div')
+                .style('position', 'absolute')
+                .style('top', '-5px')
+                .style('left', (0.75 * barW - 14) + 'px')
+                .style('width', '28px')
+                .style('height', '50px')
+                .style('background', 'var(--color-primary-dark)')
+                .style('border-radius', '14px')
+                .style('border', '3px solid white')
+                .style('box-shadow', '0 2px 8px rgba(0,0,0,0.3)')
+                .style('cursor', 'ew-resize')
+                .style('z-index', '2');
+
+            // Labels
+            const labels = wrapper.append('div')
+                .style('display', 'flex')
+                .style('justify-content', 'space-between')
+                .style('margin', '4px ' + margin.left + 'px 0 ' + margin.left + 'px')
+                .style('font-size', '0.8rem')
+                .style('color', '#718096');
+            labels.append('span').text('0 — Death / Worst');
+            labels.append('span').text('100 — Perfect Health');
+
+            // Result
+            const result = wrapper.append('div').style('text-align', 'center').style('margin-top', '0.75rem')
+                .style('font-size', '1.5rem').style('font-weight', '800').style('color', 'var(--color-primary-dark)');
+            result.text('VAS Score: 75');
+
+            let currentVal = 0.75;
+
+            function updateFromX(clientX) {
+                const rect = bar.node().getBoundingClientRect();
+                let frac = (clientX - rect.left) / rect.width;
+                frac = Math.max(0, Math.min(1, frac));
+                currentVal = Math.round(frac * 100) / 100;
+                marker.style('left', (frac * barW - 14) + 'px');
+                result.text('VAS Score: ' + Math.round(currentVal * 100));
+            }
+
+            bar.on('click', function(event) { updateFromX(event.clientX); });
+
+            const dragVAS = d3.drag()
+                .on('drag', function(event) {
+                    const rect = bar.node().getBoundingClientRect();
+                    updateFromX(event.sourceEvent.clientX);
+                });
+            marker.call(dragVAS);
+        })();
+
+        // ============================================================
+        // VISUALIZATION 5: Decision Tree with Utilities
+        // ============================================================
+        (function() {
+            const container = d3.select('#decision-tree-viz');
+            const fullWidth = Math.min(container.node().getBoundingClientRect().width, 780);
+            const fullHeight = 420;
+            const margin = { top: 20, right: 120, bottom: 20, left: 30 };
+            const w = fullWidth - margin.left - margin.right;
+            const h = fullHeight - margin.top - margin.bottom;
+
+            // Controls
+            const controls = container.append('div').attr('class', 'input-group');
+
+            const c1 = controls.append('div');
+            c1.append('label').html('U(Amputation): <span class="range-value" id="dt-u-amp-val">0.80</span>');
+            c1.append('input').attr('type', 'range').attr('id', 'dt-u-amp').attr('min', '0').attr('max', '100').attr('value', '80');
+
+            const c2 = controls.append('div');
+            c2.append('label').html('U(Successful Recon): <span class="range-value" id="dt-u-recon-val">0.90</span>');
+            c2.append('input').attr('type', 'range').attr('id', 'dt-u-recon').attr('min', '0').attr('max', '100').attr('value', '90');
+
+            const c3 = controls.append('div');
+            c3.append('label').html('U(Failed Recon): <span class="range-value" id="dt-u-fail-val">0.65</span>');
+            c3.append('input').attr('type', 'range').attr('id', 'dt-u-fail').attr('min', '0').attr('max', '100').attr('value', '65');
+
+            // SVG
+            const svg = container.append('svg')
+                .attr('width', fullWidth).attr('height', fullHeight)
+                .attr('viewBox', '0 0 ' + fullWidth + ' ' + fullHeight);
+            const g = svg.append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+            // Results
+            const resultsDiv = container.append('div').style('display', 'grid')
+                .style('grid-template-columns', '1fr 1fr').style('gap', '1rem').style('margin-top', '0.5rem');
+
+            const ampResult = resultsDiv.append('div').attr('class', 'method-card').style('text-align', 'center');
+            ampResult.append('h4').text('Amputation');
+            ampResult.append('div').attr('id', 'dt-eu-amp').style('font-size', '1.3rem').style('font-weight', '800')
+                .style('color', 'var(--color-primary-dark)').text('EU = 0.792');
+
+            const reconResult = resultsDiv.append('div').attr('class', 'method-card').style('text-align', 'center');
+            reconResult.append('h4').text('Reconstruction');
+            reconResult.append('div').attr('id', 'dt-eu-recon').style('font-size', '1.3rem').style('font-weight', '800')
+                .style('color', 'var(--color-primary-dark)').text('EU = 0.784');
+
+            const recDiv = container.append('div').attr('id', 'dt-recommendation')
+                .style('text-align', 'center').style('margin-top', '0.5rem')
+                .style('padding', '0.5rem').style('font-weight', '700').style('border-radius', '6px')
+                .style('background', 'var(--color-primary-light)').style('color', 'var(--color-primary-dark)');
+            recDiv.text('Amputation preferred (EU: 0.792 vs 0.784)');
+
+            function drawTree() {
+                const uAmp = +document.getElementById('dt-u-amp').value / 100;
+                const uRecon = +document.getElementById('dt-u-recon').value / 100;
+                const uFail = +document.getElementById('dt-u-fail').value / 100;
+
+                document.getElementById('dt-u-amp-val').textContent = uAmp.toFixed(2);
+                document.getElementById('dt-u-recon-val').textContent = uRecon.toFixed(2);
+                document.getElementById('dt-u-fail-val').textContent = uFail.toFixed(2);
+
+                // Probabilities
+                const pAmpSurv = 0.99, pAmpDie = 0.01;
+                const pReconSurv = 0.98, pReconDie = 0.02;
+                const pSuccess = 0.60, pFailure = 0.40;
+
+                // Expected utilities
+                const euAmp = pAmpSurv * uAmp + pAmpDie * 0;
+                const euReconSurv = pSuccess * uRecon + pFailure * uFail;
+                const euReconTotal = pReconSurv * euReconSurv + pReconDie * 0;
+
+                document.getElementById('dt-eu-amp').textContent = 'EU = ' + euAmp.toFixed(3);
+                document.getElementById('dt-eu-recon').textContent = 'EU = ' + euReconTotal.toFixed(3);
+
+                const better = euAmp >= euReconTotal ? 'Amputation' : 'Reconstruction';
+                const diff = Math.abs(euAmp - euReconTotal);
+                recDiv.text(better + ' preferred (EU: ' + Math.max(euAmp, euReconTotal).toFixed(3) + ' vs ' + Math.min(euAmp, euReconTotal).toFixed(3) + ')');
+
+                if (euAmp > euReconTotal) {
+                    ampResult.style('border-color', 'var(--color-primary)').style('background', 'var(--color-primary-light)');
+                    reconResult.style('border-color', 'var(--color-neutral-200)').style('background', 'white');
+                } else if (euReconTotal > euAmp) {
+                    reconResult.style('border-color', 'var(--color-primary)').style('background', 'var(--color-primary-light)');
+                    ampResult.style('border-color', 'var(--color-neutral-200)').style('background', 'white');
+                } else {
+                    ampResult.style('border-color', '#b7791f').style('background', '#fffff0');
+                    reconResult.style('border-color', '#b7791f').style('background', '#fffff0');
+                }
+
+                // Draw tree
+                g.selectAll('*').remove();
+
+                const nodes = [
+                    { id: 'root', x: 0, y: h / 2, type: 'decision', label: 'MVA Patient' },
+                    { id: 'amp', x: w * 0.28, y: h * 0.22, type: 'chance', label: 'Amputation' },
+                    { id: 'recon', x: w * 0.28, y: h * 0.78, type: 'chance', label: 'Reconstruction' },
+                    { id: 'amp-surv', x: w * 0.62, y: h * 0.10, type: 'terminal', label: 'Survives (amputation)', util: uAmp, prob: pAmpSurv },
+                    { id: 'amp-die', x: w * 0.62, y: h * 0.34, type: 'terminal', label: 'Dies', util: 0, prob: pAmpDie },
+                    { id: 'recon-surv', x: w * 0.62, y: h * 0.62, type: 'chance', label: 'Survives', prob: pReconSurv },
+                    { id: 'recon-die', x: w * 0.62, y: h * 0.94, type: 'terminal', label: 'Dies', util: 0, prob: pReconDie },
+                    { id: 'recon-success', x: w * 0.88, y: h * 0.50, type: 'terminal', label: 'Success', util: uRecon, prob: pSuccess },
+                    { id: 'recon-fail', x: w * 0.88, y: h * 0.74, type: 'terminal', label: 'Failure → Amputation', util: uFail, prob: pFailure }
+                ];
+
+                const edges = [
+                    { from: 'root', to: 'amp' }, { from: 'root', to: 'recon' },
+                    { from: 'amp', to: 'amp-surv' }, { from: 'amp', to: 'amp-die' },
+                    { from: 'recon', to: 'recon-surv' }, { from: 'recon', to: 'recon-die' },
+                    { from: 'recon-surv', to: 'recon-success' }, { from: 'recon-surv', to: 'recon-fail' }
+                ];
+
+                const nodeMap = {};
+                nodes.forEach(n => nodeMap[n.id] = n);
+
+                // Draw edges
+                edges.forEach(e => {
+                    const from = nodeMap[e.from], to = nodeMap[e.to];
+                    g.append('line')
+                        .attr('x1', from.x).attr('y1', from.y)
+                        .attr('x2', to.x).attr('y2', to.y)
+                        .attr('stroke', '#a0aec0').attr('stroke-width', 2);
+
+                    // Branch label (probability)
+                    if (to.prob !== undefined) {
+                        const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+                        const bg = g.append('rect').attr('fill', 'white').attr('rx', 3);
+                        const txt = g.append('text')
+                            .attr('x', mx).attr('y', my - 2)
+                            .attr('text-anchor', 'middle').attr('font-size', '0.72rem')
+                            .attr('fill', '#718096')
+                            .text('p=' + to.prob.toFixed(2));
+                        const bb = txt.node().getBBox();
+                        bg.attr('x', bb.x - 3).attr('y', bb.y - 1).attr('width', bb.width + 6).attr('height', bb.height + 2);
+                    }
+                });
+
+                // Draw nodes
+                nodes.forEach(n => {
+                    if (n.type === 'decision') {
+                        g.append('rect').attr('x', n.x - 10).attr('y', n.y - 10)
+                            .attr('width', 20).attr('height', 20)
+                            .attr('fill', 'var(--color-primary)').attr('stroke', 'var(--color-primary-dark)').attr('stroke-width', 2);
+                    } else if (n.type === 'chance') {
+                        g.append('circle').attr('cx', n.x).attr('cy', n.y).attr('r', 10)
+                            .attr('fill', '#e53e3e').attr('stroke', '#c53030').attr('stroke-width', 2);
+                    } else {
+                        g.append('polygon')
+                            .attr('points', (n.x) + ',' + (n.y - 8) + ' ' + (n.x + 14) + ',' + (n.y) + ' ' + (n.x) + ',' + (n.y + 8))
+                            .attr('fill', '#2b6cb0').attr('stroke', '#2c5282').attr('stroke-width', 1.5);
+
+                        // Utility label
+                        const bg2 = g.append('rect').attr('fill', 'white').attr('rx', 3).attr('opacity', 0.9);
+                        const uTxt = g.append('text')
+                            .attr('x', n.x + 20).attr('y', n.y + 4)
+                            .attr('font-size', '0.8rem').attr('font-weight', '700')
+                            .attr('fill', n.util > 0 ? '#276749' : '#e53e3e')
+                            .text('U=' + n.util.toFixed(2));
+                        const ubb = uTxt.node().getBBox();
+                        bg2.attr('x', ubb.x - 2).attr('y', ubb.y - 1).attr('width', ubb.width + 4).attr('height', ubb.height + 2);
+                    }
+
+                    // Node label
+                    const labelY = n.type === 'terminal' ? n.y + 18 : n.y - 16;
+                    const bg3 = g.append('rect').attr('fill', 'white').attr('rx', 2).attr('opacity', 0.85);
+                    const lbl = g.append('text')
+                        .attr('x', n.x).attr('y', labelY)
+                        .attr('text-anchor', 'middle').attr('font-size', '0.72rem')
+                        .attr('fill', '#4a5568')
+                        .text(n.label);
+                    const lbb = lbl.node().getBBox();
+                    bg3.attr('x', lbb.x - 2).attr('y', lbb.y - 1).attr('width', lbb.width + 4).attr('height', lbb.height + 2);
+                });
+            }
+
+            drawTree();
+            ['dt-u-amp', 'dt-u-recon', 'dt-u-fail'].forEach(id => {
+                document.getElementById(id).addEventListener('input', drawTree);
+            });
+        })();
+
+        // ============================================================
+        // VISUALIZATION 6: Sensitivity — Utility variation
+        // ============================================================
+        (function() {
+            const container = d3.select('#sensitivity-viz');
+            const fullWidth = Math.min(container.node().getBoundingClientRect().width, 700);
+            const fullHeight = 300;
+            const margin = { top: 30, right: 30, bottom: 50, left: 60 };
+
+            const controls = container.append('div').attr('class', 'input-group');
+
+            const c1 = controls.append('div');
+            c1.append('label').html('U(Successful Recon): <span class="range-value" id="sens-u-recon-val">0.90</span>');
+            c1.append('input').attr('type', 'range').attr('id', 'sens-u-recon').attr('min', '0').attr('max', '100').attr('value', '90');
+
+            const c2 = controls.append('div');
+            c2.append('label').html('U(Failed Recon): <span class="range-value" id="sens-u-fail-val">0.65</span>');
+            c2.append('input').attr('type', 'range').attr('id', 'sens-u-fail').attr('min', '0').attr('max', '100').attr('value', '65');
+
+            const svg = container.append('svg')
+                .attr('width', fullWidth).attr('height', fullHeight)
+                .attr('viewBox', '0 0 ' + fullWidth + ' ' + fullHeight);
+            const g = svg.append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+            const plotW = fullWidth - margin.left - margin.right;
+            const plotH = fullHeight - margin.top - margin.bottom;
+
+            const x = d3.scaleLinear().domain([0, 1]).range([0, plotW]);
+            const y = d3.scaleLinear().domain([0, 1]).range([plotH, 0]);
+
+            g.append('g').attr('transform', 'translate(0,' + plotH + ')').call(d3.axisBottom(x).ticks(10));
+            g.append('g').call(d3.axisLeft(y).ticks(10));
+
+            g.append('text').attr('x', plotW / 2).attr('y', plotH + 40)
+                .attr('text-anchor', 'middle').attr('font-size', '0.85rem').text('U(Amputation)');
+            g.append('text').attr('transform', 'rotate(-90)')
+                .attr('x', -plotH / 2).attr('y', -45)
+                .attr('text-anchor', 'middle').attr('font-size', '0.85rem').text('Expected Utility');
+
+            const ampLine = g.append('line').attr('stroke', '#2b6cb0').attr('stroke-width', 2.5);
+            const reconLine = g.append('line').attr('stroke', '#e53e3e').attr('stroke-width', 2.5).attr('stroke-dasharray', '6,3');
+            const crossDot = g.append('circle').attr('r', 6).attr('fill', '#b7791f').attr('stroke', 'white').attr('stroke-width', 2);
+            const crossLabel = g.append('text').attr('font-size', '0.75rem').attr('font-weight', '700').attr('fill', '#b7791f');
+
+            // Legend
+            const leg = g.append('g').attr('transform', 'translate(' + (plotW - 160) + ', 5)');
+            leg.append('line').attr('x1', 0).attr('x2', 20).attr('y1', 0).attr('y2', 0).attr('stroke', '#2b6cb0').attr('stroke-width', 2.5);
+            leg.append('text').attr('x', 25).attr('y', 4).attr('font-size', '0.75rem').text('EU(Amputation)');
+            leg.append('line').attr('x1', 0).attr('x2', 20).attr('y1', 18).attr('y2', 18).attr('stroke', '#e53e3e').attr('stroke-width', 2.5).attr('stroke-dasharray', '6,3');
+            leg.append('text').attr('x', 25).attr('y', 22).attr('font-size', '0.75rem').text('EU(Reconstruction)');
+
+            function updateSens() {
+                const uRecon = +document.getElementById('sens-u-recon').value / 100;
+                const uFailRecon = +document.getElementById('sens-u-fail').value / 100;
+                document.getElementById('sens-u-recon-val').textContent = uRecon.toFixed(2);
+                document.getElementById('sens-u-fail-val').textContent = uFailRecon.toFixed(2);
+
+                // EU(Amp) = 0.99 * uAmp (varies with x-axis)
+                // EU(Recon) = 0.98 * (0.6 * uRecon + 0.4 * uFail)
+                const euRecon = 0.98 * (0.6 * uRecon + 0.4 * uFailRecon);
+
+                // Line for amputation: from (0, 0) to (1, 0.99)
+                ampLine.attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(1)).attr('y2', y(0.99));
+
+                // Line for reconstruction: horizontal at euRecon
+                reconLine.attr('x1', x(0)).attr('y1', y(euRecon)).attr('x2', x(1)).attr('y2', y(euRecon));
+
+                // Crossover: 0.99 * uAmp = euRecon => uAmp = euRecon / 0.99
+                const crossUAmp = euRecon / 0.99;
+                if (crossUAmp >= 0 && crossUAmp <= 1) {
+                    crossDot.attr('cx', x(crossUAmp)).attr('cy', y(euRecon)).style('display', null);
+                    crossLabel.attr('x', x(crossUAmp) + 8).attr('y', y(euRecon) - 8)
+                        .text('Threshold: U(Amp) = ' + crossUAmp.toFixed(2)).style('display', null);
+                } else {
+                    crossDot.style('display', 'none');
+                    crossLabel.style('display', 'none');
+                }
+            }
+
+            updateSens();
+            ['sens-u-recon', 'sens-u-fail'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateSens);
+            });
+        })();
+
+        // ============================================================
+        // VISUALIZATION 7: Method Comparison Chart
+        // ============================================================
+        (function() {
+            const container = d3.select('#method-comparison-viz');
+            const fullWidth = Math.min(container.node().getBoundingClientRect().width, 650);
+            const fullHeight = 320;
+            const margin = { top: 30, right: 30, bottom: 80, left: 60 };
+
+            const svg = container.append('svg')
+                .attr('width', fullWidth).attr('height', fullHeight)
+                .attr('viewBox', '0 0 ' + fullWidth + ' ' + fullHeight);
+            const g = svg.append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+            const plotW = fullWidth - margin.left - margin.right;
+            const plotH = fullHeight - margin.top - margin.bottom;
+
+            const states = ['Amputation', 'Chronic Pain', 'Hearing Loss', 'Mild Arthritis'];
+            const methods = ['SG', 'TTO', 'VAS'];
+            const colors = { SG: '#276749', TTO: '#2b6cb0', VAS: '#b7791f' };
+
+            const data = [
+                { state: 'Amputation', SG: 0.82, TTO: 0.76, VAS: 0.65 },
+                { state: 'Chronic Pain', SG: 0.88, TTO: 0.81, VAS: 0.68 },
+                { state: 'Hearing Loss', SG: 0.92, TTO: 0.87, VAS: 0.78 },
+                { state: 'Mild Arthritis', SG: 0.95, TTO: 0.91, VAS: 0.84 }
+            ];
+
+            const x0 = d3.scaleBand().domain(states).range([0, plotW]).padding(0.3);
+            const x1 = d3.scaleBand().domain(methods).range([0, x0.bandwidth()]).padding(0.08);
+            const y = d3.scaleLinear().domain([0, 1]).range([plotH, 0]);
+
+            g.append('g').attr('transform', 'translate(0,' + plotH + ')')
+                .call(d3.axisBottom(x0))
+                .selectAll('text').attr('transform', 'rotate(-20)').style('text-anchor', 'end');
+            g.append('g').call(d3.axisLeft(y).ticks(5));
+            g.append('text').attr('transform', 'rotate(-90)')
+                .attr('x', -plotH / 2).attr('y', -45)
+                .attr('text-anchor', 'middle').attr('font-size', '0.85rem').text('Utility Value');
+
+            data.forEach(d => {
+                methods.forEach(m => {
+                    g.append('rect')
+                        .attr('x', x0(d.state) + x1(m))
+                        .attr('y', y(d[m]))
+                        .attr('width', x1.bandwidth())
+                        .attr('height', plotH - y(d[m]))
+                        .attr('fill', colors[m])
+                        .attr('rx', 2)
+                        .attr('opacity', 0.85);
+
+                    g.append('text')
+                        .attr('x', x0(d.state) + x1(m) + x1.bandwidth() / 2)
+                        .attr('y', y(d[m]) - 4)
+                        .attr('text-anchor', 'middle')
+                        .attr('font-size', '0.65rem')
+                        .attr('font-weight', '700')
+                        .attr('fill', colors[m])
+                        .text(d[m].toFixed(2));
+                });
+            });
+
+            // Legend
+            const leg = g.append('g').attr('transform', 'translate(' + (plotW - 200) + ', -15)');
+            methods.forEach((m, i) => {
+                leg.append('rect').attr('x', i * 70).attr('y', 0).attr('width', 12).attr('height', 12)
+                    .attr('fill', colors[m]).attr('rx', 2);
+                leg.append('text').attr('x', i * 70 + 16).attr('y', 10).attr('font-size', '0.75rem').text(m);
+            });
+        })();
+
+        // ============================================================
+        // Tab switcher for case studies (if present)
+        // ============================================================
+        document.querySelectorAll('.tab-button').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var panelId = this.getAttribute('data-panel-id');
+                var section = this.closest('.case-study-section') || this.closest('section');
+                section.querySelectorAll('.tab-button').forEach(function(b) { b.classList.remove('active'); });
+                section.querySelectorAll('.case-study-panel').forEach(function(p) { p.classList.remove('active'); });
+                this.classList.add('active');
+                section.querySelector('[data-panel="' + panelId + '"]').classList.add('active');
+            });
+        });
+    });
+    </script>
+
+    <!-- KaTeX Auto-Render -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "\\[", right: "\\]", display: true},
+                    {left: "\\(", right: "\\)", display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+
     <script src="../js/textbook.js"></script>
+    <script src="../js/search-index.js"></script>
+    <script src="../js/search.js"></script>
 </body>
 </html>

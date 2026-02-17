@@ -3,9 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chapter 8: Population Health Outcomes - Decision Science for Public Health</title>
+    <title>Chapter 8: Population Health Outcomes | Decision Science for Public Health</title>
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .qaly-block { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0; }
+        .qaly-bar { height: 32px; border-radius: 6px; display: flex; align-items: center; padding: 0 0.75rem; color: white; font-weight: 700; font-size: 0.85rem; min-width: 40px; transition: width 0.4s; }
+        .qaly-label { min-width: 100px; font-weight: 600; font-size: 0.9rem; color: var(--color-neutral-700); }
+        .qaly-value { min-width: 70px; font-weight: 700; font-size: 0.95rem; color: var(--color-primary-dark); text-align: right; }
+        .eq5d-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin: 1rem 0; max-width: 550px; }
+        .eq5d-dim { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 0.75rem 1rem; }
+        .eq5d-dim h4 { margin: 0 0 0.4rem 0; color: var(--color-primary-dark); font-size: 0.95rem; }
+        .eq5d-levels { display: flex; gap: 0.5rem; }
+        .eq5d-level { flex: 1; padding: 0.4rem; text-align: center; border: 2px solid var(--color-neutral-200); border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 600; transition: all 0.2s; }
+        .eq5d-level:hover { border-color: var(--color-primary); }
+        .eq5d-level.selected { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+        .daly-component { display: flex; align-items: stretch; gap: 0; margin: 1.5rem 0; border-radius: 8px; overflow: hidden; }
+        .daly-part { padding: 1rem 1.25rem; flex: 1; text-align: center; color: white; }
+        .daly-part h4 { margin: 0 0 0.3rem 0; font-size: 1rem; }
+        .daly-part p { margin: 0; font-size: 0.85rem; opacity: 0.9; }
+        .daly-plus { display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; color: var(--color-neutral-500); padding: 0 0.5rem; background: var(--color-neutral-100); }
+        .daly-equals { display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; color: var(--color-neutral-500); padding: 0 0.5rem; background: var(--color-neutral-100); }
+        .compare-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+        .compare-table th, .compare-table td { padding: 0.6rem 0.75rem; border: 1px solid var(--color-neutral-200); }
+        .compare-table th { background: var(--color-primary-dark); color: white; text-align: left; }
+        .compare-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .input-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); margin-bottom: 0.25rem; }
+        .input-group input[type="range"] { width: 100%; }
+        .input-group .range-value { font-weight: 700; color: var(--color-primary-dark); }
+        .result-row { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--color-neutral-100); border-radius: 6px; }
+        .result-label { font-weight: 600; color: var(--color-neutral-700); min-width: 120px; }
+        .result-value { font-size: 1.1rem; font-weight: 700; color: var(--color-primary-dark); }
+        .step-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .step-num { display: inline-block; background: var(--color-primary); color: white; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+        .assumption-card { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 1.25rem; margin: 0.75rem 0; }
+        .assumption-card h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); }
+        .assumption-card.violated { border-color: #e53e3e; background: #fff5f5; }
+    </style>
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -20,24 +58,27 @@
             <!-- Sidebar Navigation -->
             <aside class="sidebar">
                 <div class="sidebar-section">
-                    <h3>Chapter 8: Population Health Outcomes</h3>
+                    <h3>Chapter 8</h3>
                     <ul class="section-links">
                         <li><a href="#introduction">Introduction</a></li>
-                        <li><a href="#qalys">Quality-Adjusted Life Years (QALYs)</a></li>
+                        <li><a href="#qalys">Quality-Adjusted Life Years</a></li>
+                        <li><a href="#qaly-calculation">Calculating QALYs</a></li>
                         <li><a href="#qaly-assumptions">QALY Assumptions</a></li>
-                        <li><a href="#qaly-measurement">Measuring QALYs: Whose Preferences Matter?</a></li>
-                        <li><a href="#indirect-utilities">Indirect Utility Measures (EQ-5D)</a></li>
-                        <li><a href="#equity-concerns">Equity Concerns with QALYs</a></li>
-                        <li><a href="#dalys">Disability-Adjusted Life Years (DALYs)</a></li>
-                        <li><a href="#deconstructing-dalys">Deconstructing DALYs</a></li>
+                        <li><a href="#whose-preferences">Whose Preferences?</a></li>
+                        <li><a href="#indirect-utilities">Indirect Utility Measures</a></li>
+                        <li><a href="#equity-concerns">Equity Concerns</a></li>
+                        <li><a href="#dalys">Disability-Adjusted Life Years</a></li>
+                        <li><a href="#qaly-vs-daly">QALYs vs. DALYs</a></li>
+                        <li><a href="#practice">Practice Problems</a></li>
+                        <li><a href="#glossary">Glossary</a></li>
                     </ul>
                 </div>
 
                 <div class="sidebar-section">
                     <h3>Other Chapters</h3>
                     <ul class="chapter-links">
-                        <li><a href="ch07-valuing-individual-outcomes.html">Chapter 7: Valuing Individual Health Outcomes</a></li>
-                        <li><a href="ch09-intro-economic-evaluation.html">Chapter 9: Introduction to Economic Evaluation</a></li>
+                        <li><a href="ch07-valuing-individual-outcomes.html">Ch 7: Individual Outcomes</a></li>
+                        <li><a href="ch09-intro-economic-evaluation.html">Ch 9: Economic Evaluation</a></li>
                     </ul>
                 </div>
             </aside>
@@ -48,138 +89,556 @@
                 <header class="chapter-header">
                     <div class="part-label">Part III: Measuring and Valuing Health Outcomes</div>
                     <h1>Chapter 8: Population Health Outcomes</h1>
-                    <p class="chapter-subtitle">Population health decisions require outcome measures that can be compared across different diseases and health states. Quality-adjusted and disability-adjusted life years provide standardized metrics, but understanding their assumptions and limitations is crucial for appropriate application in public health practice.</p>
-                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                    <p class="chapter-subtitle">Moving from individual utilities to population-level metrics, this chapter introduces quality-adjusted life years (QALYs) and disability-adjusted life years (DALYs) — the workhorses of health economic evaluation and global burden of disease measurement.</p>
+                    <div class="chapter-authors">Based on course materials by Eve Wittenberg, Sue Goldie &amp; Jacob Jameson</div>
                 </header>
 
                 <!-- Learning Objectives -->
                 <section class="learning-objectives">
                     <h2>Learning Objectives</h2>
                     <ul>
-                        <li>Define and calculate quality-adjusted life years (QALYs)</li>
-                        <li>Explain the assumptions underlying QALY calculations</li>
-                        <li>Compare direct and indirect utility measurement approaches</li>
-                        <li>Apply EQ-5D and other indirect utility measures</li>
-                        <li>Discuss equity and ethical implications of QALY-based approaches</li>
-                        <li>Calculate disability-adjusted life years (DALYs)</li>
-                        <li>Deconstruct DALY components (years of life lost, years lived with disability)</li>
-                        <li>Recognize context-appropriate outcome measures for different decisions</li>
+                        <li>Define quality-adjusted life years (QALYs) and calculate them for individual patients and populations</li>
+                        <li>Explain the three key assumptions necessary to use QALYs as an outcome measure</li>
+                        <li>Discuss whose preferences should be used when measuring QALYs for population health decisions</li>
+                        <li>Define indirect utility measures and understand how multi-attribute instruments like the EQ-5D derive community utilities</li>
+                        <li>Articulate ethical criticisms of QALYs, including equity concerns</li>
+                        <li>Define disability-adjusted life years (DALYs) and differentiate them from QALYs</li>
+                        <li>Deconstruct the DALY formula and explain its components</li>
                     </ul>
                 </section>
 
-                <!-- Introduction Section -->
+                <!-- Introduction -->
                 <section id="introduction">
-                    <h2>Introduction</h2>
-                    <p>[Content to be written from source materials in source-materials/ch08-population-health-outcomes/]</p>
+                    <h2>8.1 Introduction</h2>
+
+                    <p>In Chapter 7, we learned how to elicit <em>individual</em> utility values for health states using the standard gamble, time trade-off, and visual analog scale. These utilities allowed us to incorporate quality of life into decision trees for individual patient decisions. But public health operates at the population level. When a government decides how to allocate its health budget, it needs a way to compare the health impact of treating heart disease versus preventing malaria versus screening for cancer — across millions of people with different conditions, ages, and life expectancies.</p>
+
+                    <p>This chapter introduces two population health metrics that make such comparisons possible: <strong>quality-adjusted life years (QALYs)</strong> and <strong>disability-adjusted life years (DALYs)</strong>. Both combine information about quantity of life (how long people live) and quality of life (how well they live) into a single number. But they approach this combination from different directions, with different philosophical foundations and different practical applications.</p>
+
+                    <p>QALYs are the standard outcome measure for cost-effectiveness analysis in high-income countries, particularly in health technology assessment. DALYs are the standard metric for the Global Burden of Disease study and for priority-setting in global health. Understanding both — and the assumptions, strengths, and limitations of each — is essential for anyone working in public health decision-making.</p>
                 </section>
 
-                <!-- Quality-Adjusted Life Years (QALYs) -->
+                <!-- QALYs -->
                 <section id="qalys">
-                    <h2>Quality-Adjusted Life Years (QALYs)</h2>
-                    <p>[Content to be written from source materials in source-materials/ch08-population-health-outcomes/]</p>
+                    <h2>8.2 Quality-Adjusted Life Years (QALYs)</h2>
+
+                    <p>The quality-adjusted life year (QALY) is elegantly simple in concept: it combines length of life and quality of life into a single measure by weighting each year of life by the utility (quality weight) of the health state experienced during that year.</p>
 
                     <div class="definition-box">
-                        <h3>Definition: QALY</h3>
-                        <p>[Definition to be written: define QALY as the product of life years and quality of life adjustment factor]</p>
+                        <h3>Definition: Quality-Adjusted Life Year (QALY)</h3>
+                        <p>A <strong>QALY</strong> is a unit of health outcome that adjusts years of life by the quality of life experienced during those years. One QALY equals one year lived in perfect health. A year lived in a health state with utility 0.5 contributes 0.5 QALYs. The total QALYs for a health profile are the sum of utility-weighted life years.</p>
+                    </div>
+
+                    <p>The fundamental formula is:</p>
+
+                    <p style="text-align:center; margin: 1.5rem 0;">
+                        \[\text{QALYs} = \sum_{i=1}^{n} U_i \times \Delta t_i\]
+                    </p>
+
+                    <p>where \(U_i\) is the utility (quality weight) for health state \(i\) and \(\Delta t_i\) is the duration spent in that health state. Graphically, QALYs are the <strong>area under the utility curve</strong> plotted over time.</p>
+
+                    <h3>The QALY as Area Under the Curve</h3>
+
+                    <p>Consider a patient who lives for 10 years after treatment. During years 1–3 they are in a health state with utility 0.60 (recovering from surgery), and during years 4–10 they are in a health state with utility 0.85 (stable chronic condition). Their total QALYs are:</p>
+
+                    <p style="text-align:center;">\[\text{QALYs} = (0.60 \times 3) + (0.85 \times 7) = 1.80 + 5.95 = 7.75\]</p>
+
+                    <p>Compare this to a patient who lives 10 years in perfect health: they accumulate 10.0 QALYs. The first patient's health profile is equivalent to 7.75 years of perfect health.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive: QALY Calculator — Area Under the Utility Curve</h3>
+                        <p>Adjust the utility values and durations for each health state to see how QALYs are calculated as the area under the utility-time curve. Compare different health profiles.</p>
+                        <div id="qaly-area-viz"></div>
+                    </div>
+                </section>
+
+                <!-- Calculating QALYs -->
+                <section id="qaly-calculation">
+                    <h2>8.3 Calculating QALYs</h2>
+
+                    <h3>Example: Comparing Two Cancer Treatments</h3>
+
+                    <p>Suppose two treatments for a type of cancer produce different survival and quality-of-life profiles:</p>
+
+                    <p><strong>Treatment A (aggressive chemotherapy):</strong> The patient lives for 5 years total. During Year 1, utility = 0.40 (severe side effects from treatment). During Years 2–5, utility = 0.75 (remission with some ongoing effects).</p>
+
+                    <div class="step-box">
+                        <span class="step-num">A</span>
+                        \[\text{QALYs}_A = (0.40 \times 1) + (0.75 \times 4) = 0.40 + 3.00 = 3.40\]
+                    </div>
+
+                    <p><strong>Treatment B (palliative care):</strong> The patient lives for 3 years total but with better quality of life throughout: utility = 0.85 for all 3 years.</p>
+
+                    <div class="step-box">
+                        <span class="step-num">B</span>
+                        \[\text{QALYs}_B = (0.85 \times 3) = 2.55\]
+                    </div>
+
+                    <p>Treatment A produces more QALYs (3.40 vs. 2.55) despite the worse quality of life during chemotherapy, because it provides significantly more years of life. The QALY framework allows us to make this comparison rigorously.</p>
+
+                    <h3>Incremental QALYs</h3>
+
+                    <p>In cost-effectiveness analysis, we often care about the <strong>incremental QALYs</strong> — the additional QALYs gained by choosing one strategy over another:</p>
+
+                    <p style="text-align:center;">\[\Delta \text{QALYs} = \text{QALYs}_{\text{new}} - \text{QALYs}_{\text{comparator}}\]</p>
+
+                    <p>If Treatment A is compared to Treatment B, the incremental gain is \(3.40 - 2.55 = 0.85\) QALYs. This incremental gain becomes the denominator of the cost-effectiveness ratio, as we will see in Chapter 9.</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive: Compare Two Health Profiles</h3>
+                        <p>Configure two health profiles (Strategy A and Strategy B) to compare their total QALYs and see the incremental difference.</p>
+                        <div id="qaly-compare-viz"></div>
                     </div>
                 </section>
 
                 <!-- QALY Assumptions -->
                 <section id="qaly-assumptions">
-                    <h2>QALY Assumptions</h2>
-                    <p>[Content to be written from source materials in source-materials/ch08-population-health-outcomes/]</p>
+                    <h2>8.4 QALY Assumptions</h2>
+
+                    <p>The QALY model, for all its elegance, rests on three important assumptions. When these assumptions hold, QALYs provide a valid and convenient measure of health outcomes. When they are violated, QALY calculations may misrepresent individuals' true preferences.</p>
+
+                    <div class="assumption-card">
+                        <h4>Assumption 1: Constant Proportional Trade-Off of Life Years for Quality</h4>
+                        <p>The fraction of remaining life years a person would trade for perfect health is the same regardless of how many years remain. If a person with 20 years to live would trade 4 years for perfect health (utility = 0.80), then a person with 10 years to live in the same health state should trade 2 years. The utility of a health state does not depend on how long you live in it.</p>
+                        <p style="margin-top: 0.5rem;"><strong>When it might be violated:</strong> A person facing only 2 remaining years might value quality very differently than someone with 40 years ahead. Time horizon can affect preferences.</p>
+                    </div>
+
+                    <div class="assumption-card">
+                        <h4>Assumption 2: Utility Independence (No Interaction Between Quality and Quantity)</h4>
+                        <p>Preferences over quality of life are independent of the number of life years remaining, and vice versa. A person's ranking of health states is the same whether they have 5 years or 50 years to live. Similarly, their preference for living longer does not depend on what health state they are in.</p>
+                        <p style="margin-top: 0.5rem;"><strong>When it might be violated:</strong> Some people might prefer a shorter life in good health over a longer life with severe disability, but prefer a longer life over a shorter one when both are in mild disability. The interaction between duration and quality matters to them.</p>
+                    </div>
+
+                    <div class="assumption-card">
+                        <h4>Assumption 3: Risk Neutrality over Life Years</h4>
+                        <p>When quality is held constant, a person is indifferent between a certain number of life years and a gamble with the same expected life years. For example, they are indifferent between 10 years for certain and a 50/50 gamble between 0 and 20 years (both have expected value 10). In other words, the utility function is linear in life years.</p>
+                        <p style="margin-top: 0.5rem;"><strong>When it might be violated:</strong> Most people are risk-averse over life years — they prefer the certainty of 10 years over a coin flip between 0 and 20 years, even though both have the same expected value. This means the QALY model may overvalue risky interventions.</p>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>The Practical Implication</strong>
+                        <p>When all three assumptions hold, we can write: \(U(\text{health profile}) = \sum U_i \times \Delta t_i\). The utility of a health profile is simply the sum of utility-weighted life years — which is exactly the QALY formula. If any assumption is violated, this simple additive structure breaks down, and we need more complex models (such as the healthy-years equivalent) to accurately represent preferences.</p>
+                    </div>
+                </section>
+
+                <!-- Whose Preferences -->
+                <section id="whose-preferences">
+                    <h2>8.5 Measuring QALYs for Population Health: Whose Preferences Matter?</h2>
+
+                    <p>When we use QALYs for individual clinical decisions, it makes sense to use the patient's own utility values. But when QALYs are used for population-level resource allocation — deciding which programs to fund, which drugs to cover — a critical question arises: <strong>whose preferences should determine the utility weights?</strong></p>
+
+                    <h3>Three Perspectives</h3>
+
+                    <div class="assumption-card">
+                        <h4>Patient Preferences</h4>
+                        <p>Utilities elicited from people currently experiencing the health state. These reflect actual lived experience, including adaptation. Patients often rate their own health states higher than non-patients imagine.</p>
+                        <p><strong>Advantage:</strong> Most authentic representation of what it's like to live with the condition.</p>
+                        <p><strong>Concern:</strong> Adaptation may mask genuine quality-of-life losses. Not suitable for resource allocation because they don't reflect the community's values for fair distribution.</p>
+                    </div>
+
+                    <div class="assumption-card">
+                        <h4>Community Preferences (Recommended for CEA)</h4>
+                        <p>Utilities elicited from a representative sample of the general public, who are asked to imagine or evaluate health states they may not currently experience. These are "indirect" utilities — the source of preferences is not the person experiencing the health state.</p>
+                        <p><strong>Advantage:</strong> Reflects the informed preferences of the community that bears the costs of health programs. Promotes consistency and comparability across studies.</p>
+                        <p><strong>Concern:</strong> May not accurately capture what it's like to live with a condition. The public may systematically undervalue disability adaptation.</p>
+                    </div>
+
+                    <div class="assumption-card">
+                        <h4>Expert Preferences</h4>
+                        <p>Utilities provided by clinicians or health professionals familiar with the condition.</p>
+                        <p><strong>Advantage:</strong> Knowledgeable about clinical realities.</p>
+                        <p><strong>Concern:</strong> May be biased by professional perspective; not representative of community values.</p>
+                    </div>
 
                     <div class="callout callout-warning">
-                        <strong>Assumption Alert:</strong> [Callout content to be written: discuss key assumptions (constant proportionality, time trade-off linearity) and when they might not hold]
+                        <strong>The Second Panel on Cost-Effectiveness in Health and Medicine</strong>
+                        <p>The U.S. Panel on Cost-Effectiveness recommends that cost-effectiveness analyses intended to inform societal resource allocation should use <strong>community preferences</strong> — utilities derived from representative population samples. This is because the community, as the payer, should determine how much quality-of-life losses are valued. This recommendation has led to widespread use of indirect utility instruments like the EQ-5D.</p>
                     </div>
                 </section>
 
-                <!-- Measuring QALYs: Whose Preferences Matter? -->
-                <section id="qaly-measurement">
-                    <h2>Measuring QALYs: Whose Preferences Matter?</h2>
-                    <p>[Content to be written from source materials in source-materials/ch08-population-health-outcomes/]</p>
-
-                    <div class="callout callout-key-point">
-                        <strong>Preference Perspective:</strong> [Callout content to be written: discuss differences between patient preferences, caregiver preferences, and general population values in QALY measurement]
-                    </div>
-                </section>
-
-                <!-- Indirect Utility Measures (EQ-5D) -->
+                <!-- Indirect Utility Measures -->
                 <section id="indirect-utilities">
-                    <h2>Indirect Utility Measures (EQ-5D)</h2>
-                    <p>[Content to be written from source materials in source-materials/ch08-population-health-outcomes/]</p>
-                </section>
+                    <h2>8.6 Indirect Utility Measures: The EQ-5D and Beyond</h2>
 
-                <!-- Equity Concerns with QALYs -->
-                <section id="equity-concerns">
-                    <h2>Equity Concerns with QALYs</h2>
-                    <p>[Content to be written from source materials in source-materials/ch08-population-health-outcomes/]</p>
-                </section>
+                    <p>Conducting standard gamble or time trade-off elicitations for every patient in every study is impractical. Instead, researchers use <strong>multi-attribute utility instruments (MAUIs)</strong> — standardized questionnaires that describe health states along several dimensions and then map the responses to previously derived utility scores.</p>
 
-                <!-- Disability-Adjusted Life Years (DALYs) -->
-                <section id="dalys">
-                    <h2>Disability-Adjusted Life Years (DALYs)</h2>
-                    <p>[Content to be written from source materials in source-materials/ch08-population-health-outcomes/]</p>
+                    <h3>The EQ-5D</h3>
+
+                    <p>The <strong>EuroQol 5-Dimensions (EQ-5D)</strong> is the most widely used indirect utility instrument. It describes health status along five dimensions, each with multiple levels of severity:</p>
 
                     <div class="graph-container">
-                        <h3>Interactive QALY Calculator</h3>
-                        <p><strong>Visualization:</strong> An interactive calculator where users adjust utility weights and time horizons to calculate QALYs. The tool shows how health state utilities are multiplied by duration to produce QALY values. Users can explore how different quality-of-life adjustments and time periods affect total health benefit calculations.</p>
-                        <div id="qaly-calc-viz"></div>
+                        <h3>Interactive: EQ-5D Health State Classification</h3>
+                        <p>Select a level for each dimension to define a health state. The resulting EQ-5D profile (e.g., "11223") maps to a utility score derived from population preference surveys.</p>
+                        <div id="eq5d-viz"></div>
                     </div>
-                </section>
 
-                <!-- Deconstructing DALYs -->
-                <section id="deconstructing-dalys">
-                    <h2>Deconstructing DALYs</h2>
-                    <p>[Content to be written from source materials in source-materials/ch08-population-health-outcomes/]</p>
+                    <p>Each unique combination of levels defines a health state. The EQ-5D-3L (three levels per dimension) can describe \(3^5 = 243\) unique health states. The newer EQ-5D-5L (five levels) can describe \(5^5 = 3{,}125\) states, providing finer discrimination.</p>
+
+                    <h3>How Utility Scores Are Derived</h3>
+
+                    <p>The utility score for each EQ-5D health state is not measured directly from the respondent. Instead, large-scale valuation studies have been conducted in which representative community samples evaluate the EQ-5D health states using the time trade-off method. The resulting <strong>tariff</strong> (scoring algorithm) maps any combination of EQ-5D responses to a utility value on the 0–1 scale.</p>
+
+                    <p>Different countries have their own tariffs, reflecting cultural differences in health state preferences. The UK tariff, for example, assigns a utility of 1.0 to the "11111" state (no problems on any dimension) and as low as −0.59 to the "33333" state (extreme problems on all dimensions) — indicating that some health states may be valued as worse than death.</p>
+
+                    <h3>Other Multi-Attribute Instruments</h3>
+
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>Instrument</th>
+                                <th>Dimensions</th>
+                                <th>Levels</th>
+                                <th>Health States</th>
+                                <th>Valuation Method</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>EQ-5D-3L</strong></td>
+                                <td>5</td>
+                                <td>3</td>
+                                <td>243</td>
+                                <td>TTO (community)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>EQ-5D-5L</strong></td>
+                                <td>5</td>
+                                <td>5</td>
+                                <td>3,125</td>
+                                <td>Composite TTO/DCE</td>
+                            </tr>
+                            <tr>
+                                <td><strong>HUI-3</strong></td>
+                                <td>8</td>
+                                <td>5–6</td>
+                                <td>972,000</td>
+                                <td>Standard gamble (community)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SF-6D</strong></td>
+                                <td>6</td>
+                                <td>4–6</td>
+                                <td>18,000</td>
+                                <td>Standard gamble (community)</td>
+                            </tr>
+                        </tbody>
+                    </table>
 
                     <div class="callout callout-key-point">
-                        <strong>DALY Components:</strong> [Callout content to be written: explain years of life lost (YLL) and years lived with disability (YLD) components]
+                        <strong>Why "Indirect"?</strong>
+                        <p>These instruments are called "indirect" because the individual completing the questionnaire does not directly provide a utility value. Instead, their responses classify their health state, and the utility is looked up from a pre-existing tariff based on community preferences. The patient provides the health state description; the community provides the valuation.</p>
                     </div>
                 </section>
 
-                <!-- Case Study Switcher -->
-                <section class="case-study-section">
-                    <h2>Case Studies Across Health Domains</h2>
-                    <div class="case-study-tabs">
-                        <button class="tab-button active" data-panel-id="cancer-screening">Cancer Screening</button>
-                        <button class="tab-button" data-panel-id="infectious-disease">Infectious Disease</button>
-                        <button class="tab-button" data-panel-id="maternal-health">Maternal Health</button>
-                        <button class="tab-button" data-panel-id="mental-health">Mental Health</button>
+                <!-- Equity Concerns -->
+                <section id="equity-concerns">
+                    <h2>8.7 Equity Concerns with QALYs</h2>
+
+                    <p>The QALY framework treats all QALYs as equal: a QALY gained by a 20-year-old is worth the same as a QALY gained by an 80-year-old; a QALY gained by a wealthy person is worth the same as one gained by a person in poverty. This principle — "a QALY is a QALY is a QALY" — is both a strength (it promotes consistency and simplicity) and a source of significant ethical criticism.</p>
+
+                    <h3>Key Equity Concerns</h3>
+
+                    <div class="assumption-card violated">
+                        <h4>1. Age Discrimination</h4>
+                        <p>Because younger people have more remaining life years, interventions targeting younger populations will almost always produce more QALYs than interventions targeting older populations. A strict QALY-maximizing approach would systematically favor the young over the old, which many people find ethically troubling.</p>
                     </div>
 
-                    <div data-panel="cancer-screening" class="case-study-panel active">
-                        <h3>Cancer: QALYs and Treatment Selection</h3>
-                        <p>[Case study content to be written: calculate QALYs for cancer treatment options]</p>
+                    <div class="assumption-card violated">
+                        <h4>2. Disability Discrimination</h4>
+                        <p>A person with an existing disability has a lower baseline utility. If that person develops cancer, treating the cancer restores fewer QALYs than treating the same cancer in an otherwise healthy person (because the post-treatment utility is lower). This means QALY maximization can systematically disadvantage people with disabilities — they receive lower priority for treatment because the QALY gain is smaller.</p>
                     </div>
 
-                    <div data-panel="infectious-disease" class="case-study-panel">
-                        <h3>Infectious Disease: DALYs and Burden Comparison</h3>
-                        <p>[Case study content to be written: calculate DALYs for different infectious diseases and intervention impacts]</p>
+                    <div class="assumption-card violated">
+                        <h4>3. Severity and Fair Innings</h4>
+                        <p>Many people believe that we should give priority to patients who are more severely ill, or to those who have not yet had a "fair innings" of healthy life. The QALY framework does not inherently incorporate these distributional concerns — a QALY is a QALY regardless of the recipient's current health or age.</p>
                     </div>
 
-                    <div data-panel="maternal-health" class="case-study-panel">
-                        <h3>Maternal Health: Pregnancy Outcomes in QALYs</h3>
-                        <p>[Case study content to be written: apply QALY framework to maternal health interventions]</p>
+                    <div class="assumption-card">
+                        <h4>4. Whose Values?</h4>
+                        <p>Using community preferences (from healthy individuals imagining health states) may undervalue the lives of people with disabilities, who have adapted and report higher quality of life than the community imagines. The disability rights community has raised strong objections to QALY-based resource allocation on these grounds.</p>
                     </div>
 
-                    <div data-panel="mental-health" class="case-study-panel">
-                        <h3>Mental Health: YLDs and Functional Outcomes</h3>
-                        <p>[Case study content to be written: estimate DALYs and QALYs for mental health conditions]</p>
+                    <div class="callout callout-key-point">
+                        <strong>Equity Weighting</strong>
+                        <p>Some analysts have proposed <strong>equity-weighted QALYs</strong> that assign greater weight to health gains accruing to disadvantaged groups, severely ill patients, or those who have had fewer lifetime QALYs. While these approaches are theoretically appealing, they introduce subjective value judgments about how much additional weight to give — and there is no consensus on the "right" weights.</p>
                     </div>
+                </section>
+
+                <!-- DALYs -->
+                <section id="dalys">
+                    <h2>8.8 Disability-Adjusted Life Years (DALYs)</h2>
+
+                    <p>While QALYs were developed primarily for economic evaluation in high-income countries, <strong>disability-adjusted life years (DALYs)</strong> were developed for measuring the global burden of disease. The DALY was introduced by the World Bank and World Health Organization in the 1990s and has become the standard metric for the Global Burden of Disease (GBD) study.</p>
+
+                    <div class="definition-box">
+                        <h3>Definition: Disability-Adjusted Life Year (DALY)</h3>
+                        <p>A <strong>DALY</strong> measures the gap between current health status and an ideal situation where the entire population lives to an advanced age free of disease and disability. One DALY represents one lost year of "healthy" life. DALYs are a measure of health <em>loss</em>, in contrast to QALYs which measure health <em>gain</em>.</p>
+                    </div>
+
+                    <h3>DALY Components</h3>
+
+                    <p>The DALY is the sum of two components:</p>
+
+                    <div class="daly-component">
+                        <div class="daly-part" style="background: #c53030;">
+                            <h4>YLL</h4>
+                            <p>Years of Life Lost due to premature mortality</p>
+                        </div>
+                        <div class="daly-plus">+</div>
+                        <div class="daly-part" style="background: #b7791f;">
+                            <h4>YLD</h4>
+                            <p>Years Lived with Disability</p>
+                        </div>
+                        <div class="daly-equals">=</div>
+                        <div class="daly-part" style="background: var(--color-primary-dark);">
+                            <h4>DALYs</h4>
+                            <p>Total burden of disease</p>
+                        </div>
+                    </div>
+
+                    <p style="text-align:center; margin: 1.5rem 0;">
+                        \[\text{DALYs} = \text{YLL} + \text{YLD}\]
+                    </p>
+
+                    <h3>Years of Life Lost (YLL)</h3>
+
+                    <p>YLL captures premature mortality — deaths that occur before the aspiration life expectancy. The basic calculation is:</p>
+
+                    <p style="text-align:center;">\[\text{YLL} = N \times L\]</p>
+
+                    <p>where \(N\) is the number of deaths and \(L\) is the standard life expectancy remaining at the age of death. The GBD study uses a reference life table with a life expectancy at birth of approximately 86 years (based on Japanese females as the aspiration standard, updated in recent iterations).</p>
+
+                    <h3>Years Lived with Disability (YLD)</h3>
+
+                    <p>YLD captures the burden of living with a health condition. The calculation is:</p>
+
+                    <p style="text-align:center;">\[\text{YLD} = I \times DW \times L\]</p>
+
+                    <p>where \(I\) is the number of incident cases, \(DW\) is the <strong>disability weight</strong> (ranging from 0 for perfect health to 1 for death), and \(L\) is the average duration of the condition until remission or death. Disability weights play a role analogous to the complement of utility: \(DW \approx 1 - U\).</p>
+
+                    <div class="graph-container">
+                        <h3>Interactive: DALY Calculator</h3>
+                        <p>Adjust the parameters to calculate DALYs for a hypothetical disease. See how changes in mortality, disability weight, and duration affect the total burden.</p>
+                        <div id="daly-calc-viz"></div>
+                    </div>
+
+                    <h3>Disability Weights</h3>
+
+                    <p>Disability weights are derived from population surveys using pairwise comparison methods. Respondents are asked which of two health states they consider more severe, and the results are used to construct a severity ranking and assign weights. Some example disability weights from the GBD study:</p>
+
+                    <table class="data-table" style="max-width: 500px; margin: 1rem auto;">
+                        <thead><tr><th>Health State</th><th>Disability Weight</th></tr></thead>
+                        <tbody>
+                            <tr><td>Mild hearing loss</td><td>0.010</td></tr>
+                            <tr><td>Moderate vision impairment</td><td>0.031</td></tr>
+                            <tr><td>Moderate depression</td><td>0.396</td></tr>
+                            <tr><td>Below-knee amputation</td><td>0.021</td></tr>
+                            <tr><td>Severe COPD</td><td>0.408</td></tr>
+                            <tr><td>Active psychosis</td><td>0.523</td></tr>
+                            <tr><td>Terminal cancer (with medication)</td><td>0.540</td></tr>
+                            <tr><td>Severe traumatic brain injury</td><td>0.655</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- QALYs vs DALYs -->
+                <section id="qaly-vs-daly">
+                    <h2>8.9 QALYs vs. DALYs: A Comparison</h2>
+
+                    <p>QALYs and DALYs are conceptual mirror images: QALYs measure health <em>gained</em>, while DALYs measure health <em>lost</em>. But the differences go deeper than direction.</p>
+
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>QALYs</th>
+                                <th>DALYs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Direction</strong></td>
+                                <td>Health gain (more is better)</td>
+                                <td>Health loss (fewer is better)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Primary use</strong></td>
+                                <td>Cost-effectiveness analysis</td>
+                                <td>Burden of disease measurement</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Typical setting</strong></td>
+                                <td>Health technology assessment in high-income countries</td>
+                                <td>Global Burden of Disease, WHO, global health priority-setting</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Quality weights</strong></td>
+                                <td>Utilities (0–1) from community TTO/SG</td>
+                                <td>Disability weights (0–1) from pairwise comparisons</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Relationship</strong></td>
+                                <td>U = 1 − DW (approximately)</td>
+                                <td>DW = 1 − U (approximately)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Life expectancy reference</strong></td>
+                                <td>Varies by study context</td>
+                                <td>Fixed aspiration standard (~86 years at birth)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Developed by</strong></td>
+                                <td>Health economists (Weinstein, Torrance)</td>
+                                <td>WHO / World Bank (Murray, Lopez)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="graph-container">
+                        <h3>Interactive: QALYs vs. DALYs — Two Sides of the Same Coin</h3>
+                        <p>This visualization shows how the same health scenario can be represented as QALYs gained or DALYs lost. Adjust the parameters to see the relationship.</p>
+                        <div id="qaly-daly-mirror-viz"></div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Converging Metrics</strong>
+                        <p>Although QALYs and DALYs arose from different traditions, they have converged over time. Recent GBD studies have dropped earlier features like age weighting and discounting that distinguished DALYs from QALYs. In the simplest case, for a given individual: \(\text{QALYs gained} \approx \text{DALYs averted}\). The choice between them often depends more on the institutional context (health technology assessment vs. global burden of disease) than on fundamental conceptual differences.</p>
+                    </div>
+                </section>
+
+                <!-- Practice Problems -->
+                <section id="practice">
+                    <h2>Practice Problems</h2>
+
+                    <div class="graph-container">
+                        <h3>Problem 1: QALY Calculation</h3>
+                        <p>A 60-year-old woman with breast cancer undergoes treatment. Her health profile after treatment is:</p>
+                        <ul>
+                            <li>Year 1: Chemotherapy — utility = 0.45</li>
+                            <li>Years 2–3: Recovery — utility = 0.70</li>
+                            <li>Years 4–8: Stable remission — utility = 0.85</li>
+                        </ul>
+                        <p>Without treatment, she would live for 2 years with utility = 0.60.</p>
+
+                        <div class="step-box">
+                            <strong>a)</strong> Calculate the total QALYs for each scenario.
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p><strong>With treatment:</strong></p>
+                            <p>\[\text{QALYs} = (0.45 \times 1) + (0.70 \times 2) + (0.85 \times 5) = 0.45 + 1.40 + 4.25 = 6.10\]</p>
+                            <p><strong>Without treatment:</strong></p>
+                            <p>\[\text{QALYs} = (0.60 \times 2) = 1.20\]</p>
+                        </details>
+
+                        <div class="step-box" style="margin-top:1rem;">
+                            <strong>b)</strong> Calculate the incremental QALYs gained from treatment.
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p>\[\Delta \text{QALYs} = 6.10 - 1.20 = 4.90 \text{ QALYs gained}\]</p>
+                            <p>Treatment provides nearly 5 additional quality-adjusted life years compared to no treatment.</p>
+                        </details>
+                    </div>
+
+                    <div class="graph-container">
+                        <h3>Problem 2: DALY Calculation</h3>
+                        <p>A disease kills 500 people per year at an average age of 50. The standard life expectancy at age 50 is 36.3 years. Additionally, 2,000 people per year develop the non-fatal form of the disease, living with a disability weight of 0.15 for an average of 10 years.</p>
+
+                        <div class="step-box">
+                            <strong>a)</strong> Calculate the YLL, YLD, and total DALYs.
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p><strong>YLL:</strong> \(500 \times 36.3 = 18{,}150\) years of life lost</p>
+                            <p><strong>YLD:</strong> \(2{,}000 \times 0.15 \times 10 = 3{,}000\) years lived with disability</p>
+                            <p><strong>DALYs:</strong> \(18{,}150 + 3{,}000 = 21{,}150\) DALYs</p>
+                        </details>
+
+                        <div class="step-box" style="margin-top:1rem;">
+                            <strong>b)</strong> An intervention reduces mortality by 50% and disease incidence by 30%. How many DALYs are averted?
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p><strong>New YLL:</strong> \(250 \times 36.3 = 9{,}075\)</p>
+                            <p><strong>New YLD:</strong> \(1{,}400 \times 0.15 \times 10 = 2{,}100\)</p>
+                            <p><strong>New DALYs:</strong> \(9{,}075 + 2{,}100 = 11{,}175\)</p>
+                            <p><strong>DALYs averted:</strong> \(21{,}150 - 11{,}175 = 9{,}975\)</p>
+                        </details>
+                    </div>
+
+                    <div class="graph-container">
+                        <h3>Problem 3: QALY Assumptions</h3>
+                        <p>Consider the following scenarios. For each, identify which QALY assumption is being violated.</p>
+
+                        <div class="step-box">
+                            <strong>a)</strong> A patient says: "I would trade 2 out of 20 remaining years to eliminate my arthritis, but I would not trade 1 out of 3 remaining years for the same improvement."
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p>This violates <strong>Constant Proportional Trade-Off</strong>. If the utility of arthritis is 0.90 (based on trading 2/20 years), then she should be willing to trade 0.3 out of 3 years. But she refuses to trade even 1 year out of 3. Her willingness to trade time for quality depends on how much time she has left.</p>
+                        </details>
+
+                        <div class="step-box" style="margin-top:1rem;">
+                            <strong>b)</strong> A patient prefers 10 certain years of life over a 50/50 gamble between 0 and 20 years, even though both have the same expected value.
+                        </div>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p>This violates <strong>Risk Neutrality over Life Years</strong>. The patient is risk-averse — she prefers the certain outcome over the gamble with the same expected life years.</p>
+                        </details>
+                    </div>
+                </section>
+
+                <!-- Glossary -->
+                <section id="glossary">
+                    <h2>Glossary</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Term</th><th>Definition</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Benefits</strong></td><td>The favorable effects society gains from a policy or action. In economics, benefits are defined by changes in individual well-being (welfare or utility).</td></tr>
+                            <tr><td><strong>Certainty Equivalent</strong></td><td>A sure outcome that the decision-maker considers equal in value to an uncertain proposition (gamble).</td></tr>
+                            <tr><td><strong>Community Preferences</strong></td><td>Utility values derived from representative samples of the general public, recommended for use in cost-effectiveness analysis intended to inform societal resource allocation.</td></tr>
+                            <tr><td><strong>Constant Proportional Trade-Off</strong></td><td>The QALY assumption that the fraction of remaining years a person would trade for perfect health is constant regardless of time horizon.</td></tr>
+                            <tr><td><strong>Disability-Adjusted Life Year (DALY)</strong></td><td>A measure of health loss representing the gap between current health and an ideal in which everyone lives to advanced age free of disease and disability. DALYs = YLL + YLD.</td></tr>
+                            <tr><td><strong>Disability Weight</strong></td><td>A weight between 0 (perfect health) and 1 (death) reflecting the severity of a health state, used in DALY calculations. Approximately equal to 1 minus the utility.</td></tr>
+                            <tr><td><strong>EuroQol 5-Dimensions (EQ-5D)</strong></td><td>A standardized multi-attribute utility instrument that classifies health states along five dimensions (mobility, self-care, usual activities, pain/discomfort, anxiety/depression) and maps them to utility scores.</td></tr>
+                            <tr><td><strong>Health-Adjusted Life Expectancy (HALE)</strong></td><td>A WHO measure estimating healthy years of life at birth by subtracting severity-weighted years of ill health from overall life expectancy.</td></tr>
+                            <tr><td><strong>Health Utilities Index (HUI)</strong></td><td>A multi-attribute utility instrument measuring health status across 8 dimensions using standard gamble-based community preferences.</td></tr>
+                            <tr><td><strong>Healthy-Years Equivalent (HYE)</strong></td><td>The hypothetical number of years in perfect health considered equivalent to a health profile, which does not require QALY assumptions.</td></tr>
+                            <tr><td><strong>Incremental QALYs</strong></td><td>The additional QALYs gained by choosing one strategy over a comparator: \(\Delta\text{QALYs} = \text{QALYs}_\text{new} - \text{QALYs}_\text{comparator}\).</td></tr>
+                            <tr><td><strong>Indirect Utilities</strong></td><td>Utility values derived from instruments where the respondent classifies their health state and the valuation comes from a separate community-based tariff, rather than from the respondent directly.</td></tr>
+                            <tr><td><strong>Multi-Attribute Utility Instrument (MAUI)</strong></td><td>A generic preference-based measure covering multiple health dimensions, enabling consistent utility measurement across populations. Examples include EQ-5D, HUI, and SF-6D.</td></tr>
+                            <tr><td><strong>Quality-Adjusted Life Expectancy</strong></td><td>Life expectancy calculated using quality-adjusted life years rather than nominal (unadjusted) life years.</td></tr>
+                            <tr><td><strong>Quality-Adjusted Life Year (QALY)</strong></td><td>A unit of health outcome that weights years of life by the quality (utility) of health experienced during those years. One QALY = one year in perfect health.</td></tr>
+                            <tr><td><strong>Risk Averse</strong></td><td>Preferring a certain outcome of lower expected value over a gamble with higher expected value but uncertain outcome.</td></tr>
+                            <tr><td><strong>Risk Neutral</strong></td><td>Indifferent between a certain outcome and a gamble with the same expected value.</td></tr>
+                            <tr><td><strong>Risk Seeking</strong></td><td>Preferring a gamble over a certain outcome with the same expected value.</td></tr>
+                            <tr><td><strong>Risk Neutrality (QALY Assumption)</strong></td><td>The assumption that individuals are risk-neutral over life years — they are indifferent between certain and uncertain life spans with the same expected value.</td></tr>
+                            <tr><td><strong>SF-6D</strong></td><td>A multi-attribute utility instrument derived from the SF-12 or SF-36 health surveys, providing a preference-based health utility score.</td></tr>
+                            <tr><td><strong>Tariff</strong></td><td>A scoring algorithm that maps health state classifications (e.g., EQ-5D profiles) to utility values, derived from population valuation studies.</td></tr>
+                            <tr><td><strong>Utility Independence</strong></td><td>The QALY assumption that preferences over health-state quality do not depend on the number of remaining life years, and vice versa.</td></tr>
+                            <tr><td><strong>Value of Statistical Life Year (VSLY)</strong></td><td>The estimated dollar value for a year of statistical life, often derived by dividing the value of statistical life by remaining life expectancy.</td></tr>
+                            <tr><td><strong>Willingness to Accept (WTA)</strong></td><td>The minimum compensation an individual would require to give up a good or service.</td></tr>
+                            <tr><td><strong>Willingness to Pay (WTP)</strong></td><td>The maximum amount an individual would pay for a good or service.</td></tr>
+                            <tr><td><strong>Years Lived with Disability (YLD)</strong></td><td>The disability component of DALYs: the number of incident cases multiplied by the disability weight and the average duration of the condition.</td></tr>
+                            <tr><td><strong>Years of Life Lost (YLL)</strong></td><td>The mortality component of DALYs: the number of deaths multiplied by the standard life expectancy remaining at the age of death.</td></tr>
+                        </tbody>
+                    </table>
                 </section>
 
                 <!-- Chapter Summary -->
                 <section class="chapter-summary">
                     <h2>Chapter Summary</h2>
-                    <p>[Summary to be written: synthesize key concepts about population-level outcome measures, their calculation methods, underlying assumptions, and appropriate applications in policy and practice]</p>
+                    <p><strong>Quality-adjusted life years (QALYs)</strong> combine quantity and quality of life into a single metric by weighting each year by its utility value. QALYs are the area under the utility-time curve and serve as the standard outcome measure for cost-effectiveness analysis. The QALY model assumes constant proportional trade-off, utility independence, and risk neutrality over life years. For population-level decisions, community preferences (derived from indirect utility instruments like the <strong>EQ-5D</strong>) are recommended over individual patient preferences. QALYs face ethical criticisms regarding age and disability discrimination. <strong>Disability-adjusted life years (DALYs)</strong> measure health loss (YLL + YLD) and are the standard metric for global burden of disease measurement. While QALYs and DALYs approach health measurement from different directions, they have converged substantially and serve complementary roles in health decision-making. In the next chapter, we bring these outcome measures together with cost data to introduce economic evaluation.</p>
                 </section>
 
                 <!-- Chapter Navigation -->
                 <nav class="chapter-nav">
                     <div class="nav-prev">
                         <span class="nav-label">Previous:</span>
-                        <a href="ch07-valuing-individual-outcomes.html" class="nav-link">Chapter 7: Valuing Individual Health Outcomes</a>
+                        <a href="ch07-valuing-individual-outcomes.html" class="nav-link">Chapter 7: Valuing Individual Outcomes</a>
                     </div>
                     <div class="nav-next">
                         <span class="nav-label">Next:</span>
@@ -190,6 +649,430 @@
         </div>
     </div>
 
+    <!-- D3 Visualizations -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // ============================================================
+        // VIZ 1: QALY Area Under the Curve
+        // ============================================================
+        (function() {
+            var container = d3.select('#qaly-area-viz');
+            var fullWidth = Math.min(container.node().getBoundingClientRect().width, 650);
+            var fullHeight = 340;
+            var margin = { top: 20, right: 30, bottom: 50, left: 60 };
+            var w = fullWidth - margin.left - margin.right;
+            var h = fullHeight - margin.top - margin.bottom;
+
+            var controls = container.append('div').attr('class', 'input-group');
+
+            var phases = [
+                { name: 'Phase 1', utility: 0.60, duration: 3, color: '#b7791f' },
+                { name: 'Phase 2', utility: 0.85, duration: 7, color: '#276749' }
+            ];
+
+            phases.forEach(function(p, i) {
+                var g1 = controls.append('div');
+                g1.append('label').html(p.name + ' Utility: <span class="range-value" id="qaly-u' + i + '-val">' + p.utility.toFixed(2) + '</span>');
+                g1.append('input').attr('type', 'range').attr('id', 'qaly-u' + i).attr('min', '0').attr('max', '100').attr('value', Math.round(p.utility * 100));
+
+                var g2 = controls.append('div');
+                g2.append('label').html(p.name + ' Years: <span class="range-value" id="qaly-d' + i + '-val">' + p.duration + '</span>');
+                g2.append('input').attr('type', 'range').attr('id', 'qaly-d' + i).attr('min', '0').attr('max', '15').attr('value', p.duration);
+            });
+
+            var svg = container.append('svg').attr('width', fullWidth).attr('height', fullHeight)
+                .attr('viewBox', '0 0 ' + fullWidth + ' ' + fullHeight);
+            var g = svg.append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+            var resultDiv = container.append('div').style('text-align', 'center').style('margin-top', '0.5rem')
+                .style('padding', '0.75rem').style('background', 'var(--color-primary-light)').style('border-radius', '8px')
+                .style('font-size', '1.2rem').style('font-weight', '700').style('color', 'var(--color-primary-dark)');
+
+            function draw() {
+                phases[0].utility = +document.getElementById('qaly-u0').value / 100;
+                phases[0].duration = +document.getElementById('qaly-d0').value;
+                phases[1].utility = +document.getElementById('qaly-u1').value / 100;
+                phases[1].duration = +document.getElementById('qaly-d1').value;
+
+                document.getElementById('qaly-u0-val').textContent = phases[0].utility.toFixed(2);
+                document.getElementById('qaly-d0-val').textContent = phases[0].duration;
+                document.getElementById('qaly-u1-val').textContent = phases[1].utility.toFixed(2);
+                document.getElementById('qaly-d1-val').textContent = phases[1].duration;
+
+                var totalYears = phases[0].duration + phases[1].duration;
+                if (totalYears === 0) totalYears = 1;
+                var totalQALY = phases[0].utility * phases[0].duration + phases[1].utility * phases[1].duration;
+
+                var x = d3.scaleLinear().domain([0, Math.max(totalYears, 1)]).range([0, w]);
+                var y = d3.scaleLinear().domain([0, 1]).range([h, 0]);
+
+                g.selectAll('*').remove();
+
+                g.append('g').attr('transform', 'translate(0,' + h + ')').call(d3.axisBottom(x).ticks(Math.min(totalYears, 15)));
+                g.append('g').call(d3.axisLeft(y).ticks(5));
+                g.append('text').attr('x', w / 2).attr('y', h + 40).attr('text-anchor', 'middle').attr('font-size', '0.85rem').text('Years');
+                g.append('text').attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -45).attr('text-anchor', 'middle').attr('font-size', '0.85rem').text('Utility');
+
+                // Perfect health line
+                g.append('line').attr('x1', 0).attr('y1', y(1)).attr('x2', x(totalYears)).attr('y2', y(1))
+                    .attr('stroke', '#a0aec0').attr('stroke-dasharray', '4,4').attr('stroke-width', 1);
+                g.append('text').attr('x', x(totalYears) - 5).attr('y', y(1) - 5).attr('text-anchor', 'end')
+                    .attr('font-size', '0.7rem').attr('fill', '#a0aec0').text('Perfect Health');
+
+                var cumT = 0;
+                phases.forEach(function(p) {
+                    if (p.duration > 0) {
+                        g.append('rect').attr('x', x(cumT)).attr('y', y(p.utility))
+                            .attr('width', x(p.duration) - x(0)).attr('height', h - y(p.utility))
+                            .attr('fill', p.color).attr('opacity', 0.5).attr('stroke', p.color).attr('stroke-width', 1.5);
+
+                        g.append('text').attr('x', x(cumT + p.duration / 2)).attr('y', y(p.utility / 2))
+                            .attr('text-anchor', 'middle').attr('font-size', '0.8rem').attr('font-weight', '700').attr('fill', 'white')
+                            .text((p.utility * p.duration).toFixed(2) + ' QALYs');
+                    }
+                    cumT += p.duration;
+                });
+
+                resultDiv.text('Total QALYs = ' + totalQALY.toFixed(2) + ' (equivalent to ' + totalQALY.toFixed(1) + ' years in perfect health)');
+            }
+
+            draw();
+            ['qaly-u0', 'qaly-d0', 'qaly-u1', 'qaly-d1'].forEach(function(id) {
+                document.getElementById(id).addEventListener('input', draw);
+            });
+        })();
+
+        // ============================================================
+        // VIZ 2: QALY Comparison (Two Strategies)
+        // ============================================================
+        (function() {
+            var container = d3.select('#qaly-compare-viz');
+
+            var controls = container.append('div').attr('class', 'input-group');
+
+            var c1 = controls.append('div');
+            c1.append('label').html('Strategy A — Years: <span class="range-value" id="cmp-a-yr">5</span>, Utility: <span class="range-value" id="cmp-a-u">0.70</span>');
+            c1.append('input').attr('type', 'range').attr('id', 'cmp-a-yr-slider').attr('min', '1').attr('max', '20').attr('value', '5');
+            c1.append('input').attr('type', 'range').attr('id', 'cmp-a-u-slider').attr('min', '0').attr('max', '100').attr('value', '70').style('margin-top', '0.3rem');
+
+            var c2 = controls.append('div');
+            c2.append('label').html('Strategy B — Years: <span class="range-value" id="cmp-b-yr">3</span>, Utility: <span class="range-value" id="cmp-b-u">0.85</span>');
+            c2.append('input').attr('type', 'range').attr('id', 'cmp-b-yr-slider').attr('min', '1').attr('max', '20').attr('value', '3');
+            c2.append('input').attr('type', 'range').attr('id', 'cmp-b-u-slider').attr('min', '0').attr('max', '100').attr('value', '85').style('margin-top', '0.3rem');
+
+            var barDiv = container.append('div').style('max-width', '500px').style('margin', '1rem auto');
+            var resultDiv = container.append('div').style('text-align', 'center').style('padding', '0.75rem')
+                .style('background', 'var(--color-primary-light)').style('border-radius', '8px').style('font-weight', '700')
+                .style('color', 'var(--color-primary-dark)');
+
+            function update() {
+                var aYr = +document.getElementById('cmp-a-yr-slider').value;
+                var aU = +document.getElementById('cmp-a-u-slider').value / 100;
+                var bYr = +document.getElementById('cmp-b-yr-slider').value;
+                var bU = +document.getElementById('cmp-b-u-slider').value / 100;
+
+                document.getElementById('cmp-a-yr').textContent = aYr;
+                document.getElementById('cmp-a-u').textContent = aU.toFixed(2);
+                document.getElementById('cmp-b-yr').textContent = bYr;
+                document.getElementById('cmp-b-u').textContent = bU.toFixed(2);
+
+                var qalyA = aYr * aU;
+                var qalyB = bYr * bU;
+                var maxQ = Math.max(qalyA, qalyB, 1);
+
+                barDiv.selectAll('*').remove();
+
+                [{ name: 'Strategy A', q: qalyA, color: '#2b6cb0' }, { name: 'Strategy B', q: qalyB, color: '#b7791f' }].forEach(function(s) {
+                    var row = barDiv.append('div').attr('class', 'qaly-block');
+                    row.append('div').attr('class', 'qaly-label').text(s.name);
+                    row.append('div').attr('class', 'qaly-bar').style('width', (s.q / maxQ * 100) + '%').style('background', s.color).text(s.q.toFixed(2) + ' QALYs');
+                });
+
+                var inc = qalyA - qalyB;
+                var better = inc > 0 ? 'A' : (inc < 0 ? 'B' : 'Neither');
+                resultDiv.text('Incremental QALYs (A vs B): ' + inc.toFixed(2) + ' — Strategy ' + better + ' preferred');
+            }
+
+            update();
+            ['cmp-a-yr-slider', 'cmp-a-u-slider', 'cmp-b-yr-slider', 'cmp-b-u-slider'].forEach(function(id) {
+                document.getElementById(id).addEventListener('input', update);
+            });
+        })();
+
+        // ============================================================
+        // VIZ 3: EQ-5D Interactive
+        // ============================================================
+        (function() {
+            var container = d3.select('#eq5d-viz');
+
+            var dimensions = [
+                { name: 'Mobility', levels: ['No problems', 'Some problems', 'Confined to bed'] },
+                { name: 'Self-Care', levels: ['No problems', 'Some problems', 'Unable to wash/dress'] },
+                { name: 'Usual Activities', levels: ['No problems', 'Some problems', 'Unable to perform'] },
+                { name: 'Pain / Discomfort', levels: ['None', 'Moderate', 'Extreme'] },
+                { name: 'Anxiety / Depression', levels: ['None', 'Moderate', 'Extreme'] }
+            ];
+
+            var selected = [1, 1, 1, 1, 1]; // all level 1 = perfect health
+
+            var grid = container.append('div').attr('class', 'eq5d-grid');
+
+            dimensions.forEach(function(dim, di) {
+                var card = grid.append('div').attr('class', 'eq5d-dim');
+                card.append('h4').text(dim.name);
+                var levelsDiv = card.append('div').attr('class', 'eq5d-levels');
+
+                dim.levels.forEach(function(lbl, li) {
+                    var btn = levelsDiv.append('div')
+                        .attr('class', 'eq5d-level' + (li === 0 ? ' selected' : ''))
+                        .attr('data-dim', di)
+                        .attr('data-level', li + 1)
+                        .text(lbl)
+                        .on('click', function() {
+                            selected[di] = li + 1;
+                            card.selectAll('.eq5d-level').classed('selected', false);
+                            d3.select(this).classed('selected', true);
+                            updateResult();
+                        });
+                });
+            });
+
+            var resultDiv = container.append('div').style('margin-top', '1rem').style('padding', '1rem')
+                .style('background', 'var(--color-primary-light)').style('border-radius', '8px').style('text-align', 'center');
+
+            function updateResult() {
+                var profile = selected.join('');
+                // Simplified UK TTO tariff approximation
+                var u = 1.0;
+                if (profile !== '11111') {
+                    u = 1.0 - 0.081; // constant for any move away from 11111
+                    selected.forEach(function(lvl) {
+                        if (lvl === 2) u -= 0.06;
+                        if (lvl === 3) u -= 0.24;
+                    });
+                    // N3 term: additional decrement if any dimension is at level 3
+                    if (selected.some(function(l) { return l === 3; })) {
+                        u -= 0.269;
+                    }
+                }
+                u = Math.max(-0.59, Math.round(u * 1000) / 1000);
+
+                resultDiv.html(
+                    '<div style="font-size:0.85rem;color:#718096;">EQ-5D Profile</div>' +
+                    '<div style="font-size:1.5rem;font-weight:800;color:var(--color-primary-dark);margin:0.25rem 0;">' + profile + '</div>' +
+                    '<div style="font-size:0.85rem;color:#718096;">Approximate Utility (UK Tariff)</div>' +
+                    '<div style="font-size:1.8rem;font-weight:800;color:' + (u >= 0 ? 'var(--color-primary-dark)' : '#e53e3e') + ';">' + u.toFixed(3) + '</div>' +
+                    (u < 0 ? '<div style="font-size:0.8rem;color:#e53e3e;margin-top:0.25rem;">This health state is valued as worse than death</div>' : '')
+                );
+            }
+
+            updateResult();
+        })();
+
+        // ============================================================
+        // VIZ 4: DALY Calculator
+        // ============================================================
+        (function() {
+            var container = d3.select('#daly-calc-viz');
+
+            var controls = container.append('div').attr('class', 'input-group');
+
+            var items = [
+                { id: 'daly-deaths', label: 'Deaths per year', min: 0, max: 5000, val: 500, step: 50 },
+                { id: 'daly-age', label: 'Average age at death', min: 0, max: 85, val: 50, step: 1 },
+                { id: 'daly-cases', label: 'Non-fatal cases/year', min: 0, max: 10000, val: 2000, step: 100 },
+                { id: 'daly-dw', label: 'Disability weight', min: 0, max: 100, val: 15, step: 1 },
+                { id: 'daly-dur', label: 'Avg. duration (years)', min: 0, max: 30, val: 10, step: 1 }
+            ];
+
+            items.forEach(function(it) {
+                var g1 = controls.append('div');
+                g1.append('label').html(it.label + ': <span class="range-value" id="' + it.id + '-val">' + (it.id === 'daly-dw' ? (it.val / 100).toFixed(2) : it.val) + '</span>');
+                g1.append('input').attr('type', 'range').attr('id', it.id)
+                    .attr('min', it.min).attr('max', it.max).attr('value', it.val).attr('step', it.step);
+            });
+
+            // Reference life expectancy at age (simplified linear approximation from ~86)
+            function lifeExpAtAge(age) { return Math.max(0, 86.0 - age); }
+
+            var resultsDiv = container.append('div').style('margin-top', '1rem');
+
+            function update() {
+                var deaths = +document.getElementById('daly-deaths').value;
+                var age = +document.getElementById('daly-age').value;
+                var cases = +document.getElementById('daly-cases').value;
+                var dw = +document.getElementById('daly-dw').value / 100;
+                var dur = +document.getElementById('daly-dur').value;
+
+                document.getElementById('daly-deaths-val').textContent = deaths;
+                document.getElementById('daly-age-val').textContent = age;
+                document.getElementById('daly-cases-val').textContent = cases;
+                document.getElementById('daly-dw-val').textContent = dw.toFixed(2);
+                document.getElementById('daly-dur-val').textContent = dur;
+
+                var L = lifeExpAtAge(age);
+                var yll = deaths * L;
+                var yld = cases * dw * dur;
+                var dalys = yll + yld;
+
+                resultsDiv.selectAll('*').remove();
+
+                var maxVal = Math.max(yll, yld, 1);
+
+                var rows = [
+                    { label: 'YLL (mortality)', val: yll, color: '#c53030', formula: deaths + ' x ' + L.toFixed(1) + ' = ' + yll.toFixed(0) },
+                    { label: 'YLD (morbidity)', val: yld, color: '#b7791f', formula: cases + ' x ' + dw.toFixed(2) + ' x ' + dur + ' = ' + yld.toFixed(0) },
+                    { label: 'Total DALYs', val: dalys, color: 'var(--color-primary-dark)', formula: yll.toFixed(0) + ' + ' + yld.toFixed(0) + ' = ' + dalys.toFixed(0) }
+                ];
+
+                rows.forEach(function(r) {
+                    var row = resultsDiv.append('div').attr('class', 'qaly-block');
+                    row.append('div').attr('class', 'qaly-label').text(r.label);
+                    row.append('div').attr('class', 'qaly-bar')
+                        .style('width', Math.max(5, r.val / Math.max(dalys, 1) * 100) + '%')
+                        .style('background', r.color)
+                        .text(r.formula);
+                });
+
+                resultsDiv.append('div').style('text-align', 'center').style('margin-top', '0.75rem')
+                    .style('font-size', '0.85rem').style('color', '#718096')
+                    .text('Life expectancy at age ' + age + ' = ' + L.toFixed(1) + ' years (aspiration: 86 years at birth)');
+            }
+
+            update();
+            items.forEach(function(it) {
+                document.getElementById(it.id).addEventListener('input', update);
+            });
+        })();
+
+        // ============================================================
+        // VIZ 5: QALY vs DALY Mirror
+        // ============================================================
+        (function() {
+            var container = d3.select('#qaly-daly-mirror-viz');
+            var fullWidth = Math.min(container.node().getBoundingClientRect().width, 650);
+            var fullHeight = 300;
+            var margin = { top: 20, right: 20, bottom: 50, left: 60 };
+            var w = fullWidth - margin.left - margin.right;
+            var h = fullHeight - margin.top - margin.bottom;
+
+            var controls = container.append('div').attr('class', 'input-group');
+
+            var c1 = controls.append('div');
+            c1.append('label').html('Years of life: <span class="range-value" id="mirror-yrs-val">10</span>');
+            c1.append('input').attr('type', 'range').attr('id', 'mirror-yrs').attr('min', '1').attr('max', '30').attr('value', '10');
+
+            var c2 = controls.append('div');
+            c2.append('label').html('Utility / (1-DW): <span class="range-value" id="mirror-u-val">0.70</span>');
+            c2.append('input').attr('type', 'range').attr('id', 'mirror-u').attr('min', '0').attr('max', '100').attr('value', '70');
+
+            var c3 = controls.append('div');
+            c3.append('label').html('Remaining LE at death: <span class="range-value" id="mirror-le-val">20</span>');
+            c3.append('input').attr('type', 'range').attr('id', 'mirror-le').attr('min', '0').attr('max', '50').attr('value', '20');
+
+            var svg = container.append('svg').attr('width', fullWidth).attr('height', fullHeight)
+                .attr('viewBox', '0 0 ' + fullWidth + ' ' + fullHeight);
+            var g = svg.append('g').attr('transform', 'translate(' + margin.left + ',' + margin.top + ')');
+
+            var resultRow = container.append('div').style('display', 'grid').style('grid-template-columns', '1fr 1fr')
+                .style('gap', '1rem').style('margin-top', '0.5rem');
+            var qalyRes = resultRow.append('div').style('text-align', 'center').style('padding', '0.75rem')
+                .style('background', '#ebf8ff').style('border-radius', '8px').style('border', '2px solid #2b6cb0');
+            var dalyRes = resultRow.append('div').style('text-align', 'center').style('padding', '0.75rem')
+                .style('background', '#fff5f5').style('border-radius', '8px').style('border', '2px solid #c53030');
+
+            function draw() {
+                var yrs = +document.getElementById('mirror-yrs').value;
+                var u = +document.getElementById('mirror-u').value / 100;
+                var le = +document.getElementById('mirror-le').value;
+
+                document.getElementById('mirror-yrs-val').textContent = yrs;
+                document.getElementById('mirror-u-val').textContent = u.toFixed(2);
+                document.getElementById('mirror-le-val').textContent = le;
+
+                var totalTime = yrs + le;
+                var qalys = yrs * u;
+                var dalyMorbidity = yrs * (1 - u); // YLD
+                var dalyMortality = le; // YLL (premature death)
+                var totalDALY = dalyMorbidity + dalyMortality;
+
+                var x = d3.scaleLinear().domain([0, Math.max(totalTime, 1)]).range([0, w]);
+                var y = d3.scaleLinear().domain([0, 1]).range([h, 0]);
+
+                g.selectAll('*').remove();
+
+                g.append('g').attr('transform', 'translate(0,' + h + ')').call(d3.axisBottom(x).ticks(10));
+                g.append('g').call(d3.axisLeft(y).ticks(5));
+                g.append('text').attr('x', w / 2).attr('y', h + 40).attr('text-anchor', 'middle').attr('font-size', '0.85rem').text('Years');
+                g.append('text').attr('transform', 'rotate(-90)').attr('x', -h / 2).attr('y', -45).attr('text-anchor', 'middle').attr('font-size', '0.85rem').text('Utility');
+
+                // Perfect health line
+                g.append('rect').attr('x', 0).attr('y', y(1)).attr('width', x(totalTime)).attr('height', h - y(1))
+                    .attr('fill', '#e2e8f0').attr('opacity', 0.3);
+
+                // QALYs gained (blue area)
+                if (yrs > 0) {
+                    g.append('rect').attr('x', 0).attr('y', y(u)).attr('width', x(yrs)).attr('height', h - y(u))
+                        .attr('fill', '#2b6cb0').attr('opacity', 0.4).attr('stroke', '#2b6cb0').attr('stroke-width', 1.5);
+                    g.append('text').attr('x', x(yrs / 2)).attr('y', y(u / 2)).attr('text-anchor', 'middle')
+                        .attr('font-size', '0.75rem').attr('font-weight', '700').attr('fill', '#2b6cb0')
+                        .text('QALYs = ' + qalys.toFixed(1));
+                }
+
+                // YLD (disability loss - red area above utility line during lived years)
+                if (yrs > 0 && u < 1) {
+                    g.append('rect').attr('x', 0).attr('y', y(1)).attr('width', x(yrs)).attr('height', y(u) - y(1))
+                        .attr('fill', '#e53e3e').attr('opacity', 0.25).attr('stroke', '#e53e3e').attr('stroke-width', 1).attr('stroke-dasharray', '3,3');
+                    g.append('text').attr('x', x(yrs / 2)).attr('y', y((1 + u) / 2)).attr('text-anchor', 'middle')
+                        .attr('font-size', '0.7rem').attr('fill', '#e53e3e')
+                        .text('YLD = ' + dalyMorbidity.toFixed(1));
+                }
+
+                // YLL (premature death - red area after death)
+                if (le > 0) {
+                    g.append('rect').attr('x', x(yrs)).attr('y', y(1)).attr('width', x(le) - x(0)).attr('height', h - y(1))
+                        .attr('fill', '#c53030').attr('opacity', 0.25).attr('stroke', '#c53030').attr('stroke-width', 1.5);
+                    g.append('text').attr('x', x(yrs + le / 2)).attr('y', y(0.5)).attr('text-anchor', 'middle')
+                        .attr('font-size', '0.75rem').attr('font-weight', '700').attr('fill', '#c53030')
+                        .text('YLL = ' + dalyMortality.toFixed(1));
+                }
+
+                // Death line
+                if (yrs < totalTime) {
+                    g.append('line').attr('x1', x(yrs)).attr('y1', 0).attr('x2', x(yrs)).attr('y2', h)
+                        .attr('stroke', '#e53e3e').attr('stroke-width', 2).attr('stroke-dasharray', '4,4');
+                    g.append('text').attr('x', x(yrs) + 4).attr('y', 12).attr('font-size', '0.7rem').attr('fill', '#e53e3e').text('Death');
+                }
+
+                qalyRes.html('<div style="font-size:0.8rem;color:#718096;">QALYs Gained</div><div style="font-size:1.5rem;font-weight:800;color:#2b6cb0;">' + qalys.toFixed(2) + '</div>');
+                dalyRes.html('<div style="font-size:0.8rem;color:#718096;">DALYs (YLD + YLL)</div><div style="font-size:1.5rem;font-weight:800;color:#c53030;">' + totalDALY.toFixed(2) + '</div><div style="font-size:0.75rem;color:#718096;">' + dalyMorbidity.toFixed(1) + ' + ' + dalyMortality.toFixed(1) + '</div>');
+            }
+
+            draw();
+            ['mirror-yrs', 'mirror-u', 'mirror-le'].forEach(function(id) {
+                document.getElementById(id).addEventListener('input', draw);
+            });
+        })();
+
+    });
+    </script>
+
+    <!-- KaTeX Auto-Render -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "\\[", right: "\\]", display: true},
+                    {left: "\\(", right: "\\)", display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+
     <script src="../js/textbook.js"></script>
+    <script src="../js/search-index.js"></script>
+    <script src="../js/search.js"></script>
 </body>
 </html>

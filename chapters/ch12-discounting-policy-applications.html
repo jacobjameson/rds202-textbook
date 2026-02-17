@@ -3,9 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chapter 12: Discounting and Policy Applications - Decision Science for Public Health</title>
+    <title>Chapter 12: Discounting and Policy Applications | Decision Science for Public Health</title>
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <style>
+        .ce-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+        .ce-table th, .ce-table td { padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-200); text-align: center; }
+        .ce-table th { background: var(--color-primary-dark); color: white; font-weight: 600; }
+        .ce-table tr:nth-child(even) { background: var(--color-neutral-100); }
+        .ce-table tr.highlight { background: #f0fff4; font-weight: 600; }
+        .ce-table tr.dominated { background: #fff5f5; color: #999; }
+        .ce-table tr.dominated td { text-decoration: line-through; }
+        .step-box { background: var(--color-neutral-100); border-left: 4px solid var(--color-primary); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+        .step-num { display: inline-block; background: var(--color-primary); color: white; width: 26px; height: 26px; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; font-size: 0.85rem; margin-right: 0.5rem; }
+        .rationale-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .rationale-card { background: white; border: 2px solid var(--color-neutral-200); border-radius: 8px; padding: 1.25rem; transition: border-color 0.2s; }
+        .rationale-card:hover { border-color: var(--color-primary); }
+        .rationale-card h4 { margin: 0 0 0.5rem 0; font-size: 1rem; }
+        .rationale-card p { font-size: 0.9rem; margin: 0.3rem 0; color: var(--color-neutral-700); }
+        .rationale-card.time-pref { border-top: 4px solid #2b6cb0; }
+        .rationale-card.time-pref h4 { color: #2b6cb0; }
+        .rationale-card.opp-cost { border-top: 4px solid #38a169; }
+        .rationale-card.opp-cost h4 { color: #38a169; }
+        .formula-highlight { background: #f0fff4; border: 2px solid var(--color-primary); border-radius: 8px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; text-align: center; }
+        .formula-highlight .formula-label { display: block; font-weight: 700; color: var(--color-primary-dark); margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .input-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-neutral-700); margin-bottom: 0.25rem; }
+        .input-group input[type="range"] { width: 100%; }
+        .input-group .range-value { font-weight: 700; color: var(--color-primary-dark); }
+        .result-row { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--color-neutral-100); border-radius: 6px; }
+        .result-label { font-weight: 600; color: var(--color-neutral-700); min-width: 180px; }
+        .result-value { font-size: 1.1rem; font-weight: 700; color: var(--color-primary-dark); }
+        .debate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .debate-box { background: var(--color-neutral-100); border-radius: 8px; padding: 1.25rem; }
+        .debate-box h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); font-size: 1rem; }
+        .debate-box p { font-size: 0.9rem; margin: 0.3rem 0; color: var(--color-neutral-700); }
+        .debate-box .tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.78rem; margin-bottom: 0.5rem; }
+        .debate-box .tag-same { background: #c6f6d5; color: #276749; }
+        .debate-box .tag-diff { background: #fed7d7; color: #9b2c2c; }
+        .synthesis-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin: 1.5rem 0; justify-content: center; }
+        .synthesis-step { background: var(--color-primary-dark); color: white; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; text-align: center; }
+        .synthesis-arrow { color: var(--color-primary); font-size: 1.2rem; font-weight: 700; }
+        .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+        .compare-box { background: var(--color-neutral-100); border-radius: 8px; padding: 1.25rem; }
+        .compare-box h4 { margin: 0 0 0.5rem 0; color: var(--color-primary-dark); font-size: 1rem; }
+        .compare-box p { font-size: 0.9rem; margin: 0.3rem 0; color: var(--color-neutral-700); }
+    </style>
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -26,7 +72,10 @@
                         <li><a href="#why-discount">Why We Discount</a></li>
                         <li><a href="#mechanics-discounting">Mechanics of Discounting</a></li>
                         <li><a href="#discounting-cea">Discounting in Cost-Effectiveness Analysis</a></li>
+                        <li><a href="#sensitivity-discount">Sensitivity Analysis on Discount Rates</a></li>
                         <li><a href="#course-synthesis">Course Synthesis and Integration</a></li>
+                        <li><a href="#practice-problems">Practice Problems</a></li>
+                        <li><a href="#glossary">Key Terms</a></li>
                     </ul>
                 </div>
 
@@ -45,8 +94,8 @@
                 <header class="chapter-header">
                     <div class="part-label">Part IV: Economic Evaluation and Resource Allocation</div>
                     <h1>Chapter 12: Discounting and Policy Applications</h1>
-                    <p class="chapter-subtitle">When health interventions generate benefits and costs over time, discounting adjusts for time preference and opportunity cost. Practitioners need to understand discounting methods and how to apply them in economic evaluations that support policy decisions affecting population health.</p>
-                    <div class="chapter-authors">By Sue Goldie & Jacob Jameson</div>
+                    <p class="chapter-subtitle">Health interventions often generate benefits and costs that extend over many years or even decades. A dollar spent today is not equivalent to a dollar spent ten years from now, and a year of healthy life gained today is valued differently from one gained in the distant future. Discounting provides the formal framework for adjusting future costs and health effects to present value, enabling valid comparisons across time. This chapter introduces the rationale and mechanics of discounting, demonstrates its application in cost-effectiveness analysis, and synthesizes the full decision science framework developed throughout this course.</p>
+                    <div class="chapter-authors">By Sue Goldie &amp; Jacob Jameson</div>
                 </header>
 
                 <!-- Learning Objectives -->
@@ -54,65 +103,303 @@
                     <h2>Learning Objectives</h2>
                     <ul>
                         <li>Explain the rationale for discounting costs and health benefits</li>
-                        <li>Calculate present value using discount formulas</li>
-                        <li>Distinguish between time preference and opportunity cost rationales</li>
-                        <li>Apply discounting to costs and health outcomes in CEA</li>
-                        <li>Interpret results when discounting affects decision conclusions</li>
+                        <li>Distinguish between time preference and opportunity cost as justifications for discounting</li>
+                        <li>Calculate present value using standard discounting formulas</li>
+                        <li>Apply discounting to both costs and health outcomes in cost-effectiveness analysis</li>
+                        <li>Explain the Keeler-Cretin paradox and why it supports equal discount rates for costs and effects</li>
                         <li>Perform sensitivity analysis on discount rate assumptions</li>
-                        <li>Synthesize course concepts in integrated decision analysis problems</li>
+                        <li>Interpret how discounting affects conclusions about long-horizon interventions</li>
+                        <li>Synthesize all course concepts into an integrated decision analysis framework</li>
                     </ul>
                 </section>
 
                 <!-- Introduction Section -->
                 <section id="introduction">
                     <h2>Introduction</h2>
-                    <p>[Content to be written from source materials in source-materials/ch12-discounting-policy-applications/]</p>
+                    <p>Throughout this course, we have developed a structured approach to health decision making: framing decisions with decision trees, quantifying uncertainty with probability, measuring health outcomes with utilities and QALYs, and evaluating resource allocation with cost-effectiveness analysis. In this final chapter, we address a fundamental question that runs through all of these methods: <strong>how should we value costs and health effects that occur at different points in time?</strong></p>
+
+                    <p>Consider a vaccination program that requires upfront investment but prevents disease over the next 30 years. Or a cancer screening program where costs accumulate annually but the survival benefits may not materialize for a decade. In both cases, the timing of costs and benefits matters enormously for how we assess whether these interventions represent good value. Discounting provides the mathematical and conceptual tools for making these comparisons on a level playing field.</p>
+
+                    <p>Beyond discounting, this chapter also serves as a capstone for the entire course. We bring together decision trees, probability, expected value, utility theory, QALYs, and cost-effectiveness analysis into a comprehensive framework for rigorous health policy analysis. The goal is not just to understand each tool in isolation, but to see how they form an integrated system for improving decisions under uncertainty.</p>
                 </section>
 
                 <!-- Why We Discount -->
                 <section id="why-discount">
                     <h2>Why We Discount</h2>
-                    <p>[Content to be written from source materials in source-materials/ch12-discounting-policy-applications/]</p>
+                    <p>Discounting is the process of converting future costs and benefits into their equivalent present-day values. The core idea is straightforward: most people and societies value benefits received sooner over those received later, and costs incurred later are preferred to those incurred now. But the rationale for discounting goes deeper than simple impatience.</p>
 
                     <div class="definition-box">
                         <h3>Definition: Discounting</h3>
-                        <p>[Definition to be written: define discounting as adjusting future costs and benefits to present value terms]</p>
+                        <p><strong>Discounting</strong> is the analytic procedure of adjusting the value of future costs and health effects to reflect their present value. It accounts for the fact that costs and benefits occurring at different times are not directly comparable without adjustment for time preference and opportunity cost. The <strong>discount rate</strong> (typically denoted \(r\)) is the annual rate at which future values are reduced to present value terms.</p>
+                    </div>
+
+                    <p>There are two principal reasons why discounting is necessary in economic evaluation of health interventions. Both lead to the same conclusion&mdash;that future amounts should be valued less than present amounts&mdash;but they arise from distinct economic concepts.</p>
+
+                    <div class="rationale-cards">
+                        <div class="rationale-card time-pref">
+                            <h4>Time Preference</h4>
+                            <p>People generally prefer to receive benefits sooner rather than later. This is <strong>pure time preference</strong>&mdash;the psychological and economic tendency to value immediate consumption over delayed consumption. If offered $100 today or $100 one year from now, most individuals choose the money today, even in a world without inflation or investment opportunities.</p>
+                            <p>In health contexts, this means individuals typically prefer a year of good health now over a promise of good health in the future. Time preference reflects genuine human values about when benefits are experienced, and it is one of the foundational reasons economists use discounting in policy analysis.</p>
+                        </div>
+                        <div class="rationale-card opp-cost">
+                            <h4>Opportunity Cost of Capital</h4>
+                            <p>Money available today can be invested productively. A dollar not spent on a health program can be invested and grow to more than a dollar next year. The <strong>opportunity cost</strong> of committing resources now is the return those resources could have earned in their next best use.</p>
+                            <p>If the social rate of return on investment is 3%, then $1 today is equivalent to $1.03 next year. This means a program that costs $1,000,000 today imposes a greater real economic burden than one costing $1,000,000 five years from now, because the delayed expenditure allows productive use of the capital in the interim.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Both Rationales Support Discounting:</strong> Whether we emphasize time preference (people value sooner over later) or opportunity cost (resources can generate returns over time), both arguments lead to the same practical conclusion: future values must be reduced to make them comparable with present values. The Second Panel on Cost-Effectiveness in Health and Medicine (2016) recommends a discount rate of 3% per year for both costs and health effects in a reference case analysis.
                     </div>
                 </section>
 
                 <!-- Mechanics of Discounting -->
                 <section id="mechanics-discounting">
                     <h2>Mechanics of Discounting</h2>
-                    <p>[Content to be written from source materials in source-materials/ch12-discounting-policy-applications/]</p>
+                    <p>The mathematics of discounting converts a future value into its present-day equivalent using a formula that accounts for the discount rate and the number of years until the value is realized. The fundamental relationship is the inverse of compound interest.</p>
+
+                    <div class="formula-highlight">
+                        <span class="formula-label">Present Value Formula</span>
+                        \[ PV = \frac{FV}{(1 + r)^t} \]
+                        <p style="font-size: 0.9rem; color: var(--color-neutral-700); margin-top: 0.5rem;">Where \(PV\) = present value, \(FV\) = future value, \(r\) = annual discount rate, \(t\) = number of years in the future</p>
+                    </div>
+
+                    <p>This formula tells us exactly how much a future amount is &ldquo;worth&rdquo; in today&rsquo;s terms. The higher the discount rate or the further in the future the value occurs, the smaller its present value.</p>
+
+                    <h3>Worked Example: Present Value of a Future Cost</h3>
+                    <p>Suppose a treatment will cost $10,000 five years from now. At a 3% annual discount rate, what is the present value of that cost?</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span> <strong>Identify the values:</strong> \(FV = \$10{,}000\), \(r = 0.03\), \(t = 5\)</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">2</span> <strong>Apply the formula:</strong></p>
+                        <p>\[ PV = \frac{\$10{,}000}{(1.03)^5} = \frac{\$10{,}000}{1.1593} = \$8{,}626 \]</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">3</span> <strong>Interpret:</strong> Spending $10,000 five years from now is equivalent to spending $8,626 today. The &ldquo;discount&rdquo; of $1,374 reflects the time value of money over five years at 3%.</p>
+                    </div>
+
+                    <h3>Discounting a Stream of Costs or Benefits</h3>
+                    <p>Health programs typically generate costs and benefits over multiple years, not just a single point in time. To find the total present value, we discount each year&rsquo;s value separately and sum them.</p>
+
+                    <div class="formula-highlight">
+                        <span class="formula-label">Net Present Value of a Stream</span>
+                        \[ NPV = \sum_{t=0}^{T} \frac{V_t}{(1 + r)^t} \]
+                        <p style="font-size: 0.9rem; color: var(--color-neutral-700); margin-top: 0.5rem;">Where \(V_t\) is the value (cost or benefit) occurring in year \(t\), and the summation runs from the present (\(t = 0\)) through the analytic time horizon (\(T\)).</p>
+                    </div>
+
+                    <h3>Example: Multi-Year Screening Program</h3>
+                    <p>A screening program costs $50,000 per year for 5 years (years 0&ndash;4). At a 3% discount rate, the total present value of costs is:</p>
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Year</th><th>Annual Cost</th><th>Discount Factor \(\frac{1}{(1.03)^t}\)</th><th>Present Value</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>$50,000</td><td>1.0000</td><td>$50,000</td></tr>
+                            <tr><td>1</td><td>$50,000</td><td>0.9709</td><td>$48,544</td></tr>
+                            <tr><td>2</td><td>$50,000</td><td>0.9426</td><td>$47,129</td></tr>
+                            <tr><td>3</td><td>$50,000</td><td>0.9151</td><td>$45,757</td></tr>
+                            <tr><td>4</td><td>$50,000</td><td>0.8885</td><td>$44,424</td></tr>
+                            <tr class="highlight"><td colspan="3"><strong>Total (Discounted)</strong></td><td><strong>$235,854</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <p>Without discounting, the total would be $250,000. Discounting at 3% reduces this by approximately $14,146, reflecting the time value of committing resources over a five-year horizon. The later years contribute progressively less in present value terms.</p>
 
                     <div class="callout callout-key-point">
-                        <strong>Formula Application:</strong> [Callout content to be written: explain how to apply standard discounting formulas to convert future flows to present value]
+                        <strong>Year 0 Is Not Discounted:</strong> Values occurring in the present (\(t = 0\)) have a discount factor of 1.0 and are not reduced. Only future values are discounted. This is a common point of confusion&mdash;discounting begins with year 1, not year 0.
                     </div>
                 </section>
 
-                <!-- Discounting in Cost-Effectiveness Analysis -->
+                <!-- Discounting in CEA -->
                 <section id="discounting-cea">
                     <h2>Discounting in Cost-Effectiveness Analysis</h2>
-                    <p>[Content to be written from source materials in source-materials/ch12-discounting-policy-applications/]</p>
+                    <p>In cost-effectiveness analysis, we must discount both costs <em>and</em> health effects (QALYs) to their present values before computing the incremental cost-effectiveness ratio. This is essential because programs differ not only in the magnitude of their costs and benefits but in the <em>timing</em> of those costs and benefits.</p>
+
+                    <h3>Discounting Health Effects</h3>
+                    <p>Just as future dollars are worth less than present dollars, future QALYs are worth less than present QALYs after discounting. A QALY gained ten years from now has a present value of:</p>
+                    <div class="formula-highlight">
+                        <span class="formula-label">Discounted QALY</span>
+                        \[ PV_{QALY} = \frac{1 \text{ QALY}}{(1.03)^{10}} = \frac{1}{1.3439} = 0.744 \text{ QALYs} \]
+                    </div>
+                    <p>This means a full year of perfect health gained a decade from now is equivalent to about 0.74 QALYs in present value terms. Programs that produce health benefits far in the future will see those benefits substantially reduced by discounting.</p>
+
+                    <h3>The ICER with Discounted Values</h3>
+                    <p>The incremental cost-effectiveness ratio is computed using discounted costs and discounted effects:</p>
+                    <div class="formula-highlight">
+                        <span class="formula-label">Discounted ICER</span>
+                        \[ ICER = \frac{\sum_{t=0}^{T} \frac{\Delta C_t}{(1+r)^t}}{\sum_{t=0}^{T} \frac{\Delta E_t}{(1+r)^t}} = \frac{\text{Discounted Incremental Costs}}{\text{Discounted Incremental QALYs}} \]
+                    </div>
+
+                    <h3>Interactive: Discounting Calculator</h3>
+                    <p>Adjust the discount rate and time horizon to see how present value changes. The visualization shows both the mathematical result and the trajectory of discounted values over time.</p>
 
                     <div class="graph-container">
-                        <h3>Interactive Discounting Calculator</h3>
-                        <p><strong>Visualization:</strong> A calculator showing how different discount rates affect net present value (NPV) of costs and benefits over time. Users can adjust the discount rate and time horizon using sliders and see how NPV changes. The visualization shows both the mathematical calculation and a graphical representation of discounted value trajectories.</p>
-                        <div id="discount-calc-viz"></div>
+                        <h3>Present Value Explorer</h3>
+                        <div class="input-group">
+                            <div>
+                                <label>Discount Rate: <span class="range-value" id="disc-rate-label">3%</span></label>
+                                <input type="range" id="disc-rate-slider" min="0" max="10" step="0.5" value="3">
+                            </div>
+                            <div>
+                                <label>Time Horizon: <span class="range-value" id="disc-horizon-label">20 years</span></label>
+                                <input type="range" id="disc-horizon-slider" min="5" max="50" step="5" value="20">
+                            </div>
+                            <div>
+                                <label>Future Value: <span class="range-value" id="disc-fv-label">$10,000</span></label>
+                                <input type="range" id="disc-fv-slider" min="1000" max="100000" step="1000" value="10000">
+                            </div>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Present Value at Year 0:</span>
+                            <span class="result-value" id="disc-pv-result">$10,000</span>
+                        </div>
+                        <div class="result-row">
+                            <span class="result-label">Percent Reduction:</span>
+                            <span class="result-value" id="disc-pct-result">0%</span>
+                        </div>
+                        <div id="discount-calc-viz" style="width:100%; min-height:320px;"></div>
+                    </div>
+
+                    <h3>Why Discount Health Effects at the Same Rate as Costs?</h3>
+                    <p>A natural question arises: should we discount health effects at all? After all, health is not money&mdash;it cannot be invested or earn returns. Some scholars have argued for a lower discount rate for health outcomes than for costs. However, as Keeler and Cretin demonstrated in a landmark 1983 paper, discounting health at a different rate than costs leads to paradoxical and untenable conclusions.</p>
+
+                    <div class="definition-box">
+                        <h3>The Keeler-Cretin Paradox</h3>
+                        <p>If health effects are discounted at a <em>lower</em> rate than costs, then any program that is cost-effective today would become <em>even more</em> cost-effective if delayed by one year&mdash;and more so if delayed by two years, and so on. The logical conclusion is that the optimal strategy is to postpone all health programs indefinitely, which is clearly absurd. This paradox arises because the costs shrink faster than the health benefits with each year of delay, making the ICER improve continuously over time.</p>
+                    </div>
+
+                    <p>The Keeler-Cretin paradox provides a powerful argument for using the <strong>same discount rate</strong> for both costs and health effects. When costs and effects are discounted at the same rate, the cost-effectiveness ratio is stable across time horizons, and decisions about when to implement programs depend on genuine features of the interventions rather than an artifact of differential discounting.</p>
+
+                    <div class="debate-grid">
+                        <div class="debate-box">
+                            <span class="tag tag-same">Same Rate (Recommended)</span>
+                            <h4>3% for Both Costs and Effects</h4>
+                            <p>Recommended by both the 1996 and 2016 Panels on Cost-Effectiveness in Health and Medicine. Avoids the Keeler-Cretin paradox. Ensures consistency and comparability across studies. Used in the reference case analysis.</p>
+                        </div>
+                        <div class="debate-box">
+                            <span class="tag tag-diff">Differential Rates</span>
+                            <h4>Lower Rate for Health Effects</h4>
+                            <p>Some scholars argue health cannot be &ldquo;invested&rdquo; like money, so the opportunity cost argument doesn&rsquo;t apply equally. The UK&rsquo;s NICE uses 3.5% for costs and 1.5% for health effects. This approach favors preventive interventions with long-term benefits but risks the Keeler-Cretin paradox.</p>
+                        </div>
                     </div>
 
                     <div class="callout callout-warning">
-                        <strong>Discounting Controversy:</strong> [Callout content to be written: discuss debates about appropriate discount rates for health effects vs. costs and implications for long-term interventions]
+                        <strong>Discounting Controversy:</strong> The choice of discount rate is one of the most debated topics in health economic evaluation. Even small changes in the rate can dramatically alter conclusions, especially for interventions with long time horizons such as childhood vaccination or cancer prevention programs. The Second Panel recommends 3% as the reference case but strongly advises sensitivity analysis at 0% and 5%&ndash;7% to examine how robust conclusions are to alternative rates. Some analyses also present undiscounted results alongside the reference case for transparency.
                     </div>
+                </section>
+
+                <!-- Sensitivity Analysis on Discount Rates -->
+                <section id="sensitivity-discount">
+                    <h2>Sensitivity Analysis on Discount Rates</h2>
+                    <p>Because the choice of discount rate can profoundly affect whether an intervention appears cost-effective, sensitivity analysis is essential. Analysts should systematically vary the discount rate and report how conclusions change.</p>
+
+                    <h3>How Discount Rates Affect Different Types of Interventions</h3>
+                    <p>The impact of discounting varies dramatically depending on the temporal profile of an intervention&rsquo;s costs and benefits:</p>
+
+                    <div class="compare-grid">
+                        <div class="compare-box">
+                            <h4>Prevention Programs</h4>
+                            <p><strong>Costs:</strong> Concentrated in early years (e.g., vaccination campaigns, screening infrastructure)</p>
+                            <p><strong>Benefits:</strong> Spread across many future years (disease prevented over decades)</p>
+                            <p><strong>Discounting impact:</strong> Benefits are heavily discounted, making prevention look <em>less</em> cost-effective at higher rates. Prevention programs are particularly sensitive to the discount rate.</p>
+                        </div>
+                        <div class="compare-box">
+                            <h4>Treatment Programs</h4>
+                            <p><strong>Costs:</strong> Coincide with the health benefits (treatment when disease is present)</p>
+                            <p><strong>Benefits:</strong> Immediate or near-term improvement in health</p>
+                            <p><strong>Discounting impact:</strong> Both costs and benefits are discounted similarly, so the ICER is relatively stable across different discount rates. Treatment programs are less sensitive to discounting assumptions.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout callout-key-point">
+                        <strong>Standard Sensitivity Analysis Rates:</strong> The reference case uses 3% for both costs and effects. Sensitivity analyses should include: (1) 0% (no discounting) to show full undiscounted impact, (2) 5% to test robustness with higher time preference, and (3) differential discounting (e.g., 3% costs, 1.5% effects) if relevant to the jurisdiction. Report whether the preferred strategy changes under any of these assumptions.
+                    </div>
+
+                    <h3>Example: Vaccination Program Across Discount Rates</h3>
+                    <p>Consider a childhood vaccination program costing $5 million in year 0 that prevents 200 QALYs of disease burden spread evenly across years 10&ndash;30. The table below shows how the discounted QALYs and resulting ICER change:</p>
+
+                    <table class="ce-table">
+                        <thead>
+                            <tr><th>Discount Rate</th><th>PV of Costs</th><th>PV of QALYs</th><th>ICER ($/QALY)</th><th>Verdict at $100K Threshold</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="highlight"><td>0%</td><td>$5,000,000</td><td>200.0</td><td>$25,000</td><td>Cost-effective</td></tr>
+                            <tr><td>3%</td><td>$5,000,000</td><td>112.8</td><td>$44,326</td><td>Cost-effective</td></tr>
+                            <tr><td>5%</td><td>$5,000,000</td><td>79.4</td><td>$62,972</td><td>Cost-effective</td></tr>
+                            <tr><td>7%</td><td>$5,000,000</td><td>56.3</td><td>$88,810</td><td>Cost-effective (marginal)</td></tr>
+                        </tbody>
+                    </table>
+                    <p>At 0% discounting, the program appears highly cost-effective at $25,000 per QALY. At 7%, the same program nearly crosses the $100,000 threshold. The intervention is the same in both cases&mdash;only the analytic assumption about the discount rate changes. This illustrates why transparency about discounting assumptions is critical for credible policy analysis.</p>
                 </section>
 
                 <!-- Course Synthesis and Integration -->
                 <section id="course-synthesis">
                     <h2>Course Synthesis and Integration</h2>
-                    <p>[Content to be written from source materials in source-materials/ch12-discounting-policy-applications/]</p>
+                    <p>This final section brings together all the major frameworks developed throughout this course into an integrated approach to health decision analysis. The goal of this synthesis is to show how each concept builds on the others to form a complete system for rigorous health policy evaluation.</p>
+
+                    <h3>The Decision Science Framework</h3>
+                    <p>Throughout this course, we have built a toolkit of analytic methods, each addressing a specific challenge in health decision making. These methods are not independent&mdash;they are deeply interconnected and are typically used together in practice.</p>
+
+                    <div class="synthesis-flow">
+                        <div class="synthesis-step">Problem Structuring<br><span style="font-size:0.75rem;font-weight:400;">Decision Trees</span></div>
+                        <span class="synthesis-arrow">&rarr;</span>
+                        <div class="synthesis-step">Uncertainty<br><span style="font-size:0.75rem;font-weight:400;">Probability &amp; Bayes</span></div>
+                        <span class="synthesis-arrow">&rarr;</span>
+                        <div class="synthesis-step">Outcomes<br><span style="font-size:0.75rem;font-weight:400;">Utilities &amp; QALYs</span></div>
+                        <span class="synthesis-arrow">&rarr;</span>
+                        <div class="synthesis-step">Costs<br><span style="font-size:0.75rem;font-weight:400;">Costing &amp; Perspective</span></div>
+                        <span class="synthesis-arrow">&rarr;</span>
+                        <div class="synthesis-step">Evaluation<br><span style="font-size:0.75rem;font-weight:400;">CEA &amp; ICERs</span></div>
+                        <span class="synthesis-arrow">&rarr;</span>
+                        <div class="synthesis-step">Time<br><span style="font-size:0.75rem;font-weight:400;">Discounting</span></div>
+                    </div>
+
+                    <h3>Integrated Steps in Health Decision Analysis</h3>
+                    <p>A complete health decision analysis follows these integrated steps:</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span> <strong>Structure the decision.</strong> Use a decision tree (or Markov model for recurring events) to map out all possible strategies, chance events, and outcomes. Identify the decision node, chance nodes, and terminal nodes. Every pathway through the tree represents a possible scenario.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">2</span> <strong>Assign probabilities.</strong> Populate each chance node with probabilities derived from clinical data, epidemiological studies, or expert judgment. Use Bayes&rsquo; theorem to update probabilities when diagnostic information is available. Ensure all branches from each chance node sum to 1.0.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">3</span> <strong>Measure outcomes.</strong> Assign health utilities (0&ndash;1 scale) to each health state using standard gamble, time tradeoff, or validated instruments. Calculate QALYs by multiplying utilities by duration. For each pathway, sum QALYs across all health states experienced.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">4</span> <strong>Estimate costs.</strong> Identify all relevant costs from the chosen analytic perspective (societal, healthcare sector, or payer). Use micro-costing or gross-costing methods as appropriate. Assign costs to each pathway through the decision tree.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">5</span> <strong>Discount to present value.</strong> Apply the discount rate (3% reference case) to all future costs and health effects. This step is critical when the analytic time horizon exceeds one year. Use the present value formula for each future value.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">6</span> <strong>Calculate expected values.</strong> Fold back the decision tree to compute expected costs and expected QALYs for each strategy. Multiply probabilities by outcomes and sum across all branches.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">7</span> <strong>Conduct cost-effectiveness analysis.</strong> Rank strategies by effectiveness. Eliminate dominated and extendedly dominated strategies. Calculate ICERs for each strategy compared to the next less effective non-dominated alternative. Apply the budget constraint or willingness-to-pay threshold to identify the optimal strategy.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">8</span> <strong>Perform sensitivity analysis.</strong> Systematically vary key parameters (probabilities, utilities, costs, discount rate) to test the robustness of conclusions. Use one-way sensitivity analysis, tornado diagrams, and threshold analysis to identify which parameters most influence the decision.</p>
+                    </div>
+
+                    <h3>Revisiting the Shopping Spree and Competing Choice</h3>
+                    <p>The culminating application of cost-effectiveness analysis involves budget allocation across multiple health programs. As we learned in earlier chapters, the <strong>shopping spree</strong> approach applies to independent programs (where implementing one does not affect the costs or effectiveness of another), while <strong>competing choice</strong> applies to mutually exclusive strategies within a single program area.</p>
+
+                    <p>In an integrated analysis, the decision maker typically faces both types of programs simultaneously. The general approach is:</p>
+
+                    <div class="step-box">
+                        <p><span class="step-num">1</span> <strong>Within each program area</strong> that contains competing choice alternatives, conduct ICER analysis to identify the efficient frontier. Eliminate dominated and extendedly dominated strategies to produce the set of non-dominated options with their incremental costs and effects.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">2</span> <strong>Across all program areas</strong>, treat each non-dominated increment as an independent &ldquo;package&rdquo; that can be purchased. Rank all increments (both from independent programs and from competing choice frontiers) by their ICER from lowest to highest.</p>
+                    </div>
+                    <div class="step-box">
+                        <p><span class="step-num">3</span> <strong>Fund programs in order of ascending ICER</strong> until the budget is exhausted. For competing choice increments, remember that purchasing a higher-cost option requires also purchasing all preceding increments in that program area.</p>
+                    </div>
 
                     <div class="callout callout-key-point">
-                        <strong>Integration Framework:</strong> [Callout content to be written: bring together all course concepts (decision trees, probability, utilities, economic evaluation) into comprehensive analysis framework]
+                        <strong>Integration Framework:</strong> The power of decision science lies in its ability to combine rigorous quantitative methods (probability, utility theory, cost-effectiveness analysis, discounting) into a coherent, transparent framework. Each component addresses a specific challenge: decision trees structure the problem, probabilities quantify uncertainty, utilities measure preferences, QALYs standardize outcomes, costing captures resource use, and discounting adjusts for time. Together, they enable evidence-based resource allocation that maximizes health gains from limited budgets.
                     </div>
                 </section>
 
@@ -128,29 +415,165 @@
 
                     <div data-panel="cancer-screening" class="case-study-panel active">
                         <h3>Cancer Screening: Long-term Discounting and Policy</h3>
-                        <p>[Case study content to be written: apply discounting to long-term cancer screening decisions and policy recommendations]</p>
+                        <p>Cervical cancer screening provides a compelling example of how discounting affects policy conclusions. A screening program investing $2 million annually in a low-resource setting may prevent cervical cancer deaths 15&ndash;25 years in the future (since the disease progresses slowly from HPV infection through precancerous stages to invasive cancer).</p>
+                        <p>At a 3% discount rate, QALYs gained in years 15&ndash;25 have present values between 0.64 and 0.48 per undiscounted QALY. This means that roughly half the health benefit &ldquo;disappears&rdquo; through discounting alone. For policymakers, this creates a tension: the prevention program is genuinely effective at reducing cancer deaths, but the discounted ICER may appear less favorable than a treatment program with immediate benefits.</p>
+                        <p><strong>Key lesson:</strong> Sensitivity analysis is essential. Present results at 0%, 3%, and 5% discount rates. If the conclusion changes across this range, the decision depends critically on discounting assumptions, and policymakers should be informed about this sensitivity.</p>
                     </div>
 
                     <div data-panel="infectious-disease" class="case-study-panel">
                         <h3>Infectious Disease: Prevention Program Economics</h3>
-                        <p>[Case study content to be written: evaluate long-term infectious disease prevention with appropriate discounting]</p>
+                        <p>Childhood vaccination programs exemplify the challenge of discounting long-horizon interventions. A comprehensive vaccination program may require upfront investment of $50 per child but prevent infectious diseases over the child&rsquo;s entire lifetime (60+ years of potential benefit). The health benefits are both direct (preventing disease in the vaccinated child) and indirect (herd immunity reducing transmission).</p>
+                        <p>Discounting at 3% dramatically reduces the apparent value of these programs: a QALY gained at age 60 from vaccination at age 1 has a present value of only \(\frac{1}{(1.03)^{59}} = 0.175\) QALYs. Critics argue this systematically disadvantages prevention relative to treatment, but the Keeler-Cretin paradox shows that failing to discount health effects leads to logical impossibilities.</p>
+                        <p><strong>Policy implication:</strong> When presenting vaccination CEA results to policymakers, analysts should report both discounted and undiscounted outcomes and explain clearly why discounting is necessary while acknowledging its limitations for very long horizons.</p>
                     </div>
 
                     <div data-panel="maternal-health" class="case-study-panel">
                         <h3>Maternal Health: Intergenerational Benefits and Discounting</h3>
-                        <p>[Case study content to be written: assess how discounting affects long-term maternal health interventions with future benefits]</p>
+                        <p>Maternal health interventions raise unique questions about discounting because their benefits extend across generations. Improved prenatal care reduces maternal mortality (immediate benefit) and improves child health outcomes (benefits spanning decades). Some benefits, such as improved cognitive development from adequate nutrition, may even affect the next generation through socioeconomic pathways.</p>
+                        <p>The standard discounting framework treats all future benefits symmetrically regardless of who receives them, which means benefits accruing to the next generation are discounted even more heavily. A child&rsquo;s healthy life-years gained from improved maternal care during pregnancy are discounted from birth, while any second-generation effects are discounted further still.</p>
+                        <p><strong>Ethical dimension:</strong> Some ethicists argue that intergenerational benefits should not be discounted at the same rate as individual time preference, because future generations cannot participate in today&rsquo;s decisions. While there is no consensus on how to address this, analysts should acknowledge this limitation and consider presenting results under multiple discounting scenarios.</p>
                     </div>
 
                     <div data-panel="mental-health" class="case-study-panel">
                         <h3>Mental Health: Comprehensive Policy Analysis</h3>
-                        <p>[Case study content to be written: conduct integrated analysis of mental health interventions incorporating all course concepts]</p>
+                        <p>Mental health interventions provide an excellent domain for applying the full integrated decision science framework. Consider a school-based depression prevention program that requires initial investment in therapist training and curriculum development (costs in years 0&ndash;2), delivers group therapy sessions to at-risk adolescents (costs in years 1&ndash;5), and reduces depression episodes over participants&rsquo; lifetimes (benefits spanning 40+ years).</p>
+                        <p>A complete analysis requires: structuring the decision tree (prevention vs. no prevention, with branches for depression onset, treatment, recovery, and recurrence); assigning probabilities from longitudinal studies; measuring QALYs using depression-specific utility weights; costing from the societal perspective (including productivity gains from reduced depression); discounting all future costs and benefits at 3%; and performing sensitivity analysis on the discount rate, treatment effectiveness, and probability of recurrence.</p>
+                        <p><strong>Integration challenge:</strong> Mental health analyses often require long time horizons, where discounting has a major impact, combined with substantial uncertainty in the probability and duration of recurrence. The sensitivity analysis should test whether the intervention remains cost-effective across a range of discount rates and recurrence assumptions.</p>
                     </div>
+                </section>
+
+                <!-- Practice Problems -->
+                <section id="practice-problems" class="practice-problems">
+                    <h2>Practice Problems</h2>
+
+                    <div class="problem-card">
+                        <h3>Problem 1: Present Value Calculation</h3>
+                        <p>A new drug treatment program will cost $500,000 per year for 3 years (years 1, 2, and 3). Using a 3% discount rate, calculate the total present value of these costs.</p>
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p>We discount each year&rsquo;s cost to present value and sum:</p>
+                                <p>\[ PV = \frac{\$500{,}000}{(1.03)^1} + \frac{\$500{,}000}{(1.03)^2} + \frac{\$500{,}000}{(1.03)^3} \]</p>
+                                <p>\[ PV = \$485{,}437 + \$471{,}298 + \$457{,}571 = \$1{,}414{,}306 \]</p>
+                                <p>The undiscounted total would be $1,500,000. Discounting at 3% saves $85,694 in present value terms, reflecting the time value of the delayed expenditures.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="problem-card">
+                        <h3>Problem 2: Discounting and the ICER</h3>
+                        <p>A prevention program costs $200,000 in year 0 and generates 50 QALYs spread evenly across years 5 through 14 (5 QALYs per year). A treatment program costs $300,000 in year 0 and generates 50 QALYs spread evenly across years 0 through 9 (5 QALYs per year). Using a 3% discount rate, compare the discounted QALYs for each program and discuss the implications.</p>
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>Prevention program</strong> (QALYs in years 5&ndash;14):</p>
+                                <p>\[ \text{Discounted QALYs} = \sum_{t=5}^{14} \frac{5}{(1.03)^t} = 5 \times (0.8626 + 0.8375 + 0.8131 + 0.7894 + 0.7664 + 0.7441 + 0.7224 + 0.7014 + 0.6810 + 0.6611) \]</p>
+                                <p>\[ = 5 \times 7.5790 = 37.90 \text{ QALYs} \]</p>
+                                <p><strong>Treatment program</strong> (QALYs in years 0&ndash;9):</p>
+                                <p>\[ \text{Discounted QALYs} = \sum_{t=0}^{9} \frac{5}{(1.03)^t} = 5 \times (1.0 + 0.9709 + 0.9426 + 0.9151 + 0.8885 + 0.8626 + 0.8375 + 0.8131 + 0.7894 + 0.7664) \]</p>
+                                <p>\[ = 5 \times 8.7861 = 43.93 \text{ QALYs} \]</p>
+                                <p>Both programs produce 50 undiscounted QALYs, but the treatment program&rsquo;s discounted QALYs (43.93) exceed the prevention program&rsquo;s (37.90) because the treatment benefits occur sooner. This 16% difference arises purely from the <em>timing</em> of benefits, not their magnitude. The prevention program&rsquo;s ICER would be $200,000 / 37.90 = $5,277/QALY while the treatment program&rsquo;s is $300,000 / 43.93 = $6,829/QALY. Here, the prevention program is still more cost-effective despite the discounting penalty, because its lower cost outweighs the timing disadvantage.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="problem-card">
+                        <h3>Problem 3: The Keeler-Cretin Paradox</h3>
+                        <p>A screening program costs $1,000,000 in year 0 and produces 20 QALYs in year 10. If costs are discounted at 3% but health effects at 1%, calculate the ICER. Now suppose the same program is delayed by one year (costs $1,000,000 in year 1, produces 20 QALYs in year 11). Calculate the ICER for the delayed version. What does this demonstrate?</p>
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p><strong>Immediate implementation:</strong></p>
+                                <p>\[ \text{Discounted Cost} = \$1{,}000{,}000 \quad (\text{year 0, no discounting needed}) \]</p>
+                                <p>\[ \text{Discounted QALYs} = \frac{20}{(1.01)^{10}} = \frac{20}{1.1046} = 18.11 \text{ QALYs} \]</p>
+                                <p>\[ ICER = \frac{\$1{,}000{,}000}{18.11} = \$55{,}219/\text{QALY} \]</p>
+                                <p><strong>Delayed by one year:</strong></p>
+                                <p>\[ \text{Discounted Cost} = \frac{\$1{,}000{,}000}{(1.03)^1} = \$970{,}874 \]</p>
+                                <p>\[ \text{Discounted QALYs} = \frac{20}{(1.01)^{11}} = \frac{20}{1.1157} = 17.93 \text{ QALYs} \]</p>
+                                <p>\[ ICER = \frac{\$970{,}874}{17.93} = \$54{,}149/\text{QALY} \]</p>
+                                <p>The delayed program has a <em>better</em> (lower) ICER: $54,149 vs. $55,219 per QALY. This is the Keeler-Cretin paradox in action. Because costs are discounted at a higher rate (3%) than health effects (1%), delaying the program always improves the cost-effectiveness ratio. The logical extension is that infinite delay would be &ldquo;optimal,&rdquo; which is absurd. This paradox is resolved by discounting costs and effects at the same rate.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="problem-card">
+                        <h3>Problem 4: Integrated Decision Analysis</h3>
+                        <p>A health department has a $10 million budget and must choose among four independent programs. All costs occur in year 0; benefits occur across varying time horizons. Using a 3% discount rate, determine the optimal allocation.</p>
+                        <table class="ce-table" style="margin: 1rem 0;">
+                            <thead>
+                                <tr><th>Program</th><th>Cost</th><th>Undiscounted QALYs</th><th>When Benefits Occur</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>A: Flu vaccination</td><td>$2M</td><td>100</td><td>Years 0&ndash;1</td></tr>
+                                <tr><td>B: Diabetes management</td><td>$4M</td><td>120</td><td>Years 0&ndash;10</td></tr>
+                                <tr><td>C: Smoking cessation</td><td>$3M</td><td>150</td><td>Years 5&ndash;30</td></tr>
+                                <tr><td>D: Mental health screening</td><td>$5M</td><td>80</td><td>Years 0&ndash;5</td></tr>
+                            </tbody>
+                        </table>
+                        <details class="solution">
+                            <summary>View Solution</summary>
+                            <div class="solution-content">
+                                <p>First, discount the QALYs for each program:</p>
+                                <p><strong>Program A (years 0&ndash;1):</strong> Benefits are nearly at present, so discounted QALYs &asymp; 98.5. ICER = $2M / 98.5 = $20,305/QALY.</p>
+                                <p><strong>Program B (years 0&ndash;10):</strong> 12 QALYs/year across 11 years. Discounted QALYs &asymp; 12 &times; 9.53 = 114.3. ICER = $4M / 114.3 = $35,013/QALY.</p>
+                                <p><strong>Program C (years 5&ndash;30):</strong> ~5.77 QALYs/year across 26 years. Discounted QALYs &asymp; 5.77 &times; (sum of discount factors years 5&ndash;30) &asymp; 5.77 &times; 14.64 = 84.5. ICER = $3M / 84.5 = $35,503/QALY.</p>
+                                <p><strong>Program D (years 0&ndash;5):</strong> ~13.3 QALYs/year across 6 years. Discounted QALYs &asymp; 13.3 &times; 5.58 = 74.2. ICER = $5M / 74.2 = $67,385/QALY.</p>
+                                <p><strong>Ranking by ICER:</strong> A ($20,305) &rarr; B ($35,013) &rarr; C ($35,503) &rarr; D ($67,385)</p>
+                                <p><strong>Optimal allocation:</strong> Fund A ($2M), B ($4M), and C ($3M) for a total of $9M. This leaves $1M unspent (not enough for D at $5M). Total discounted QALYs purchased: 98.5 + 114.3 + 84.5 = 297.3 QALYs.</p>
+                                <p>Note how Program C, despite having the most undiscounted QALYs (150), drops to third in the ranking after discounting because its benefits occur far in the future. Without discounting, C would have the best ICER ($20,000/QALY). This illustrates why discounting can change allocation decisions.</p>
+                            </div>
+                        </details>
+                    </div>
+                </section>
+
+                <!-- Glossary -->
+                <section id="glossary">
+                    <h2>Key Terms</h2>
+                    <dl class="glossary-list">
+                        <dt>Discounting</dt>
+                        <dd>The analytic procedure of adjusting the value of future costs and health effects to present value terms, reflecting the observation that society values costs and benefits occurring in the future less than those occurring in the present.</dd>
+
+                        <dt>Discount Rate</dt>
+                        <dd>The annual rate (typically expressed as a percentage) at which future values are reduced to present values. The Second Panel on Cost-Effectiveness in Health and Medicine recommends 3% per year for both costs and health effects.</dd>
+
+                        <dt>Present Value (PV)</dt>
+                        <dd>The current worth of a future sum of money or stream of cash flows given a specified rate of return. Calculated as \(PV = FV / (1+r)^t\).</dd>
+
+                        <dt>Net Present Value (NPV)</dt>
+                        <dd>The sum of all present values of costs and benefits over the analytic time horizon. A positive NPV indicates that benefits exceed costs in present value terms.</dd>
+
+                        <dt>Time Preference</dt>
+                        <dd>The tendency of individuals and societies to prefer receiving benefits sooner rather than later, independent of inflation or investment opportunities. One of two principal justifications for discounting.</dd>
+
+                        <dt>Opportunity Cost</dt>
+                        <dd>The value of the next best alternative use of resources. In discounting, the opportunity cost of capital reflects that money invested today can generate returns, making a dollar today worth more than a dollar in the future.</dd>
+
+                        <dt>Keeler-Cretin Paradox</dt>
+                        <dd>The demonstration that discounting health effects at a lower rate than costs leads to the paradoxical conclusion that all health programs should be indefinitely postponed, because delaying always improves the cost-effectiveness ratio under differential discounting.</dd>
+
+                        <dt>Analytic Time Horizon</dt>
+                        <dd>The total length of time over which costs and health effects are tracked in an economic evaluation. The time horizon must be long enough to capture all important differences in costs and outcomes between the strategies being compared.</dd>
+
+                        <dt>Reference Case</dt>
+                        <dd>A standardized set of methodological practices recommended by the Panel on Cost-Effectiveness in Health and Medicine to improve the comparability of different studies. Includes 3% discounting for both costs and effects, societal perspective, and QALYs as the measure of health effect.</dd>
+
+                        <dt>Sensitivity Analysis (on Discount Rate)</dt>
+                        <dd>The systematic variation of the discount rate to examine how robust conclusions are to discounting assumptions. Standard practice includes testing 0%, 3% (reference case), and 5%&ndash;7% rates.</dd>
+
+                        <dt>Shopping Spree</dt>
+                        <dd>A budget allocation approach for independent health programs where programs are ranked by their cost-effectiveness ratios and funded in order of ascending ICER until the budget is exhausted.</dd>
+
+                        <dt>Competing Choice</dt>
+                        <dd>Mutually exclusive alternatives within a single program area. These require incremental analysis to identify the efficient frontier before being integrated into the broader budget allocation through the shopping spree approach.</dd>
+                    </dl>
                 </section>
 
                 <!-- Chapter Summary -->
                 <section class="chapter-summary">
                     <h2>Chapter Summary</h2>
-                    <p>[Summary to be written: synthesize key concepts about discounting, time horizons, and integrating all course frameworks (decision analysis, probability, utilities, economic evaluation) into comprehensive decision-making tools for public health practice and policy]</p>
+                    <p>Discounting is the essential final step in economic evaluation of health interventions, adjusting future costs and health effects to present value terms. Two rationales support this practice: pure time preference (people value sooner over later) and opportunity cost (resources can generate returns over time). The present value formula, \(PV = FV / (1+r)^t\), provides the mathematical foundation for converting future values, and the net present value sums discounted values over the full analytic time horizon.</p>
+                    <p>In cost-effectiveness analysis, both costs and health effects should be discounted at the same rate&mdash;3% per year in the reference case. The Keeler-Cretin paradox demonstrates that using different rates for costs and health effects leads to the absurd conclusion that all programs should be indefinitely delayed. Because discounting profoundly affects conclusions for long-horizon interventions (particularly prevention programs), sensitivity analysis on the discount rate is essential.</p>
+                    <p>This chapter also serves as a capstone, synthesizing the full decision science framework: problem structuring through decision trees, quantifying uncertainty with probability and Bayes&rsquo; theorem, measuring outcomes with utilities and QALYs, estimating costs from the appropriate perspective, evaluating alternatives with ICERs and dominance analysis, allocating budgets across independent and competing programs, and adjusting for time through discounting. Together, these tools provide a rigorous, transparent, and systematic approach to improving health decisions and maximizing the health impact of limited resources.</p>
                 </section>
 
                 <!-- Chapter Navigation -->
@@ -168,6 +591,175 @@
         </div>
     </div>
 
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+    // ── Interactive Discounting Calculator ──
+    (function() {
+        var container = document.getElementById("discount-calc-viz");
+        if (!container) return;
+
+        var margin = { top: 20, right: 30, bottom: 45, left: 60 };
+        var width = 680 - margin.left - margin.right;
+        var height = 300 - margin.top - margin.bottom;
+
+        var svg = d3.select(container).append("svg")
+            .attr("viewBox", "0 0 680 300")
+            .attr("preserveAspectRatio", "xMidYMid meet")
+            .style("width", "100%")
+            .style("max-width", "680px");
+
+        var g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        var rateSlider = document.getElementById("disc-rate-slider");
+        var horizonSlider = document.getElementById("disc-horizon-slider");
+        var fvSlider = document.getElementById("disc-fv-slider");
+        var rateLabel = document.getElementById("disc-rate-label");
+        var horizonLabel = document.getElementById("disc-horizon-label");
+        var fvLabel = document.getElementById("disc-fv-label");
+        var pvResult = document.getElementById("disc-pv-result");
+        var pctResult = document.getElementById("disc-pct-result");
+
+        function update() {
+            var rate = parseFloat(rateSlider.value) / 100;
+            var horizon = parseInt(horizonSlider.value);
+            var fv = parseInt(fvSlider.value);
+
+            rateLabel.textContent = (rate * 100).toFixed(1) + "%";
+            horizonLabel.textContent = horizon + " years";
+            fvLabel.textContent = "$" + d3.format(",")(fv);
+
+            // Generate data: PV of fv at each year
+            var data = [];
+            for (var t = 0; t <= horizon; t++) {
+                var pv = fv / Math.pow(1 + rate, t);
+                data.push({ year: t, pv: pv });
+            }
+
+            var finalPV = data[data.length - 1].pv;
+            pvResult.textContent = "$" + d3.format(",.0f")(finalPV);
+            var pctReduction = ((fv - finalPV) / fv * 100);
+            pctResult.textContent = pctReduction.toFixed(1) + "%";
+
+            // Scales
+            var xScale = d3.scaleLinear().domain([0, horizon]).range([0, width]);
+            var yScale = d3.scaleLinear().domain([0, fv * 1.05]).range([height, 0]);
+
+            // Clear
+            g.selectAll("*").remove();
+
+            // Area under curve
+            var area = d3.area()
+                .x(function(d) { return xScale(d.year); })
+                .y0(height)
+                .y1(function(d) { return yScale(d.pv); })
+                .curve(d3.curveMonotoneX);
+
+            g.append("path").datum(data)
+                .attr("d", area)
+                .attr("fill", "rgba(27,67,50,0.12)");
+
+            // Line
+            var line = d3.line()
+                .x(function(d) { return xScale(d.year); })
+                .y(function(d) { return yScale(d.pv); })
+                .curve(d3.curveMonotoneX);
+
+            g.append("path").datum(data)
+                .attr("d", line)
+                .attr("fill", "none")
+                .attr("stroke", "#1B4332")
+                .attr("stroke-width", 2.5);
+
+            // Reference line at FV
+            g.append("line")
+                .attr("x1", 0).attr("x2", width)
+                .attr("y1", yScale(fv)).attr("y2", yScale(fv))
+                .attr("stroke", "#999").attr("stroke-dasharray", "4,4").attr("stroke-width", 1);
+
+            g.append("text").attr("x", width - 4).attr("y", yScale(fv) - 6)
+                .attr("text-anchor", "end").attr("font-size", "10px").attr("fill", "#999")
+                .text("Undiscounted: $" + d3.format(",")(fv));
+
+            // End point annotation
+            g.append("circle")
+                .attr("cx", xScale(horizon)).attr("cy", yScale(finalPV))
+                .attr("r", 5).attr("fill", "#1B4332");
+
+            g.append("text")
+                .attr("x", xScale(horizon) - 8).attr("y", yScale(finalPV) - 10)
+                .attr("text-anchor", "end").attr("font-size", "11px").attr("font-weight", "700")
+                .attr("fill", "#1B4332")
+                .text("$" + d3.format(",.0f")(finalPV));
+
+            // Axes
+            g.append("g").attr("transform", "translate(0," + height + ")")
+                .call(d3.axisBottom(xScale).ticks(Math.min(horizon, 10)).tickFormat(function(d) { return "Yr " + d; }))
+                .selectAll("text").attr("font-size", "10px");
+
+            g.append("g").call(d3.axisLeft(yScale).ticks(6).tickFormat(function(d) { return "$" + d3.format(",")(d); }))
+                .selectAll("text").attr("font-size", "10px");
+
+            g.append("text").attr("x", width / 2).attr("y", height + 38)
+                .attr("text-anchor", "middle").attr("font-size", "11px").attr("fill", "#666")
+                .text("Year");
+
+            g.append("text").attr("transform", "rotate(-90)")
+                .attr("x", -height / 2).attr("y", -48)
+                .attr("text-anchor", "middle").attr("font-size", "11px").attr("fill", "#666")
+                .text("Present Value ($)");
+
+            // Add comparison lines for 0% and 5% if rate is 3%
+            if (Math.abs(rate - 0.03) < 0.001 && horizon >= 10) {
+                var rates = [{ r: 0.0, color: "#38a169", label: "0%" }, { r: 0.05, color: "#e53e3e", label: "5%" }];
+                rates.forEach(function(alt) {
+                    var altData = [];
+                    for (var t2 = 0; t2 <= horizon; t2++) {
+                        altData.push({ year: t2, pv: fv / Math.pow(1 + alt.r, t2) });
+                    }
+                    var altLine = d3.line()
+                        .x(function(d) { return xScale(d.year); })
+                        .y(function(d) { return yScale(d.pv); })
+                        .curve(d3.curveMonotoneX);
+
+                    g.append("path").datum(altData)
+                        .attr("d", altLine)
+                        .attr("fill", "none")
+                        .attr("stroke", alt.color)
+                        .attr("stroke-width", 1.5)
+                        .attr("stroke-dasharray", "5,3")
+                        .attr("opacity", 0.7);
+
+                    g.append("text")
+                        .attr("x", xScale(horizon) + 4)
+                        .attr("y", yScale(altData[altData.length - 1].pv) + 4)
+                        .attr("font-size", "9px").attr("fill", alt.color).attr("font-weight", "600")
+                        .text(alt.label);
+                });
+            }
+        }
+
+        rateSlider.addEventListener("input", update);
+        horizonSlider.addEventListener("input", update);
+        fvSlider.addEventListener("input", update);
+        update();
+    })();
+
+    }); // end DOMContentLoaded
+    </script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "\\[", right: "\\]", display: true },
+                { left: "\\(", right: "\\)", display: false }
+            ]
+        });
+    });
+    </script>
     <script src="../js/textbook.js"></script>
+    <script src="../js/search-index.js"></script>
+    <script src="../js/search.js"></script>
 </body>
 </html>
